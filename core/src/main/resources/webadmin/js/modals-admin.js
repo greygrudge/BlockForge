@@ -118,11 +118,11 @@ async function pollCreationJob(jobId) {
 
 function renderWhatsNewModal(data) {
   if (!data) return;
-  if ($("whatsnew-title")) $("whatsnew-title").textContent = data.headline || "What's New in MineServe";
-  if ($("whatsnew-version-badge")) $("whatsnew-version-badge").textContent = data.displayVersion || "v1.8";
+  if ($("whatsnew-title")) $("whatsnew-title").textContent = data.headline || "What's New in BlockForge";
+  if ($("whatsnew-version-badge")) $("whatsnew-version-badge").textContent = data.displayVersion || "v1.0";
   if ($("whatsnew-subtitle")) $("whatsnew-subtitle").textContent = data.subtitle || "";
   if ($("open-whatsnew-from-settings-btn")) {
-    $("open-whatsnew-from-settings-btn").textContent = `What's New in ${data.displayVersion || "v2.0"}`;
+    $("open-whatsnew-from-settings-btn").textContent = `What's New in ${data.displayVersion || "v1.0"}`;
   }
   const showEnabled = data.showOnUpdateEnabled !== false;
   if ($("settings-whatsnew-autoshow")) $("settings-whatsnew-autoshow").checked = showEnabled;
@@ -392,7 +392,7 @@ function exportAuditCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `mineserve-audit-log-${Date.now()}.csv`;
+  a.download = `blockforge-audit-log-${Date.now()}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }

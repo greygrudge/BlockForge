@@ -28,7 +28,7 @@ import java.util.UUID
 class ServerRepository(
     private val context: Context,
     private val pRootEngine: PRootEngine,
-    private val json: Json = Json { ignoreUnknownKeys = true; prettyPrint = true; encodeDefaults = true; isLenient = true }
+    private val json: Json = Json { ignoreUnknownKeys = true; coerceInputValues = true; prettyPrint = true; encodeDefaults = true; isLenient = true }
 ) {
     companion object {
         private const val TAG = "ServerRepository"

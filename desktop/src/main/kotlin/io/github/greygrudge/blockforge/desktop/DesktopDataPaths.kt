@@ -39,6 +39,27 @@ class DesktopDataPaths(
             }
         }
 
+        fun legacyBrandDataDirsFor(
+            os: DesktopOs,
+            userHome: String,
+            env: Map<String, String>
+        ): List<File> {
+            val home = userHome.ifBlank { "." }
+            return when (os) {
+                DesktopOs.MACOS -> listOf(File(home, "Library/Application Support/MineServe"))
+                DesktopOs.WINDOWS -> {
+                    val appData = env["APPDATA"]?.takeIf { it.isNotBlank() }
+                    val roaming = if (appData != null) File(appData, "MineServe") else File(home, "AppData/Roaming/MineServe")
+                    listOf(roaming, legacyWindowsDataDirFor(home, env))
+                }
+                DesktopOs.LINUX -> {
+                    val xdg = env["XDG_DATA_HOME"]?.takeIf { it.isNotBlank() }
+                    val base = if (xdg != null) File(xdg, "mineserve") else File(home, ".local/share/mineserve")
+                    listOf(base)
+                }
+            }
+        }
+
         fun defaultDataDirFor(
             os: DesktopOs,
             userHome: String,
@@ -46,24 +67,78 @@ class DesktopDataPaths(
         ): File {
             val home = userHome.ifBlank { "." }
             return when (os) {
-                DesktopOs.MACOS -> File(home, "Library/Application Support/MineServe")
+                DesktopOs.MACOS -> File(home, "Library/Application Support/BlockForge")
                 DesktopOs.WINDOWS -> {
                     val appData = env["APPDATA"]?.takeIf { it.isNotBlank() }
                     if (appData != null) {
-                        File(appData, "MineServe")
+                        File(appData, "BlockForge")
                     } else {
-                        File(home, "AppData/Roaming/MineServe")
+                        File(home, "AppData/Roaming/BlockForge")
                     }
                 }
                 DesktopOs.LINUX -> {
                     val xdg = env["XDG_DATA_HOME"]?.takeIf { it.isNotBlank() }
                     if (xdg != null) {
-                        File(xdg, "mineserve")
+                        File(xdg, "blockforge")
                     } else {
-                        File(home, ".local/share/mineserve")
+                        File(home, ".local/share/blockforge")
                     }
                 }
             }
+        }
+
+        fun migrateLegacyMineServeDataIfNeeded(legacyDir: File, targetDir: File): Boolean {
+            if (!legacyDir.exists() || !legacyDir.isDirectory) return false
+            val legacyCanonical = runCatching { legacyDir.canonicalFile }.getOrElse { legacyDir.absoluteFile }
+            val targetCanonical = runCatching { targetDir.canonicalFile }.getOrElse { targetDir.absoluteFile }
+            if (legacyCanonical == targetCanonical) return false
+
+            val marker = File(targetDir, ".migrated_from_mineserve")
+            if (marker.exists()) return false
+
+            val targetHasData = File(targetDir, "servers.json").isFile ||
+                (File(targetDir, "servers").let { it.isDirectory && it.listFiles()?.isNotEmpty() == true })
+            if (targetHasData) return false
+
+            val hasLegacyFiles = LEGACY_USER_DATA_FILES.any { File(legacyDir, it).isFile }
+            val hasLegacyDirs = LEGACY_USER_DATA_DIRS.any { dirName ->
+                val dir = File(legacyDir, dirName)
+                dir.isDirectory && (dir.listFiles()?.isNotEmpty() == true)
+            }
+            if (!hasLegacyFiles && !hasLegacyDirs) return false
+
+            targetDir.mkdirs()
+            var copiedAny = false
+
+            // Non-destructive copy so legacy MineServe installs remain intact (cloud_account.json intentionally excluded)
+            for (fileName in LEGACY_USER_DATA_FILES) {
+                val src = File(legacyDir, fileName)
+                if (!src.isFile) continue
+                val dst = File(targetDir, fileName)
+                if (!dst.exists() && runCatching { src.copyTo(dst, overwrite = false); true }.getOrDefault(false)) {
+                    copiedAny = true
+                }
+            }
+
+            for (dirName in LEGACY_USER_DATA_DIRS) {
+                val src = File(legacyDir, dirName)
+                if (!src.isDirectory || src.listFiles()?.isEmpty() != false) continue
+                val dst = File(targetDir, dirName)
+                if (!dst.exists() || (dst.isDirectory && dst.listFiles()?.isEmpty() == true)) {
+                    if (runCatching { src.copyRecursively(dst, overwrite = true); true }.getOrDefault(false)) {
+                        copiedAny = true
+                    }
+                }
+            }
+
+            if (copiedAny) {
+                sanitizeMigratedConfigOverrides(
+                    configFile = File(targetDir, "desktop_config.json"),
+                    legacyCanonical = legacyCanonical
+                )
+                runCatching { marker.writeText("migrated from ${legacyCanonical.absolutePath}\n") }
+            }
+            return copiedAny
         }
 
         fun migrateLegacyWindowsDataIfNeeded(legacyDir: File, targetDir: File): Boolean {
@@ -182,9 +257,14 @@ class DesktopDataPaths(
                 userHome = userHome,
                 env = env
             )
-            if (DesktopPlatform.currentOs == DesktopOs.WINDOWS) {
-                val legacy = legacyWindowsDataDirFor(userHome = userHome, env = env)
-                runCatching { migrateLegacyWindowsDataIfNeeded(legacy, target) }
+            legacyBrandDataDirsFor(
+                os = DesktopPlatform.currentOs,
+                userHome = userHome,
+                env = env
+            ).forEach { legacy ->
+                if (runCatching { migrateLegacyMineServeDataIfNeeded(legacy, target) }.getOrDefault(false)) {
+                    return target
+                }
             }
             return target
         }

@@ -46,7 +46,7 @@ function resolveTheme(mode) {
 function applyTheme(mode) {
   const normalized = mode === "light" || mode === "system" ? mode : "dark";
   state.themeMode = normalized;
-  try { localStorage.setItem("mineserve_web_theme", normalized); } catch (_) { /* Ignore unavailable localStorage */ }
+  try { localStorage.setItem("blockforge_web_theme", normalized); } catch (_) { /* Ignore unavailable localStorage */ }
   document.documentElement.dataset.theme = resolveTheme(normalized);
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.themeChoice === normalized);
@@ -58,7 +58,7 @@ function applyTheme(mode) {
 
 function initTheme() {
   let saved = "dark";
-  try { saved = localStorage.getItem("mineserve_web_theme") || "dark"; } catch (_) { /* Ignore unavailable localStorage */ }
+  try { saved = localStorage.getItem("blockforge_web_theme") || "dark"; } catch (_) { /* Ignore unavailable localStorage */ }
   applyTheme(saved);
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-color-scheme: light)");

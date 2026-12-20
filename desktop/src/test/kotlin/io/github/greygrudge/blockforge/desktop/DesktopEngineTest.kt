@@ -144,7 +144,8 @@ class DesktopEngineTest {
             val indexConn = (URL("$baseUrl/").openConnection() as HttpURLConnection)
             assertEquals(200, indexConn.responseCode)
             val html = indexConn.inputStream.bufferedReader().readText()
-            assertTrue(html.contains("MineServe"))
+            assertTrue(html.contains("BlockForge"))
+            assertFalse(html.lowercase().contains("mineserve"))
 
             // Unauthenticated /api/me returns 401
             val unauthConn = (URL("$baseUrl/api/me").openConnection() as HttpURLConnection)
@@ -343,23 +344,23 @@ class DesktopEngineTest {
         assertEquals(DesktopOs.WINDOWS, DesktopPlatform.detectOsFromName("Windows 11"))
 
         assertEquals(
-            File("/home/zach/.local/share/mineserve").path,
+            File("/home/zach/.local/share/blockforge").path,
             DesktopDataPaths.defaultDataDirFor(DesktopOs.LINUX, "/home/zach", emptyMap()).path
         )
         assertEquals(
-            File("/custom/xdg/mineserve").path,
+            File("/custom/xdg/blockforge").path,
             DesktopDataPaths.defaultDataDirFor(DesktopOs.LINUX, "/home/zach", mapOf("XDG_DATA_HOME" to "/custom/xdg")).path
         )
         assertEquals(
-            File("/Users/zach/Library/Application Support/MineServe").path,
+            File("/Users/zach/Library/Application Support/BlockForge").path,
             DesktopDataPaths.defaultDataDirFor(DesktopOs.MACOS, "/Users/zach", emptyMap()).path
         )
         assertEquals(
-            File("C:/Users/zach/AppData/Roaming/MineServe").path,
+            File("C:/Users/zach/AppData/Roaming/BlockForge").path,
             DesktopDataPaths.defaultDataDirFor(DesktopOs.WINDOWS, "C:/Users/zach", emptyMap()).path
         )
         assertEquals(
-            File("D:/RoamingAppData/MineServe").path,
+            File("D:/RoamingAppData/BlockForge").path,
             DesktopDataPaths.defaultDataDirFor(DesktopOs.WINDOWS, "C:/Users/zach", mapOf("APPDATA" to "D:/RoamingAppData")).path
         )
         assertEquals(
@@ -369,6 +370,10 @@ class DesktopEngineTest {
         assertEquals(
             File("D:/LocalAppData/MineServe").path,
             DesktopDataPaths.legacyWindowsDataDirFor("C:/Users/zach", mapOf("LOCALAPPDATA" to "D:/LocalAppData")).path
+        )
+        assertEquals(
+            listOf(File("/home/zach/.local/share/mineserve").path),
+            DesktopDataPaths.legacyBrandDataDirsFor(DesktopOs.LINUX, "/home/zach", emptyMap()).map { it.path }
         )
     }
 
@@ -597,6 +602,42 @@ class DesktopEngineTest {
             File(targetDir, "servers.json").writeText("""[{"id":"srv1","name":"UpdatedSMP"}]""")
             assertFalse(DesktopDataPaths.migrateLegacyWindowsDataIfNeeded(legacyDir, targetDir))
             assertTrue(File(targetDir, "servers.json").readText().contains("UpdatedSMP"))
+        } finally {
+            tempRoot.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `DesktopDataPaths copies legacy MineServe data once while skipping cloud_account json`() {
+        val tempRoot = Files.createTempDirectory("blockforge-migrate-test").toFile()
+        try {
+            val legacyDir = File(tempRoot, "mineserve").apply { mkdirs() }
+            val targetDir = File(tempRoot, "blockforge")
+
+            File(legacyDir, "servers.json").writeText(
+                """[{"id":"srv-legacy","name":"LegacySMP","type":"PAPER","version":"1.21.4","port":25565,"allocatedRamMb":2048,"javaVersion":21,"tunnelConfig":{"provider":"MINESERVE_CLOUD","cloudSubdomain":"oldsub"}}]"""
+            )
+            File(legacyDir, "cloud_account.json").writeText("""{"token":"secret-should-not-copy"}""")
+            File(legacyDir, "servers/srv-legacy/world").apply { mkdirs() }.let {
+                File(it, "level.dat").writeText("legacy-world")
+            }
+
+            assertTrue(DesktopDataPaths.migrateLegacyMineServeDataIfNeeded(legacyDir, targetDir))
+            assertTrue(File(targetDir, ".migrated_from_mineserve").isFile)
+            assertTrue(File(targetDir, "servers.json").isFile)
+            assertEquals("legacy-world", File(targetDir, "servers/srv-legacy/world/level.dat").readText())
+            assertFalse("cloud_account.json must not be copied", File(targetDir, "cloud_account.json").exists())
+            assertTrue("legacy directory remains untouched", File(legacyDir, "servers.json").isFile)
+
+            // Legacy MINESERVE_CLOUD provider deserializes cleanly as default BORE
+            val repo = DesktopServerRepository(DesktopDataPaths(targetDir))
+            val loaded = repo.loadServers()
+            assertEquals(1, loaded.size)
+            assertEquals("LegacySMP", loaded[0].name)
+            assertEquals(io.github.greygrudge.blockforge.model.TunnelProvider.BORE, loaded[0].tunnelConfig.provider)
+
+            // Second call is a no-op
+            assertFalse(DesktopDataPaths.migrateLegacyMineServeDataIfNeeded(legacyDir, targetDir))
         } finally {
             tempRoot.deleteRecursively()
         }

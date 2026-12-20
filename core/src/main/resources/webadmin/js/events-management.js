@@ -34,7 +34,7 @@ function bindManagementEvents() {
             version: $("create-version").value,
             port: parseInt($("create-port").value, 10) || 25565,
             ramMb: parseInt($("create-ram").value, 10) || 2048,
-            motd: $("create-motd").value.trim() || "A MineServe Minecraft Server",
+            motd: $("create-motd").value.trim() || "A BlockForge Minecraft Server",
             eulaAccepted: true
           })
         });
@@ -119,7 +119,7 @@ function bindManagementEvents() {
           : `Currently running with Desktop GUI + Web Admin on ${data.platformName || "Desktop"} (port ${data.webPort}).`;
       }
       if ($("host-headless-cli")) {
-        $("host-headless-cli").textContent = `Web-Only: ${data.cliHeadlessCommand || "mineserve --headless"}\nForce GUI: ${data.cliGuiCommand || "mineserve --gui"}`;
+        $("host-headless-cli").textContent = `Web-Only: ${data.cliHeadlessCommand || "blockforge --headless"}\nForce GUI: ${data.cliGuiCommand || "blockforge --gui"}`;
         $("host-headless-cli").style.whiteSpace = "pre-wrap";
       }
       if ($("host-headless-hint")) {
@@ -170,7 +170,7 @@ function bindManagementEvents() {
     });
 
     $("host-headless-copy-cli-btn")?.addEventListener("click", () => {
-      const cmd = hostHeadlessData?.cliHeadlessCommand || "mineserve --headless";
+      const cmd = hostHeadlessData?.cliHeadlessCommand || "blockforge --headless";
       copyText(cmd, "Copied --headless CLI command");
     });
 
@@ -277,7 +277,7 @@ function bindManagementEvents() {
           showToast(`New update available: ${res.latestTag}`);
         } else if (res.status === "UP_TO_DATE") {
           statusEl.textContent = `You are running the latest version (v${res.currentVersion}).`;
-          showToast("MineServe is up to date!");
+          showToast("BlockForge is up to date!");
         } else {
           statusEl.textContent = res.error || "Unable to check for updates.";
         }
@@ -360,7 +360,7 @@ function bindManagementEvents() {
       try {
         const data = await apiFetch("/api/about");
         cachedAboutData = data;
-        if ($("about-version-badge")) $("about-version-badge").textContent = `v${data.version || "2.0.0"}`;
+        if ($("about-version-badge")) $("about-version-badge").textContent = `v${data.version || "1.0.0"}`;
         if ($("about-platform-badge")) $("about-platform-badge").textContent = String(data.platform || "linux").toUpperCase();
 
         const links = data.links || {};
@@ -931,7 +931,7 @@ async function checkAutoGitHubUpdate() {
     const notesEl = $("gh-update-notes");
     if (notesEl) {
       const notes = (res.releaseNotes || "").trim();
-      notesEl.textContent = notes || "A new MineServe release is available on GitHub.";
+      notesEl.textContent = notes || "A new BlockForge release is available on GitHub.";
     }
     const openBtn = $("gh-update-open-btn");
     if (openBtn && res.htmlUrl && /^https?:\/\//i.test(res.htmlUrl)) {

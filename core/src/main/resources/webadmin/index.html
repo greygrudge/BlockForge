@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MineServe Web Admin</title>
+  <title>BlockForge Web Admin</title>
   <link rel="icon" type="image/png" href="/logo.png">
   <link rel="stylesheet" href="/blockforge-m3-tokens.css">
   <link rel="stylesheet" href="/css/base.css">
@@ -19,8 +19,8 @@
   <div id="login-view" class="login-container">
     <div class="login-card">
       <div class="login-brand">
-        <img src="/logo.png" alt="MineServe Logo" class="brand-logo">
-        <h1>MineServe</h1>
+        <img src="/logo.png" alt="BlockForge Logo" class="brand-logo">
+        <h1>BlockForge</h1>
         <p>Web Remote Admin</p>
       </div>
       <form id="login-form">
@@ -51,12 +51,12 @@
       <div class="sidebar-header">
         <div class="brand-row">
           <div class="brand-logo-slot">
-            <img src="/logo.png" alt="MineServe Logo" class="brand-logo-img">
+            <img src="/logo.png" alt="BlockForge Logo" class="brand-logo-img">
           </div>
           <div class="brand-meta">
             <div class="brand-title-row">
-              <span class="brand-title">MineServe</span>
-              <span id="sidebar-version-pill" class="version-pill mono">v2.0.0</span>
+              <span class="brand-title">BlockForge</span>
+              <span id="sidebar-version-pill" class="version-pill mono">v1.0.0</span>
             </div>
             <div id="system-info" class="system-info">Loading host info...</div>
           </div>
@@ -1054,7 +1054,7 @@
           </div>
           <div class="form-group span-2">
             <label for="create-motd">MOTD</label>
-            <input type="text" id="create-motd" value="A MineServe Minecraft Server">
+            <input type="text" id="create-motd" value="A BlockForge Minecraft Server">
           </div>
           <div class="form-group span-2">
             <div class="ram-slider-header">
@@ -1145,11 +1145,11 @@
               <div class="form-grid">
                 <div class="form-group span-2">
                   <label for="host-dir-servers">Servers Directory</label>
-                  <input type="text" id="host-dir-servers" class="mono" placeholder="/home/user/.local/share/mineserve/servers">
+                  <input type="text" id="host-dir-servers" class="mono" placeholder="/home/user/.local/share/blockforge/servers">
                 </div>
                 <div class="form-group span-2">
                   <label for="host-dir-runtimes">Portable Java Runtimes Directory</label>
-                  <input type="text" id="host-dir-runtimes" class="mono" placeholder="/home/user/.local/share/mineserve/runtimes/java">
+                  <input type="text" id="host-dir-runtimes" class="mono" placeholder="/home/user/.local/share/blockforge/runtimes/java">
                 </div>
               </div>
               <p class="player-sub" style="margin:0 0 10px;">Existing server files and Java runtimes are not moved automatically when changing paths. Stop all running servers first.</p>
@@ -1249,12 +1249,12 @@
           <div class="files-toolbar">
             <div>
               <h3 style="margin:0;">App Updates &amp; Releases</h3>
-              <div id="web-update-status" class="player-sub" style="margin-top:4px;">Check GitHub Releases for new MineServe versions.</div>
+              <div id="web-update-status" class="player-sub" style="margin-top:4px;">Check GitHub Releases for new BlockForge versions.</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <button type="button" id="open-whatsnew-from-settings-btn" class="btn btn-secondary btn-sm">What's New in v2.0</button>
               <button type="button" id="web-update-check-btn" class="btn btn-primary btn-sm">Check for Updates</button>
-              <a id="web-update-link-btn" href="https://github.com/devwithzachary/MineServe/releases" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub Releases ↗</a>
+              <a id="web-update-link-btn" href="https://github.com/greygrudge/BlockForge/releases" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub Releases ↗</a>
             </div>
           </div>
           <label class="checkbox-label" style="margin-top:10px;">
@@ -1275,8 +1275,8 @@
   <dialog id="about-modal" class="m3-dialog-native m3-dialog--lg">
     <div class="modal-header">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/logo.png" alt="MineServe" style="width:28px;height:28px;border-radius:6px;">
-        <h3 style="margin:0;">About MineServe &amp; Credits</h3>
+        <img src="/logo.png" alt="BlockForge" style="width:28px;height:28px;border-radius:6px;">
+        <h3 style="margin:0;">About BlockForge &amp; Credits</h3>
       </div>
       <button id="close-about-modal" class="btn-icon" type="button" aria-label="Close">
         <svg class="ms-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -1287,8 +1287,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:18px;">MineServe</strong>
-              <span id="about-version-badge" class="status-badge RUNNING">v2.0.0</span>
+              <strong style="font-size:18px;">BlockForge</strong>
+              <span id="about-version-badge" class="status-badge RUNNING">v1.0.0</span>
               <span id="about-platform-badge" class="role-badge OWNER">LINUX</span>
               <span class="role-badge VIEWER">GPL-3.0</span>
             </div>
@@ -1334,8 +1334,8 @@
   <dialog id="whatsnew-modal" class="m3-dialog-native m3-dialog--lg">
     <div class="modal-header">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/logo.png" alt="MineServe" style="width:28px;height:28px;border-radius:6px;">
-        <h3 id="whatsnew-title" style="margin:0;">What's New in MineServe 2.0</h3>
+        <img src="/logo.png" alt="BlockForge" style="width:28px;height:28px;border-radius:6px;">
+        <h3 id="whatsnew-title" style="margin:0;">What's New in BlockForge 1.0</h3>
         <span id="whatsnew-version-badge" class="status-badge RUNNING">v1.8</span>
       </div>
       <button id="close-whatsnew-modal" class="btn-icon" type="button" aria-label="Close">
