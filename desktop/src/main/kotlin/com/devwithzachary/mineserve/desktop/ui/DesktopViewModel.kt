@@ -7,7 +7,6 @@ import com.devwithzachary.mineserve.api.ModrinthProjectDetails
 import com.devwithzachary.mineserve.api.UpdateCheckResult
 import com.devwithzachary.mineserve.auth.UserRepository
 import com.devwithzachary.mineserve.designsystem.theme.ThemeMode
-import com.devwithzachary.mineserve.desktop.DesktopCloudManager
 import com.devwithzachary.mineserve.desktop.DesktopDataPaths
 import com.devwithzachary.mineserve.desktop.DesktopDiagnosticsManager
 import com.devwithzachary.mineserve.desktop.DesktopNetworkManager
@@ -87,7 +86,6 @@ enum class DesktopModal {
     NONE,
     CREATE_SERVER,
     IMPORT_SERVER,
-    CLOUD,
     HOST_TOOLS,
     USERS_AUDIT,
     ABOUT_CREDITS,
@@ -124,7 +122,6 @@ class DesktopViewModel(
     val softwareManager: DesktopServerSoftwareManager,
     val javaManager: PortableJavaManager,
     val networkManager: DesktopNetworkManager,
-    val cloudManager: DesktopCloudManager,
     val userRepository: UserRepository,
     val webServer: DesktopWebServer,
     private val onSwitchToHeadlessNow: (() -> Unit)? = null
@@ -210,8 +207,6 @@ class DesktopViewModel(
     private val _localBackups = MutableStateFlow<List<BackupEntry>>(emptyList())
     val localBackups: StateFlow<List<BackupEntry>> = _localBackups.asStateFlow()
 
-    private val _cloudBackups = MutableStateFlow<List<JSONObject>>(emptyList())
-    val cloudBackups: StateFlow<List<JSONObject>> = _cloudBackups.asStateFlow()
 
     // Plugins / Mods State
     private val _installedPlugins = MutableStateFlow<List<File>>(emptyList())
@@ -838,18 +833,6 @@ class DesktopViewModel(
                     )
                 }
             }
-            com.devwithzachary.mineserve.backup.cloud.CloudProviderType.MINESERVE_CLOUD -> {
-                if (!cloudManager.isLinked) return
-                scope.launch {
-                    cloudManager.uploadBackupToCloud(server.id, file).fold(
-                        onSuccess = {
-                            if (server.id == _selectedServerId.value) refreshCloudBackups()
-                            showToast("Synced ${file.name} to MineServe Cloud")
-                        },
-                        onFailure = { err -> showToast("MineServe Cloud sync failed: ${err.message}") }
-                    )
-                }
-            }
             com.devwithzachary.mineserve.backup.cloud.CloudProviderType.SAF_FOLDER -> Unit
         }
     }
@@ -897,84 +880,6 @@ class DesktopViewModel(
             }.onFailure { err ->
                 showToast("Export failed: ${err.message}")
             }
-        }
-    }
-
-    fun refreshCloudBackups() {
-        val sid = _selectedServerId.value ?: return
-        if (!cloudManager.isLinked) {
-            _cloudBackups.value = emptyList()
-            return
-        }
-        scope.launch {
-            cloudManager.listCloudBackups(sid).onSuccess { arr ->
-                val list = mutableListOf<JSONObject>()
-                for (i in 0 until arr.length()) {
-                    arr.optJSONObject(i)?.let { list.add(it) }
-                }
-                _cloudBackups.value = list
-            }
-        }
-    }
-
-    fun uploadBackupToCloud(fileName: String) {
-        val sid = _selectedServerId.value ?: return
-        val file = File(serverRepository.getBackupsDirectory(sid), fileName)
-        if (!file.exists()) return
-        scope.launch {
-            showToast("Uploading $fileName to MineServe Cloud...")
-            cloudManager.uploadBackupToCloud(sid, file).fold(
-                onSuccess = { msg ->
-                    refreshCloudBackups()
-                    showToast(msg)
-                },
-                onFailure = { err -> showToast(err.message ?: "Cloud upload failed") }
-            )
-        }
-    }
-
-    fun restoreCloudBackup(backupId: String, fileName: String) {
-        val sid = _selectedServerId.value ?: return
-        if (processManager.isServerRunning(sid)) {
-            showToast("Stop the server before restoring a backup.")
-            return
-        }
-        val safeName = File(fileName).name.ifBlank { "$backupId.zip" }
-        val targetFile = File(serverRepository.getBackupsDirectory(sid), safeName)
-        scope.launch {
-            showToast("Downloading $safeName from MineServe Cloud...")
-            cloudManager.downloadCloudBackup(backupId, targetFile).fold(
-                onSuccess = { downloaded ->
-                    _localBackups.value = serverRepository.listBackups(sid)
-                    serverRepository.restoreBackup(sid, downloaded.name).fold(
-                        onSuccess = { showToast("Restored cloud backup ${downloaded.name}") },
-                        onFailure = { err -> showToast("Restore failed: ${err.message}") }
-                    )
-                },
-                onFailure = { err -> showToast(err.message ?: "Cloud download failed") }
-            )
-        }
-    }
-
-    fun downloadCloudBackupToFile(backupId: String, fileName: String, destination: File) {
-        scope.launch {
-            showToast("Downloading $fileName from MineServe Cloud...")
-            cloudManager.downloadCloudBackup(backupId, destination).fold(
-                onSuccess = { saved -> showToast("Downloaded cloud backup to ${saved.name}") },
-                onFailure = { err -> showToast(err.message ?: "Cloud download failed") }
-            )
-        }
-    }
-
-    fun deleteCloudBackup(backupId: String, fileName: String) {
-        scope.launch {
-            cloudManager.deleteCloudBackup(backupId).fold(
-                onSuccess = {
-                    refreshCloudBackups()
-                    showToast("Deleted cloud snapshot $fileName")
-                },
-                onFailure = { err -> showToast(err.message ?: "Cloud delete failed") }
-            )
         }
     }
 

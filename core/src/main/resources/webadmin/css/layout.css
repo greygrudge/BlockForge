@@ -222,10 +222,6 @@
   color: var(--md-sys-color-on-surface-variant);
 }
 
-.drawer-nav-item--cloud .drawer-nav-item-left svg {
-  color: var(--md-sys-color-tertiary);
-}
-
 .account-profile-wrap {
   position: relative;
   margin-top: 6px;

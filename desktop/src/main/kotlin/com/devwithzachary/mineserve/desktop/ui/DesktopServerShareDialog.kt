@@ -234,32 +234,24 @@ private fun PublicShareTab(
     when {
         tunnelState is DesktopTunnelState.Connected -> {
             val providerLabel = server.tunnelConfig.provider.shortLabel
-            val isCrossPlay = server.type == ServerType.BEDROCK_GEYSER
-            val isCloudCrossPlayWithoutUdp = isCrossPlay &&
-                server.tunnelConfig.provider == TunnelProvider.MINESERVE_CLOUD &&
-                tunnelState.bedrockPort == null
             val effectiveBedrockPort = if (!supportsBedrock) {
                 0
             } else {
-                tunnelState.bedrockPort ?: if (isCloudCrossPlayWithoutUdp) 0 else tunnelState.publicPort
+                tunnelState.bedrockPort ?: tunnelState.publicPort
             }
             ShareConnectionContent(
                 server = server,
                 host = tunnelState.publicHost,
                 port = tunnelState.publicPort,
                 bedrockPort = effectiveBedrockPort,
-                bedrockAvailable = supportsBedrock && !isCloudCrossPlayWithoutUdp && effectiveBedrockPort > 0,
+                bedrockAvailable = supportsBedrock && effectiveBedrockPort > 0,
                 displayAddress = tunnelState.fullAddress,
                 methodLabel = providerLabel,
                 isPublic = true,
                 onCopy = onCopy,
                 warningBanner = {
                     MineServeWarningBanner(
-                        message = if (isCloudCrossPlayWithoutUdp) {
-                            "Anyone with this public address can join Java Edition. Bedrock UDP relay over MineServe Cloud requires MineServe Pro."
-                        } else {
-                            "Anyone with this public address can connect. Keep whitelist or online-mode enabled."
-                        },
+                        message = "Anyone with this public address can connect. Keep whitelist or online-mode enabled.",
                         icon = Icons.Rounded.Warning
                     )
                 }

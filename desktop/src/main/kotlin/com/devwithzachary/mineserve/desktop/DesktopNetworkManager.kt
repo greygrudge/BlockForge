@@ -9,8 +9,6 @@ import com.devwithzachary.mineserve.net.portforward.PortForwardProtocol
 import com.devwithzachary.mineserve.net.portforward.UpnpClient
 import com.devwithzachary.mineserve.net.portforward.UpnpGateway
 import com.devwithzachary.mineserve.net.tunnel.BoreProtocolSupport
-import com.devwithzachary.mineserve.net.tunnel.CloudTunnelProtocolHelper
-import com.devwithzachary.mineserve.net.tunnel.CloudUdpTunnelClient
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileOutputStream
@@ -62,7 +60,6 @@ sealed class DesktopPortForwardState {
 
 class DesktopNetworkManager(
     private val paths: DesktopDataPaths,
-    private val cloudManager: DesktopCloudManager? = null,
     private val verbose: Boolean = false
 ) {
     companion object {
@@ -92,8 +89,7 @@ class DesktopNetworkManager(
         @Volatile var controlSocket: Socket? = null,
         @Volatile var process: Process? = null,
         @Volatile var panelJob: Job? = null,
-        @Volatile var panelSocket: Socket? = null,
-        @Volatile var udpClient: CloudUdpTunnelClient? = null
+        @Volatile var panelSocket: Socket? = null
     )
 
     @Volatile var webAdminPortProvider: () -> Int = { 8080 }
@@ -140,117 +136,6 @@ class DesktopNetworkManager(
                 TunnelProvider.PLAYIT -> {
                     runPlayitLoop(server.id, cfg.playitSecret, stopped) { proc -> handle.process = proc }
                 }
-                TunnelProvider.MINESERVE_CLOUD -> {
-                    val cm = cloudManager
-                    if (cm == null || !cm.isLinked) {
-                        tunnelStates[server.id] = DesktopTunnelState.Error("Sign in to MineServe Cloud in Host Tools first.")
-                        return@launch
-                    }
-                    tunnelStates[server.id] = DesktopTunnelState.Connecting("Reserving ${cfg.cloudSubdomain}.${cfg.cloudDomain}...")
-                    cm.refreshProfile()
-                    val isProTier = cm.tier.equals("PRO", ignoreCase = true)
-                    val desiredProtocol = CloudTunnelProtocolHelper.resolveCloudProtocol(server.type, isProTier)
-                    val localBedrockPort = CloudTunnelProtocolHelper.resolveLocalBedrockPort(
-                        server,
-                        File(paths.serversDir, server.id)
-                    )
-                    val allocRes = cm.allocateCloudTunnel(
-                        serverId = server.id,
-                        subdomain = cfg.cloudSubdomain,
-                        region = cfg.cloudRegion,
-                        protocol = desiredProtocol,
-                        domain = cfg.cloudDomain
-                    )
-                    allocRes.fold(
-                        onSuccess = { alloc ->
-                            if (alloc.relayHost.isBlank() || alloc.relayHost == "198.51.100.10") {
-                                tunnelStates[server.id] = DesktopTunnelState.Error("Reserved ${alloc.hostname}, but no relay is online in ${alloc.region} yet.")
-                            } else {
-                                val panelUrl = alloc.panelHostname.takeIf { it.isNotBlank() }?.let { "https://$it" }
-                                if (alloc.relayPort in 20000..39999) {
-                                    handle.panelJob = scope.launch {
-                                        runBoreLoop(
-                                            serverId = "${server.id}_panel",
-                                            relayHost = alloc.relayHost,
-                                            relayPort = 7835,
-                                            localPort = webAdminPortProvider().coerceIn(1, 65535),
-                                            requestedRemotePort = alloc.relayPort + 20000,
-                                            secret = alloc.clientToken,
-                                            displayHostname = alloc.panelHostname.ifBlank { alloc.hostname },
-                                            panelUrl = null,
-                                            updateState = false,
-                                            stopped = stopped
-                                        ) { sock -> handle.panelSocket = sock }
-                                    }
-                                }
-                                val udpPort = alloc.udpRelayPort
-                                if (desiredProtocol == "udp" && udpPort != null && udpPort in 1..65535) {
-                                    val udpClient = CloudUdpTunnelClient(
-                                        relayHost = alloc.relayHost,
-                                        controlPort = alloc.udpControlPort,
-                                        remoteUdpPort = udpPort,
-                                        localUdpPort = localBedrockPort,
-                                        secret = alloc.clientToken,
-                                        onConnected = {
-                                            tunnelStates[server.id] = DesktopTunnelState.Connected(
-                                                publicHost = alloc.hostname,
-                                                publicPort = udpPort,
-                                                fullAddress = "${alloc.hostname}:$udpPort",
-                                                panelUrl = panelUrl,
-                                                bedrockPort = udpPort
-                                            )
-                                        },
-                                        onError = { msg ->
-                                            if (!stopped.get()) {
-                                                tunnelStates[server.id] = DesktopTunnelState.Error(msg)
-                                            }
-                                        },
-                                        onDisconnected = {
-                                            if (!stopped.get()) {
-                                                tunnelStates[server.id] = DesktopTunnelState.Disconnected
-                                            }
-                                        }
-                                    )
-                                    handle.udpClient = udpClient
-                                    udpClient.start(scope)
-                                } else {
-                                    val exposedBedrockPort = if (desiredProtocol == "both" && udpPort != null && udpPort in 1..65535) {
-                                        udpPort
-                                    } else {
-                                        null
-                                    }
-                                    if (exposedBedrockPort != null) {
-                                        val udpClient = CloudUdpTunnelClient(
-                                            relayHost = alloc.relayHost,
-                                            controlPort = alloc.udpControlPort,
-                                            remoteUdpPort = exposedBedrockPort,
-                                            localUdpPort = localBedrockPort,
-                                            secret = alloc.clientToken
-                                        )
-                                        handle.udpClient = udpClient
-                                        udpClient.start(scope)
-                                    }
-                                    runBoreLoop(
-                                        serverId = server.id,
-                                        relayHost = alloc.relayHost,
-                                        relayPort = 7835,
-                                        localPort = server.port,
-                                        requestedRemotePort = alloc.relayPort,
-                                        secret = alloc.clientToken,
-                                        displayHostname = alloc.hostname,
-                                        panelUrl = panelUrl,
-                                        bedrockPort = exposedBedrockPort,
-                                        updateState = true,
-                                        stopped = stopped
-                                    ) { sock -> handle.controlSocket = sock }
-                                }
-                            }
-                        },
-                        onFailure = { err ->
-                            tunnelStates[server.id] = DesktopTunnelState.Error(err.message ?: "Cloud tunnel allocation failed")
-                        }
-                    )
-                }
             }
         }
         handle.job = job
@@ -260,7 +145,6 @@ class DesktopNetworkManager(
         val active = activeTunnels.remove(serverId)
         if (active != null) {
             active.stopped.set(true)
-            runCatching { active.udpClient?.stop() }
             runCatching { active.controlSocket?.setSoLinger(true, 0) }
             runCatching { active.controlSocket?.close() }
             runCatching { active.panelSocket?.setSoLinger(true, 0) }
@@ -418,7 +302,7 @@ class DesktopNetworkManager(
             val existing = candidates.firstOrNull { it.exists() && it.canExecute() }
             if (existing != null) return@withLock existing
             throw IllegalStateException(
-                "Playit.gg does not publish official prebuilt macOS binaries yet. Use MineServe Cloud, Bore, or UPnP on macOS, or place a compiled 'playit' binary in ${paths.binDir.absolutePath}."
+                "Playit.gg does not publish official prebuilt macOS binaries yet. Use Bore or UPnP on macOS, or place a compiled 'playit' binary in ${paths.binDir.absolutePath}."
             )
         }
 

@@ -22,36 +22,22 @@ import org.junit.Test
 class WebAdminPayloadBuildersTest {
 
     @Test
-    fun `buildAboutJson strips external donation and release links on Play Store`() {
-        val fossObj = Json.parseToJsonElement(
+    fun `buildAboutJson includes open-source GitHub links and empty supporters`() {
+        val obj = Json.parseToJsonElement(
             WebAdminPayloadBuilders.buildAboutJson(
                 platform = ChangelogPlatform.ANDROID,
-                versionName = "2.0.0",
-                versionCode = 20,
-                isPlayStore = false
+                versionName = "1.0.0",
+                versionCode = 1
             )
         ).jsonObject
 
-        assertFalse(fossObj["isPlayStore"]!!.jsonPrimitive.boolean)
-        assertTrue(fossObj["links"]!!.jsonObject.containsKey("patreon"))
-        assertTrue(fossObj["links"]!!.jsonObject.containsKey("buyMeACoffee"))
-        assertTrue(fossObj["links"]!!.jsonObject.containsKey("githubReleases"))
-        assertTrue(fossObj["supporters"]!!.jsonArray.isNotEmpty())
-
-        val playObj = Json.parseToJsonElement(
-            WebAdminPayloadBuilders.buildAboutJson(
-                platform = ChangelogPlatform.ANDROID,
-                versionName = "2.0.0",
-                versionCode = 20,
-                isPlayStore = true
-            )
-        ).jsonObject
-
-        assertTrue(playObj["isPlayStore"]!!.jsonPrimitive.boolean)
-        assertFalse(playObj["links"]!!.jsonObject.containsKey("patreon"))
-        assertFalse(playObj["links"]!!.jsonObject.containsKey("buyMeACoffee"))
-        assertFalse(playObj["links"]!!.jsonObject.containsKey("githubReleases"))
-        assertTrue(playObj["supporters"]!!.jsonArray.isEmpty())
+        assertFalse(obj.containsKey("isPlayStore"))
+        assertTrue(obj["links"]!!.jsonObject.containsKey("githubRepo"))
+        assertTrue(obj["links"]!!.jsonObject.containsKey("githubIssues"))
+        assertTrue(obj["links"]!!.jsonObject.containsKey("githubReleases"))
+        assertFalse(obj["links"]!!.jsonObject.containsKey("patreon"))
+        assertFalse(obj["links"]!!.jsonObject.containsKey("buyMeACoffee"))
+        assertTrue(obj["supporters"]!!.jsonArray.isEmpty())
     }
 
     @Test
@@ -60,48 +46,43 @@ class WebAdminPayloadBuildersTest {
             WebAdminPayloadBuilders.buildWhatsNewJson(
                 platform = ChangelogPlatform.LINUX,
                 showOnUpdateEnabled = false,
-                lastSeenVersion = "1.9",
+                lastSeenVersion = "1.0",
                 shouldAutoShow = true
             )
         ).jsonObject
 
         assertFalse(obj["showOnUpdateEnabled"]!!.jsonPrimitive.boolean)
-        assertEquals("1.9", obj["lastSeenVersion"]!!.jsonPrimitive.content)
+        assertEquals("1.0", obj["lastSeenVersion"]!!.jsonPrimitive.content)
         assertTrue(obj["shouldAutoShow"]!!.jsonPrimitive.boolean)
         assertTrue(obj["features"]!!.jsonArray.isNotEmpty())
     }
 
     @Test
-    fun `buildUpdateCheckJson handles all update states`() {
+    fun `buildUpdateCheckJson handles update states`() {
         val available = WebAdminPayloadBuilders.buildUpdateCheckJson(
             result = UpdateCheckResult.UpdateAvailable(
                 GitHubRelease(
-                    tagName = "v2.0.0",
-                    name = "MineServe 2.0.0",
+                    tagName = "v1.1.0",
+                    name = "BlockForge 1.1.0",
                     body = "Release notes",
-                    htmlUrl = "https://github.com/devwithzachary/MineServe/releases/tag/v2.0.0",
-                    publishedAt = "2026-12-06T00:00:00Z",
+                    htmlUrl = "https://github.com/greygrudge/BlockForge/releases/tag/v1.1.0",
+                    publishedAt = "2026-12-20T00:00:00Z",
                     apkDownloadUrl = null
                 )
             ),
-            currentVersion = "1.9.1"
+            currentVersion = "1.0.0"
         )
         val availableObj = Json.parseToJsonElement(available).jsonObject
         assertEquals("UPDATE_AVAILABLE", availableObj["status"]!!.jsonPrimitive.content)
-        assertEquals("v2.0.0", availableObj["latestTag"]!!.jsonPrimitive.content)
+        assertEquals("v1.1.0", availableObj["latestTag"]!!.jsonPrimitive.content)
 
         val upToDateObj = Json.parseToJsonElement(
             WebAdminPayloadBuilders.buildUpdateCheckJson(
-                result = UpdateCheckResult.UpToDate(currentVersion = "1.9.1", latestTag = "v1.9.1"),
-                currentVersion = "1.9.1"
+                result = UpdateCheckResult.UpToDate(currentVersion = "1.0.0", latestTag = "v1.0.0"),
+                currentVersion = "1.0.0"
             )
         ).jsonObject
         assertEquals("UP_TO_DATE", upToDateObj["status"]!!.jsonPrimitive.content)
-
-        val playObj = Json.parseToJsonElement(
-            WebAdminPayloadBuilders.buildPlayStoreManagedUpdateJson("1.9.1")
-        ).jsonObject
-        assertEquals("MANAGED_BY_PLAY_STORE", playObj["status"]!!.jsonPrimitive.content)
     }
 
     @Test
@@ -144,11 +125,11 @@ class WebAdminPayloadBuildersTest {
             publicInfo = WebSharePublicInfo(
                 available = true,
                 status = "connected",
-                method = "MineServe Cloud",
-                host = "smp.play.mineserve.app",
-                port = 25565,
-                address = "smp.play.mineserve.app:25565",
-                panelUrl = "https://smp.panel.mineserve.app"
+                method = "Bore",
+                host = "bore.pub",
+                port = 31234,
+                address = "bore.pub:31234",
+                panelUrl = ""
             )
         )
         val obj = Json.parseToJsonElement(json).jsonObject
@@ -164,8 +145,8 @@ class WebAdminPayloadBuildersTest {
 
         val pub = obj["public"]!!.jsonObject
         assertTrue(pub["available"]!!.jsonPrimitive.boolean)
-        assertEquals("https://smp.panel.mineserve.app", pub["panelUrl"]!!.jsonPrimitive.content)
-        assertEquals(25565, pub["port"]!!.jsonPrimitive.int)
+        assertEquals("bore.pub:31234", pub["address"]!!.jsonPrimitive.content)
+        assertEquals(31234, pub["port"]!!.jsonPrimitive.int)
         assertFalse(pub["bedrockAvailable"]!!.jsonPrimitive.boolean)
         assertEquals("", pub["qrSvg"]!!.jsonPrimitive.content)
     }

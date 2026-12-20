@@ -237,10 +237,7 @@ function bindContentEvents() {
             autoStart: $("net-tunnel-autostart").checked,
             customRelayHost: $("net-bore-host").value.trim(),
             customRelayPort: parseInt($("net-bore-port").value, 10) || 7835,
-            playitSecret: $("net-playit-secret").value.trim(),
-            cloudSubdomain: $("net-cloud-subdomain").value.trim().toLowerCase(),
-            cloudRegion: $("net-cloud-region").value,
-            cloudDomain: $("net-cloud-domain").value
+            playitSecret: $("net-playit-secret").value.trim()
           })
         });
         showToast(action === "start" ? "Tunnel starting..." : (action === "stop" ? "Tunnel stopped" : "Tunnel settings saved"));
@@ -251,29 +248,7 @@ function bindContentEvents() {
     };
     $("net-tunnel-provider").addEventListener("change", () => {
       updateTunnelProviderFields();
-      if ($("net-tunnel-provider").value === "MINESERVE_CLOUD" && state.cloudLinked) {
-        if ($("net-cloud-subdomain").value.trim() === "" && (state.cloudSubdomains || []).length > 0) {
-          const first = state.cloudSubdomains[0];
-          $("net-cloud-subdomain").value = first.subdomain;
-          $("net-cloud-region").value = first.region || "us-east";
-          $("net-cloud-domain").value = first.domain || "play.mineserve.app";
-          renderCloudClaimedSubdomains();
-        }
-        loadCloudAccount(true).then(() => {
-          if ($("net-tunnel-provider").value === "MINESERVE_CLOUD" &&
-              $("net-cloud-subdomain").value.trim() === "" &&
-              (state.cloudSubdomains || []).length > 0) {
-            const first = state.cloudSubdomains[0];
-            $("net-cloud-subdomain").value = first.subdomain;
-            $("net-cloud-region").value = first.region || "us-east";
-            $("net-cloud-domain").value = first.domain || "play.mineserve.app";
-            renderCloudClaimedSubdomains();
-          }
-        });
-      }
     });
-    $("net-cloud-subdomain")?.addEventListener("input", renderCloudClaimedSubdomains);
-    $("net-cloud-domain")?.addEventListener("change", renderCloudClaimedSubdomains);
     $("tunnel-start-btn").addEventListener("click", () => sendTunnelAction("start"));
     $("tunnel-stop-btn").addEventListener("click", () => sendTunnelAction("stop"));
     $("tunnel-save-btn").addEventListener("click", () => sendTunnelAction("save"));

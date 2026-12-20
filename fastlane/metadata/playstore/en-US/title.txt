@@ -1,2 +1,0 @@
-MineServe - MC Server Host
-

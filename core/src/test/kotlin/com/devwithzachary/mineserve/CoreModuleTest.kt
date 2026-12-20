@@ -70,10 +70,9 @@ class CoreModuleTest {
             port = 25565,
             tunnelConfig = TunnelConfig(
                 enabled = true,
-                provider = TunnelProvider.MINESERVE_CLOUD,
-                cloudSubdomain = "survival",
-                cloudRegion = "eu-west",
-                cloudDomain = "play.mineserve.app"
+                provider = TunnelProvider.CUSTOM_BORE,
+                customRelayHost = "relay.example.org",
+                customRelayPort = 7835
             )
         )
         val encoded = json.encodeToString(server)

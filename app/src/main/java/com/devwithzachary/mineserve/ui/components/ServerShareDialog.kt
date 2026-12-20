@@ -183,13 +183,10 @@ fun ServerShareDialog(
                             val host = tunnelState.publicHost
                             val port = tunnelState.publicPort
                             val fullAddress = tunnelState.fullAddress
-                            val isCloudCrossPlayWithoutUdp = isCrossPlay &&
-                                server.tunnelConfig.provider == TunnelProvider.MINESERVE_CLOUD &&
-                                tunnelState.bedrockPort == null
                             val bedrockPort = if (!supportsBedrock) {
                                 null
                             } else {
-                                tunnelState.bedrockPort ?: if (isCloudCrossPlayWithoutUdp) null else port
+                                tunnelState.bedrockPort ?: port
                             }
                             val bedrockDeepLink = bedrockPort?.takeIf { it > 0 }?.let {
                                 QrCodeUtils.buildBedrockDeepLink(server.name, host, it)
@@ -226,12 +223,6 @@ fun ServerShareDialog(
                                         onCopied = {
                                             Toast.makeText(context, "Copied $host:$bedrockPort", Toast.LENGTH_SHORT).show()
                                         }
-                                    )
-                                } else if (isCloudCrossPlayWithoutUdp) {
-                                    Text(
-                                        text = "Bedrock UDP relay over MineServe Cloud requires MineServe Pro.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colorScheme.onSurfaceVariant
                                     )
                                 }
 

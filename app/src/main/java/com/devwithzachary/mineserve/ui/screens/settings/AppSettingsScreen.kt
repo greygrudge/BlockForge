@@ -65,7 +65,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.devwithzachary.mineserve.BuildConfig
 import com.devwithzachary.mineserve.R
-import com.devwithzachary.mineserve.cloud.CloudAccountState
 import com.devwithzachary.mineserve.designsystem.components.MineServePreferenceRow
 import com.devwithzachary.mineserve.designsystem.components.MineServeSettingsGroup
 import com.devwithzachary.mineserve.designsystem.components.MineServeTableMonoText
@@ -97,11 +96,6 @@ fun AppSettingsScreen(
     webAdminEnabled: Boolean = false,
     webAdminLocalUrl: String? = null,
     onRemoteAdminClick: (() -> Unit)? = null,
-    cloudState: CloudAccountState = CloudAccountState(),
-    onOpenCloudPortal: () -> Unit = {},
-    onRefreshCloud: () -> Unit = {},
-    onSignOutCloud: () -> Unit = {},
-    onOpenCloudPage: (() -> Unit)? = null,
     onOpenDiagnostics: (() -> Unit)? = null,
     isShowWhatsNewOnUpdateEnabled: Boolean = true,
     onToggleShowWhatsNewOnUpdate: (Boolean) -> Unit = {},
@@ -217,15 +211,6 @@ fun AppSettingsScreen(
                     )
                 }
             }
-
-            // MineServe Cloud Account
-            MineServeCloudCard(
-                cloudState = cloudState,
-                onOpenCloudPortal = onOpenCloudPortal,
-                onRefreshCloud = onRefreshCloud,
-                onSignOutCloud = onSignOutCloud,
-                onOpenCloudPage = onOpenCloudPage
-            )
 
             // Notifications
             NotificationPermissionCard()
@@ -390,61 +375,59 @@ fun AppSettingsScreen(
                     )
                 }
 
-                if (!BuildConfig.IS_PLAY_STORE) {
-                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                    MineServePreferenceRow(
-                        title = "Check for GitHub Releases",
-                        subtitle = "Notify when new updates are published to GitHub. F-Droid users receive updates through F-Droid.",
-                        checked = isCheckGitHubUpdatesEnabled,
-                        onCheckedChange = onToggleCheckGitHubUpdates,
-                        icon = Icons.Rounded.Update
-                    )
+                HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
+                MineServePreferenceRow(
+                    title = "Check for GitHub Releases",
+                    subtitle = "Notify when new updates are published to GitHub Releases.",
+                    checked = isCheckGitHubUpdatesEnabled,
+                    onCheckedChange = onToggleCheckGitHubUpdates,
+                    icon = Icons.Rounded.Update
+                )
 
-                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = "Release Channel",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = updateCheckStatusMessage ?: "Installed: v${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontFamily = monoFont,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (updateCheckStatusMessage != null) colorScheme.primary else colorScheme.onSurface
+                        )
+                    }
+
+                    FilledTonalButton(
+                        onClick = onCheckForUpdatesNow,
+                        enabled = !isCheckingUpdate,
+                        shape = ShapeDefaults.Small,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = colorScheme.primaryContainer,
+                            contentColor = colorScheme.onPrimaryContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = "Release Channel",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colorScheme.onSurfaceVariant
+                        if (isCheckingUpdate) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(14.dp),
+                                strokeWidth = 2.dp
                             )
-                            Text(
-                                text = updateCheckStatusMessage ?: "Installed: v${BuildConfig.VERSION_NAME}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontFamily = monoFont,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (updateCheckStatusMessage != null) colorScheme.primary else colorScheme.onSurface
-                            )
-                        }
-
-                        FilledTonalButton(
-                            onClick = onCheckForUpdatesNow,
-                            enabled = !isCheckingUpdate,
-                            shape = ShapeDefaults.Small,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = colorScheme.primaryContainer,
-                                contentColor = colorScheme.onPrimaryContainer
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            if (isCheckingUpdate) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(14.dp),
-                                    strokeWidth = 2.dp
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Checking...", style = MaterialTheme.typography.labelMedium)
-                            } else {
-                                Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Check Now", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
-                            }
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Checking...", style = MaterialTheme.typography.labelMedium)
+                        } else {
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Check Now", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -476,195 +459,6 @@ fun AppSettingsScreen(
     }
 }
 
-@Composable
-private fun MineServeCloudCard(
-    cloudState: CloudAccountState,
-    onOpenCloudPortal: () -> Unit,
-    onRefreshCloud: () -> Unit,
-    onSignOutCloud: () -> Unit,
-    onOpenCloudPage: (() -> Unit)? = null
-) {
-    LaunchedEffect(cloudState.isLinked) {
-        while (cloudState.isLinked) {
-            onRefreshCloud()
-            delay(15_000L)
-        }
-    }
-
-    val colorScheme = MaterialTheme.colorScheme
-    val profile = cloudState.profile
-
-    MineServeSettingsGroup(title = "MineServe Cloud") {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Cloud,
-                        contentDescription = null,
-                        tint = colorScheme.tertiary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Text(
-                        text = if (cloudState.isLinked && profile != null) profile.email else "Cloud Sync & Tunnels",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colorScheme.onSurface
-                    )
-                }
-
-                if (cloudState.isLinked && profile != null) {
-                    Surface(
-                        shape = ShapeDefaults.Small,
-                        color = colorScheme.tertiaryContainer
-                    ) {
-                        Text(
-                            text = profile.tier,
-                            color = colorScheme.onTertiaryContainer,
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-            }
-
-            if (!cloudState.isLinked) {
-                Text(
-                    text = if (BuildConfig.IS_PLAY_STORE) {
-                        "Sign in or subscribe via Google Play for custom *.play.mineserve.app addresses, remote Web Admin access, and encrypted off-device backups."
-                    } else {
-                        "Optional cloud account for custom *.play.mineserve.app addresses, remote Web Admin access, and encrypted off-device backups."
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant
-                )
-                if (BuildConfig.IS_PLAY_STORE) {
-                    FilledTonalButton(
-                        onClick = { onOpenCloudPage?.invoke() },
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = colorScheme.primaryContainer,
-                            contentColor = colorScheme.onPrimaryContainer
-                        ),
-                        shape = ShapeDefaults.Small,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Plans & Sign In", fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        if (onOpenCloudPage != null) {
-                            FilledTonalButton(
-                                onClick = onOpenCloudPage,
-                                shape = ShapeDefaults.Small,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Plans & Details")
-                            }
-                        }
-                        FilledTonalButton(
-                            onClick = onOpenCloudPortal,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = colorScheme.primaryContainer,
-                                contentColor = colorScheme.onPrimaryContainer
-                            ),
-                            shape = ShapeDefaults.Small,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Link Account", fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            } else {
-                if (profile != null) {
-                    val usedMb = profile.storageUsedBytes / (1024.0 * 1024.0)
-                    val quotaGb = profile.storageQuotaBytes / (1024L * 1024L * 1024L)
-                    MineServeTableMonoText(
-                        text = "Storage: ${String.format(Locale.US, "%.1f", usedMb)} MB / $quotaGb GB | Addresses: ${profile.activeSubdomains.size}/${profile.maxSubdomains}",
-                        color = colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    Text(
-                        text = "Account linked. Tap Refresh to sync profile.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.onSurfaceVariant
-                    )
-                }
-
-                cloudState.errorMessage?.let { err ->
-                    Text(
-                        text = err,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.error
-                    )
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    if (BuildConfig.IS_PLAY_STORE) {
-                        if (onOpenCloudPage != null) {
-                            FilledTonalButton(
-                                onClick = onOpenCloudPage,
-                                shape = ShapeDefaults.Small,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text("Account Details", fontWeight = FontWeight.SemiBold, maxLines = 1)
-                            }
-                        }
-                    } else {
-                        FilledTonalButton(
-                            onClick = onOpenCloudPortal,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = colorScheme.primaryContainer,
-                                contentColor = colorScheme.onPrimaryContainer
-                            ),
-                            shape = ShapeDefaults.Small,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = null,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Open Portal", fontWeight = FontWeight.SemiBold, maxLines = 1)
-                        }
-                    }
-
-                    FilledTonalButton(
-                        onClick = onSignOutCloud,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = colorScheme.surfaceContainerHighest,
-                            contentColor = colorScheme.onSurfaceVariant
-                        ),
-                        shape = ShapeDefaults.Small,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Sign Out", maxLines = 1)
-                    }
-                }
-            }
-        }
-    }
-}
-
 @com.devwithzachary.mineserve.ui.preview.MineServeScreenPreviews
 @Composable
 private fun AppSettingsScreenPreview() {
@@ -678,8 +472,6 @@ private fun AppSettingsScreenPreview() {
             webAdminEnabled = true,
             webAdminLocalUrl = "http://192.168.1.42:8080",
             onRemoteAdminClick = {},
-            cloudState = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleCloudLinkedState,
-            onOpenCloudPage = {},
             onOpenDiagnostics = {},
             onOpenWhatsNew = {},
             onAboutClick = {},

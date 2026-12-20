@@ -84,17 +84,12 @@ fun DesktopBackupsTab(
     val colorScheme = MaterialTheme.colorScheme
     val monoFont = LocalMineServeMonoFontFamily.current
     val localBackups by viewModel.localBackups.collectAsState()
-    val cloudBackups by viewModel.cloudBackups.collectAsState()
-    val cloudVersion by viewModel.cloudManager.statusVersion.collectAsState()
-    val cloudLinked = remember(cloudVersion) { viewModel.cloudManager.isLinked }
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
     val backupsDir = remember(server.id) { viewModel.serverRepository.getBackupsDirectory(server.id) }
     val scope = rememberCoroutineScope()
 
     var pendingRestore by remember { mutableStateOf<String?>(null) }
     var pendingDelete by remember { mutableStateOf<String?>(null) }
-    var pendingCloudRestore by remember { mutableStateOf<Pair<String, String>?>(null) }
-    var pendingCloudDelete by remember { mutableStateOf<Pair<String, String>?>(null) }
 
     var cloudSyncEnabled by remember(server.id) { mutableStateOf(server.cloudBackupConfig.enabled) }
     var cloudProvider by remember(server.id) { mutableStateOf(server.cloudBackupConfig.provider) }
@@ -102,10 +97,6 @@ fun DesktopBackupsTab(
     var webDavUser by remember(server.id) { mutableStateOf(server.cloudBackupConfig.webDavUsername) }
     var webDavPass by remember(server.id) { mutableStateOf(server.cloudBackupConfig.webDavPassword) }
     var webDavRemotePath by remember(server.id) { mutableStateOf(server.cloudBackupConfig.webDavRemotePath) }
-
-    LaunchedEffect(server.id, cloudVersion) {
-        viewModel.refreshCloudBackups()
-    }
 
     pendingRestore?.let { fileName ->
         MineServeDialog(
@@ -140,45 +131,6 @@ fun DesktopBackupsTab(
         ) {
             Text(
                 text = "Permanently delete local snapshot $fileName?",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant
-            )
-        }
-    }
-
-    pendingCloudRestore?.let { (backupId, fileName) ->
-        MineServeDialog(
-            onDismissRequest = { pendingCloudRestore = null },
-            title = "Restore Cloud Snapshot?",
-            confirmLabel = "Download & Restore",
-            icon = Icons.Rounded.Restore,
-            onConfirm = {
-                viewModel.restoreCloudBackup(backupId, fileName)
-                pendingCloudRestore = null
-            }
-        ) {
-            Text(
-                text = "Download $fileName from MineServe Cloud and overwrite matching world and server files? Make sure the server is stopped first.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant
-            )
-        }
-    }
-
-    pendingCloudDelete?.let { (backupId, fileName) ->
-        MineServeDialog(
-            onDismissRequest = { pendingCloudDelete = null },
-            title = "Delete Cloud Snapshot?",
-            confirmLabel = "Delete",
-            isDestructive = true,
-            icon = Icons.Rounded.Delete,
-            onConfirm = {
-                viewModel.deleteCloudBackup(backupId, fileName)
-                pendingCloudDelete = null
-            }
-        ) {
-            Text(
-                text = "Permanently delete $fileName from MineServe Cloud storage?",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colorScheme.onSurfaceVariant
             )
@@ -276,22 +228,6 @@ fun DesktopBackupsTab(
                                     )
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    if (cloudLinked) {
-                                        FilledTonalButton(
-                                            onClick = { viewModel.uploadBackupToCloud(b.fileName) },
-                                            shape = ShapeDefaults.Small,
-                                            colors = ButtonDefaults.filledTonalButtonColors(
-                                                containerColor = colorScheme.tertiaryContainer,
-                                                contentColor = colorScheme.onTertiaryContainer
-                                            ),
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(30.dp)
-                                        ) {
-                                            Icon(Icons.Rounded.CloudUpload, contentDescription = null, modifier = Modifier.size(14.dp))
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                            Text("Cloud", style = MaterialTheme.typography.labelSmall)
-                                        }
-                                    }
                                     FilledTonalButton(
                                         onClick = { pendingRestore = b.fileName },
                                         shape = ShapeDefaults.Small,
@@ -337,7 +273,7 @@ fun DesktopBackupsTab(
             }
         }
 
-        // Right: Cloud Quota, Off-Device Snapshots & WebDAV Sync Config
+        // Right: Off-Device WebDAV Backup Sync Config
         Column(
             modifier = Modifier
                 .weight(0.95f)
@@ -345,175 +281,7 @@ fun DesktopBackupsTab(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
-                val cloudJson = remember(cloudVersion, cloudBackups) {
-                    viewModel.cloudManager.toStatusJson()
-                }
-                val tier = cloudJson.optString("tier", "FREE").uppercase(Locale.US)
-                val usedBytes = cloudJson.optLong("storageUsedBytes", 0L)
-                val quotaBytes = when (tier) {
-                    "PRO" -> 50L * 1024L * 1024L * 1024L
-                    "PLUS" -> 10L * 1024L * 1024L * 1024L
-                    else -> 0L
-                }
-                val quotaProgress = if (quotaBytes > 0L) (usedBytes.toFloat() / quotaBytes.toFloat()).coerceIn(0f, 1f) else 0f
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Cloud,
-                            contentDescription = null,
-                            tint = colorScheme.tertiary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = "MineServe Cloud Snapshots",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            if (cloudLinked) viewModel.refreshCloudBackups()
-                            else viewModel.openModal(DesktopModal.CLOUD)
-                        },
-                        shape = ShapeDefaults.Small,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = colorScheme.tertiaryContainer,
-                            contentColor = colorScheme.onTertiaryContainer
-                        )
-                    ) {
-                        Text(
-                            text = if (cloudLinked) "Refresh" else "Sign In / Plans",
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                if (!cloudLinked) {
-                    Text(
-                        text = "Store encrypted off-device backups in Cloudflare R2 (10 GB on Plus, 50 GB on Pro). Link your MineServe Cloud account to upload and restore snapshots.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colorScheme.onSurfaceVariant
-                    )
-                } else {
-                    if (quotaBytes > 0L) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(
-                                text = "Cloud Storage ($tier)",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colorScheme.onSurfaceVariant
-                            )
-                            MineServeTableMonoText(
-                                text = "${FileStorageUtils.formatBytes(usedBytes)} / ${FileStorageUtils.formatBytes(quotaBytes)}",
-                                color = colorScheme.tertiary
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        LinearProgressIndicator(
-                            progress = { quotaProgress },
-                            modifier = Modifier.fillMaxWidth().height(6.dp),
-                            color = colorScheme.tertiary,
-                            trackColor = colorScheme.surfaceContainerHighest,
-                            strokeCap = StrokeCap.Round
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
-
-                    if (cloudBackups.isEmpty()) {
-                        Text(
-                            text = "No cloud snapshots uploaded for this server yet.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
-                            cloudBackups.forEachIndexed { idx, item ->
-                                val id = item.optString("backupId", item.optString("id", ""))
-                                val name = item.optString("fileName", id)
-                                val size = item.optLong("sizeBytes", 0L)
-                                MineServeTableRow(
-                                    showDivider = idx < cloudBackups.lastIndex,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = name,
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = monoFont),
-                                            color = colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        MineServeTableMonoText(
-                                            text = FileStorageUtils.formatBytes(size),
-                                            color = colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        FilledTonalButton(
-                                            onClick = { pendingCloudRestore = id to name },
-                                            shape = ShapeDefaults.Small,
-                                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(30.dp)
-                                        ) {
-                                            Text("Restore", style = MaterialTheme.typography.labelSmall)
-                                        }
-                                        IconButton(
-                                            onClick = {
-                                                scope.launch {
-                                                    val dest = pickDesktopSaveFileAsync("Save Cloud Backup .zip", name, ".zip")
-                                                    if (dest != null) {
-                                                        viewModel.downloadCloudBackupToFile(id, name, dest)
-                                                    }
-                                                }
-                                            },
-                                            modifier = Modifier.size(30.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Download,
-                                                contentDescription = "Download cloud backup",
-                                                tint = colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
-                                        IconButton(
-                                            onClick = { pendingCloudDelete = id to name },
-                                            modifier = Modifier.size(30.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Delete,
-                                                contentDescription = "Delete cloud backup",
-                                                tint = colorScheme.error,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            MineServeSettingsGroup(title = "Encrypted Off-Device Sync") {
+            MineServeSettingsGroup(title = "Off-Device Backup Sync") {
                 MineServePreferenceRow(
                     title = "Auto-Sync Backups",
                     subtitle = "Upload new local backups automatically using ${cloudProvider.displayName}",

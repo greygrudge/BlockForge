@@ -20,7 +20,6 @@ internal class DesktopWebFilesAndBackupHandlers(
     private val paths: DesktopDataPaths,
     private val serverRepository: DesktopServerRepository,
     private val processManager: DesktopProcessManager,
-    private val cloudManager: DesktopCloudManager,
     private val userRepository: UserRepository,
     private val scopeProvider: () -> CoroutineScope?
 ) {
@@ -383,11 +382,6 @@ internal class DesktopWebFilesAndBackupHandlers(
                                                 com.devwithzachary.mineserve.backup.cloud.WebDavClient().uploadBackup(backupFile, cfg)
                                             }
                                         }
-                                        com.devwithzachary.mineserve.backup.cloud.CloudProviderType.MINESERVE_CLOUD -> {
-                                            if (cloudManager.isLinked) {
-                                                cloudManager.uploadBackupToCloud(server.id, backupFile)
-                                            }
-                                        }
                                         com.devwithzachary.mineserve.backup.cloud.CloudProviderType.SAF_FOLDER -> Unit
                                     }
                                 }
@@ -431,69 +425,6 @@ internal class DesktopWebFilesAndBackupHandlers(
                 val ok = serverRepository.deleteBackup(server.id, name)
                 if (ok) userRepository.recordAudit(currentUser, "BACKUP_DELETE", server.name, name, effectiveIp)
                 DesktopWebJsonUtils.sendJson(out, if (ok) 200 else 404, if (ok) "OK" else "Not Found", JSONObject().put("success", ok))
-            }
-            sub == "cloud" -> {
-                when {
-                    subAction == null && method == "GET" -> {
-                        cloudManager.listCloudBackups(server.id).fold(
-                            onSuccess = { arr -> DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("backups", arr)) },
-                            onFailure = { err -> DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", err.message ?: "Failed listing cloud backups")) }
-                        )
-                    }
-                    subAction == "upload" && method == "POST" -> {
-                        val fileName = File(DesktopWebJsonUtils.parseJson(body).optString("fileName", "")).name
-                        val f = File(serverRepository.getBackupsDirectory(server.id), fileName)
-                        if (fileName.isBlank() || !f.exists()) {
-                            DesktopWebJsonUtils.sendJson(out, 404, "Not Found", JSONObject().put("error", "Local backup file not found."))
-                            return
-                        }
-                        cloudManager.uploadBackupToCloud(server.id, f).fold(
-                            onSuccess = { msg ->
-                                userRepository.recordAudit(currentUser, "CLOUD_BACKUP_UPLOAD", server.name, fileName, effectiveIp)
-                                DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true).put("message", msg))
-                            },
-                            onFailure = { err -> DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", err.message ?: "Cloud upload failed")) }
-                        )
-                    }
-                    subAction == "restore" && method == "POST" -> {
-                        if (processManager.isServerRunning(server.id)) {
-                            DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Stop the server before restoring a cloud snapshot."))
-                            return
-                        }
-                        val j = DesktopWebJsonUtils.parseJson(body)
-                        val backupId = j.optString("backupId", "").trim()
-                        val safeName = File(j.optString("fileName", "cloud_backup.zip")).name.ifBlank { "cloud_backup.zip" }
-                        val tmp = File(paths.tmpDir, "cloud_restore_${UUID.randomUUID()}_$safeName")
-                        try {
-                            cloudManager.downloadCloudBackup(backupId, tmp).fold(
-                                onSuccess = { downloaded ->
-                                    val destBackup = File(serverRepository.getBackupsDirectory(server.id), safeName)
-                                    downloaded.copyTo(destBackup, overwrite = true)
-                                    val res = serverRepository.restoreBackup(server.id, safeName)
-                                    if (res.isSuccess) {
-                                        userRepository.recordAudit(currentUser, "CLOUD_BACKUP_RESTORE", server.name, safeName, effectiveIp)
-                                        DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true).put("message", "Cloud snapshot restored."))
-                                    } else {
-                                        DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Failed extracting cloud snapshot."))
-                                    }
-                                },
-                                onFailure = { err -> DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", err.message ?: "Failed downloading cloud snapshot.")) }
-                            )
-                        } finally {
-                            tmp.delete()
-                        }
-                    }
-                    subAction == "delete" && method == "POST" -> {
-                        val backupId = DesktopWebJsonUtils.parseJson(body).optString("backupId", "").trim()
-                        cloudManager.deleteCloudBackup(backupId).fold(
-                            onSuccess = {
-                                userRepository.recordAudit(currentUser, "CLOUD_BACKUP_DELETE", server.name, backupId, effectiveIp)
-                                DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true))
-                            },
-                            onFailure = { err -> DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", err.message ?: "Failed deleting cloud snapshot.")) }
-                        )
-                    }
-                }
             }
             else -> DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("backups", JSONArray()))
         }

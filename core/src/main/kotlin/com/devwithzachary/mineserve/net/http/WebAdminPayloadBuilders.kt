@@ -46,33 +46,13 @@ object WebAdminPayloadBuilders {
     fun buildAboutJson(
         platform: ChangelogPlatform,
         versionName: String,
-        versionCode: Int,
-        isPlayStore: Boolean
+        versionCode: Int
     ): String {
         val links = buildJsonObject {
-            put("website", MineServeAboutData.WEBSITE_URL)
             put("githubRepo", MineServeAboutData.GITHUB_REPO_URL)
             put("githubIssues", MineServeAboutData.GITHUB_ISSUES_URL)
-            put("discord", MineServeAboutData.DISCORD_URL)
-            put("privacy", MineServeAboutData.PRIVACY_URL)
+            put("githubReleases", MineServeAboutData.GITHUB_RELEASES_URL)
             put("license", MineServeAboutData.LICENSE_NAME)
-            if (!isPlayStore) {
-                put("githubReleases", MineServeAboutData.GITHUB_RELEASES_URL)
-                put("patreon", MineServeAboutData.PATREON_URL)
-                put("buyMeACoffee", MineServeAboutData.BUYMEACOFFEE_URL)
-            }
-        }
-        val supporters = buildJsonArray {
-            if (!isPlayStore) {
-                MineServeAboutData.SUPPORTERS.forEach { supporter ->
-                    add(
-                        buildJsonObject {
-                            put("name", supporter.name)
-                            put("tier", supporter.tier)
-                        }
-                    )
-                }
-            }
         }
         val credits = buildJsonArray {
             MineServeAboutData.getCreditsForPlatform(platform).forEach { credit ->
@@ -110,9 +90,8 @@ object WebAdminPayloadBuilders {
             put("version", versionName)
             put("versionCode", versionCode)
             put("platform", platform.name.lowercase())
-            put("isPlayStore", isPlayStore)
             put("links", links)
-            put("supporters", supporters)
+            put("supporters", buildJsonArray {})
             put("credits", credits)
             put("changelog", changelog)
         }.toString()
@@ -154,12 +133,6 @@ object WebAdminPayloadBuilders {
             put("shouldAutoShow", shouldAutoShow)
         }.toString()
     }
-
-    fun buildPlayStoreManagedUpdateJson(currentVersion: String): String = buildJsonObject {
-        put("status", "MANAGED_BY_PLAY_STORE")
-        put("currentVersion", currentVersion)
-        put("message", "App updates are managed via Google Play Store.")
-    }.toString()
 
     fun buildUpdateCheckJson(result: UpdateCheckResult, currentVersion: String): String = when (result) {
         is UpdateCheckResult.UpToDate -> buildJsonObject {

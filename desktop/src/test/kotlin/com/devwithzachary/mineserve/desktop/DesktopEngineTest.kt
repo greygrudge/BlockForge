@@ -123,8 +123,7 @@ class DesktopEngineTest {
         val javaMgr = PortableJavaManager(paths)
         val softwareMgr = DesktopServerSoftwareManager(serverRepo, javaMgr)
         val procMgr = DesktopProcessManager(serverRepo, javaMgr)
-        val cloudMgr = DesktopCloudManager(paths)
-        val netMgr = DesktopNetworkManager(paths, cloudManager = cloudMgr)
+        val netMgr = DesktopNetworkManager(paths)
 
         val web = DesktopWebServer(
             bindHost = "127.0.0.1",
@@ -135,7 +134,6 @@ class DesktopEngineTest {
             softwareManager = softwareMgr,
             javaManager = javaMgr,
             networkManager = netMgr,
-            cloudManager = cloudMgr,
             userRepository = userRepo
         )
         try {
@@ -557,7 +555,6 @@ class DesktopEngineTest {
             File(legacyDir, "servers.json").writeText("""[{"id":"srv1","name":"SMP"}]""")
             File(legacyDir, "desktop_ui.json").writeText("""{"darkTheme":true}""")
             File(legacyDir, "panel_users.json").writeText("""[{"username":"admin"}]""")
-            File(legacyDir, "cloud_account.json").writeText("""{"email":"a@b.com"}""")
             File(legacyDir, "playit.toml").writeText("secret = \"abc\"")
             File(legacyDir, "desktop_config.json").writeText(
                 org.json.JSONObject()
@@ -578,7 +575,6 @@ class DesktopEngineTest {
             assertTrue(File(targetDir, "servers.json").isFile)
             assertTrue(File(targetDir, "desktop_ui.json").isFile)
             assertTrue(File(targetDir, "panel_users.json").isFile)
-            assertTrue(File(targetDir, "cloud_account.json").isFile)
             assertTrue(File(targetDir, "playit.toml").isFile)
             assertEquals("world-data", File(targetDir, "servers/srv1/world/level.dat").readText())
             assertEquals("jdk21", File(targetDir, "runtimes/java/21/bin/java.exe").readText())
@@ -703,8 +699,7 @@ class DesktopEngineTest {
         val javaMgr = PortableJavaManager(paths)
         val softwareMgr = DesktopServerSoftwareManager(serverRepo, javaMgr)
         val procMgr = DesktopProcessManager(serverRepo, javaMgr)
-        val cloudMgr = DesktopCloudManager(paths)
-        val netMgr = DesktopNetworkManager(paths, cloudManager = cloudMgr)
+        val netMgr = DesktopNetworkManager(paths)
 
         val changedValues = mutableListOf<Boolean>()
         val switchLatch = java.util.concurrent.CountDownLatch(1)
@@ -718,7 +713,6 @@ class DesktopEngineTest {
             softwareManager = softwareMgr,
             javaManager = javaMgr,
             networkManager = netMgr,
-            cloudManager = cloudMgr,
             userRepository = userRepo,
             initialRunningHeadless = false,
             onHeadlessModeChanged = { changedValues.add(it) },
@@ -780,8 +774,7 @@ class DesktopEngineTest {
         val javaMgr = PortableJavaManager(paths)
         val softwareMgr = DesktopServerSoftwareManager(serverRepo, javaMgr)
         val procMgr = DesktopProcessManager(serverRepo, javaMgr)
-        val cloudMgr = DesktopCloudManager(paths)
-        val netMgr = DesktopNetworkManager(paths, cloudManager = cloudMgr)
+        val netMgr = DesktopNetworkManager(paths)
 
         val web = DesktopWebServer(
             bindHost = "127.0.0.1",
@@ -792,7 +785,6 @@ class DesktopEngineTest {
             softwareManager = softwareMgr,
             javaManager = javaMgr,
             networkManager = netMgr,
-            cloudManager = cloudMgr,
             userRepository = userRepo
         )
 
@@ -865,8 +857,7 @@ class DesktopEngineTest {
         val javaMgr = PortableJavaManager(paths)
         val softwareMgr = DesktopServerSoftwareManager(serverRepo, javaMgr)
         val procMgr = DesktopProcessManager(serverRepo, javaMgr)
-        val cloudMgr = DesktopCloudManager(paths)
-        val netMgr = DesktopNetworkManager(paths, cloudManager = cloudMgr)
+        val netMgr = DesktopNetworkManager(paths)
 
         val web = DesktopWebServer(
             bindHost = "127.0.0.1",
@@ -877,7 +868,6 @@ class DesktopEngineTest {
             softwareManager = softwareMgr,
             javaManager = javaMgr,
             networkManager = netMgr,
-            cloudManager = cloudMgr,
             userRepository = userRepo
         )
 
@@ -1036,20 +1026,6 @@ class DesktopEngineTest {
     }
 
     @Test
-    fun `cloud manager increments statusVersion when account state changes`() {
-        val tempRoot = Files.createTempDirectory("mineserve-cloud-obs-test").toFile()
-        try {
-            val paths = DesktopDataPaths(tempRoot)
-            val cloud = DesktopCloudManager(paths)
-            val before = cloud.statusVersion.value
-            cloud.signOut()
-            assertTrue(cloud.statusVersion.value > before)
-        } finally {
-            tempRoot.deleteRecursively()
-        }
-    }
-
-    @Test
     fun `bore connection error formatter produces clear user messages`() {
         val dns = DesktopNetworkManager.formatBoreConnectionError(
             "bore.pub",
@@ -1071,48 +1047,5 @@ class DesktopEngineTest {
             java.net.ConnectException("Connection refused")
         )
         assertTrue(refused.contains("Connection refused by 127.0.0.1:7835"))
-    }
-
-    @Test
-    fun `cloud manager parses and exposes claimed subdomain details`() {
-        val tempRoot = Files.createTempDirectory("mineserve-cloud-subs-test").toFile()
-        try {
-            val profileJson = org.json.JSONObject()
-                .put("email", "host@mineserve.app")
-                .put("tier", "PRO")
-                .put("activeSubdomains", org.json.JSONArray().put("Alpha").put("beta-smp"))
-                .put(
-                    "activeSubdomainDetails",
-                    org.json.JSONArray().put(
-                        org.json.JSONObject()
-                            .put("subdomain", "alpha")
-                            .put("region", "eu-west")
-                            .put("domain", "playms.uk")
-                    )
-                )
-
-            val parsed = DesktopCloudManager.parseClaimedSubdomains(profileJson)
-            assertEquals(2, parsed.size)
-            assertEquals("alpha", parsed[0].subdomain)
-            assertEquals("eu-west", parsed[0].region)
-            assertEquals("playms.uk", parsed[0].domain)
-            assertEquals("alpha.playms.uk", parsed[0].hostname)
-            assertEquals("beta-smp", parsed[1].subdomain)
-            assertEquals("play.mineserve.app", parsed[1].domain)
-
-            File(tempRoot, "cloud_account.json").writeText(
-                org.json.JSONObject()
-                    .put("token", "test-jwt")
-                    .put("profile", profileJson)
-                    .toString()
-            )
-            val cloud = DesktopCloudManager(DesktopDataPaths(tempRoot))
-            assertEquals(2, cloud.getClaimedSubdomains().size)
-            val statusDetails = cloud.toStatusJson().getJSONArray("subdomainDetails")
-            assertEquals(2, statusDetails.length())
-            assertEquals("alpha.playms.uk", statusDetails.getJSONObject(0).getString("hostname"))
-        } finally {
-            tempRoot.deleteRecursively()
-        }
     }
 }

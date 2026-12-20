@@ -79,15 +79,15 @@ object DesktopDiagnosticsManager {
             )
         )
 
-        // DNS Resolution (bore.pub & api.mineserve.app)
+        // DNS Resolution (bore.pub & api.modrinth.com)
         val dnsRes = runCatching {
             val boreIp = InetAddress.getByName("bore.pub").hostAddress
-            val cloudIp = InetAddress.getByName("api.mineserve.app").hostAddress
-            "bore.pub -> $boreIp, api.mineserve.app -> $cloudIp"
+            val modrinthIp = InetAddress.getByName("api.modrinth.com").hostAddress
+            "bore.pub -> $boreIp, api.modrinth.com -> $modrinthIp"
         }
         checks.add(
             DesktopSelfTestItem(
-                name = "DNS Resolution (Tunnel & Cloud Relays)",
+                name = "DNS Resolution (Tunnel & Modrinth API)",
                 passed = dnsRes.isSuccess,
                 detail = dnsRes.getOrElse { "DNS lookup failed: ${it.message}" }
             )
@@ -105,22 +105,6 @@ object DesktopDiagnosticsManager {
                 name = "Bore Public Tunnel Relay (bore.pub:7835)",
                 passed = boreTcp.isSuccess,
                 detail = boreTcp.getOrElse { "Unreachable: ${it.message}" }
-            )
-        )
-
-        // MineServe Cloud API Health
-        val cloudHealth = runCatching {
-            val req = MineServeHttpClient.newRequestBuilder("https://api.mineserve.app/health").get().build()
-            MineServeHttpClient.client.newCall(req).execute().use { resp ->
-                if (resp.isSuccessful) "HTTP ${resp.code} OK from api.mineserve.app"
-                else throw IllegalStateException("HTTP ${resp.code}")
-            }
-        }
-        checks.add(
-            DesktopSelfTestItem(
-                name = "MineServe Cloud API (api.mineserve.app)",
-                passed = cloudHealth.isSuccess,
-                detail = cloudHealth.getOrElse { "Check failed: ${it.message}" }
             )
         )
 

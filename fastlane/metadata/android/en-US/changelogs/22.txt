@@ -1,2 +1,0 @@
-What's Fixed
-- Fixed a crash when selecting and dragging text in the server console while log lines scroll or update.

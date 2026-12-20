@@ -51,7 +51,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.devwithzachary.mineserve.R
-import com.devwithzachary.mineserve.cloud.CloudAccountState
 import com.devwithzachary.mineserve.designsystem.components.MineServePreferenceRow
 import com.devwithzachary.mineserve.designsystem.components.MineServeSettingsGroup
 import com.devwithzachary.mineserve.designsystem.theme.LocalMineServeColors
@@ -80,9 +79,6 @@ fun SettingsTab(
     onFetchVersions: suspend (ServerType) -> List<String> = { emptyList() },
     onUpdateBuild: (createBackup: Boolean, onProgress: (String, Int) -> Unit, onComplete: (Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onUpgradeVersion: (newVersion: String, createBackup: Boolean, onProgress: (String, Int) -> Unit, onComplete: (Boolean) -> Unit) -> Unit = { _, _, _, _ -> },
-    cloudAccountState: CloudAccountState = CloudAccountState(),
-    onOpenCloudPortal: () -> Unit = {},
-    onRefreshCloudAccount: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -449,9 +445,6 @@ fun SettingsTab(
         SettingsPortForwardingSection(server = server, onSaveServer = onSaveServer)
         SettingsTunnelingSection(
             server = server,
-            cloudAccountState = cloudAccountState,
-            onOpenCloudPortal = onOpenCloudPortal,
-            onRefreshCloudAccount = onRefreshCloudAccount,
             onSaveServer = onSaveServer
         )
         SettingsProxyNetworkSection(
@@ -531,8 +524,7 @@ private fun SettingsTabPreview() {
             allServers = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleServers,
             status = ServerStatus.RUNNING,
             initialProperties = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleProperties,
-            onSaveProperties = {},
-            cloudAccountState = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleCloudLinkedState
+            onSaveProperties = {}
         )
     }
 }

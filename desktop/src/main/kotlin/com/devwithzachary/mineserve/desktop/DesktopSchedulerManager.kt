@@ -19,8 +19,7 @@ import kotlinx.coroutines.launch
 
 class DesktopSchedulerManager(
     private val serverRepository: DesktopServerRepository,
-    private val processManager: DesktopProcessManager,
-    private val cloudManager: DesktopCloudManager? = null
+    private val processManager: DesktopProcessManager
 ) {
     companion object {
         private const val TAG = "DesktopSchedulerManager"
@@ -159,11 +158,6 @@ class DesktopSchedulerManager(
             CloudProviderType.WEBDAV -> {
                 if (cfg.webDavUrl.isNotBlank()) {
                     WebDavClient().uploadBackup(backupFile, cfg)
-                }
-            }
-            CloudProviderType.MINESERVE_CLOUD -> {
-                if (cloudManager?.isLinked == true) {
-                    cloudManager.uploadBackupToCloud(server.id, backupFile)
                 }
             }
             CloudProviderType.SAF_FOLDER -> Unit

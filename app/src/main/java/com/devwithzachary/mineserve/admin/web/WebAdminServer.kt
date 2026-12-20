@@ -543,7 +543,6 @@ class WebAdminServer(
                 .put("defaultRamMb", defaultRamMb)
                 .put("minRamMb", 512)
                 .put("ramStepMb", 256)
-                .put("isPlayStore", com.devwithzachary.mineserve.BuildConfig.IS_PLAY_STORE)
             sendResponse(out, 200, "OK", "application/json", resp.toString().toByteArray(Charsets.UTF_8))
             return true
         }
@@ -553,8 +552,7 @@ class WebAdminServer(
             val payload = com.devwithzachary.mineserve.net.http.WebAdminPayloadBuilders.buildAboutJson(
                 platform = com.devwithzachary.mineserve.model.ChangelogPlatform.ANDROID,
                 versionName = com.devwithzachary.mineserve.BuildConfig.VERSION_NAME,
-                versionCode = com.devwithzachary.mineserve.BuildConfig.VERSION_CODE,
-                isPlayStore = com.devwithzachary.mineserve.BuildConfig.IS_PLAY_STORE
+                versionCode = com.devwithzachary.mineserve.BuildConfig.VERSION_CODE
             )
             sendResponse(out, 200, "OK", "application/json", payload.toByteArray(Charsets.UTF_8))
             return true
@@ -563,23 +561,18 @@ class WebAdminServer(
         // GitHub Release Update Checker
         if (path == "/api/updates/check" && method == "GET") {
             val currentVer = com.devwithzachary.mineserve.BuildConfig.VERSION_NAME
-            val payload = if (com.devwithzachary.mineserve.BuildConfig.IS_PLAY_STORE) {
-                com.devwithzachary.mineserve.net.http.WebAdminPayloadBuilders.buildPlayStoreManagedUpdateJson(currentVer)
-            } else {
-                val res = com.devwithzachary.mineserve.api.GitHubUpdateChecker().checkLatestRelease(currentVer)
-                com.devwithzachary.mineserve.net.http.WebAdminPayloadBuilders.buildUpdateCheckJson(res, currentVer)
-            }
+            val res = com.devwithzachary.mineserve.api.GitHubUpdateChecker().checkLatestRelease(currentVer)
+            val payload = com.devwithzachary.mineserve.net.http.WebAdminPayloadBuilders.buildUpdateCheckJson(res, currentVer)
             sendResponse(out, 200, "OK", "application/json", payload.toByteArray(Charsets.UTF_8))
             return true
         }
 
         if (path == "/api/updates/prefs" && (method == "GET" || method == "POST")) {
             val updatePrefs = com.devwithzachary.mineserve.repository.UpdatePreferences(context)
-            val isPlayStore = com.devwithzachary.mineserve.BuildConfig.IS_PLAY_STORE
             if (method == "POST") {
                 if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
                 val j = runCatching { JSONObject(if (body.isBlank()) "{}" else body) }.getOrDefault(JSONObject())
-                if (!isPlayStore && j.has("autoCheckEnabled")) {
+                if (j.has("autoCheckEnabled")) {
                     updatePrefs.isCheckGitHubUpdatesEnabled = j.optBoolean("autoCheckEnabled", false)
                 }
                 if (j.has("ignoredVersion")) {
@@ -587,8 +580,7 @@ class WebAdminServer(
                 }
             }
             val resp = JSONObject()
-                .put("isPlayStore", isPlayStore)
-                .put("autoCheckEnabled", !isPlayStore && updatePrefs.isCheckGitHubUpdatesEnabled)
+                .put("autoCheckEnabled", updatePrefs.isCheckGitHubUpdatesEnabled)
                 .put("ignoredVersion", updatePrefs.ignoredVersion)
             sendResponse(out, 200, "OK", "application/json", resp.toString().toByteArray(Charsets.UTF_8))
             return true
@@ -666,35 +658,6 @@ class WebAdminServer(
             return true
         }
 
-        // MineServe Cloud Status & OTP Sign-In (Owner only)
-        if (path == "/api/cloud/status" && method == "GET") {
-            if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
-            sendApiResult(out, extHandlers.handleGetCloudStatus())
-            return true
-        }
-        if (path == "/api/cloud/refresh" && method == "POST") {
-            if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
-            sendApiResult(out, extHandlers.handleRefreshCloudStatus())
-            return true
-        }
-        if (path == "/api/cloud/otp/request" && method == "POST") {
-            if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
-            userRepository.recordAudit(currentUser, "CLOUD_OTP_REQUEST", "host", "Requested Cloud sign-in code", effectiveIp)
-            sendApiResult(out, extHandlers.handleRequestCloudOtp(body))
-            return true
-        }
-        if (path == "/api/cloud/otp/verify" && method == "POST") {
-            if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
-            userRepository.recordAudit(currentUser, "CLOUD_SIGN_IN", "host", "Verified Cloud sign-in code", effectiveIp)
-            sendApiResult(out, extHandlers.handleVerifyCloudOtp(body))
-            return true
-        }
-        if (path == "/api/cloud/logout" && method == "POST") {
-            if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
-            userRepository.recordAudit(currentUser, "CLOUD_SIGN_OUT", "host", "Signed out of MineServe Cloud", effectiveIp)
-            sendApiResult(out, extHandlers.handleLogoutCloud())
-            return true
-        }
 
         // Battery & Thermal Safeguards (Owner only)
         if (path == "/api/safeguards") {
@@ -974,7 +937,6 @@ class WebAdminServer(
                         }
                         "backups" -> {
                             when {
-                                sub == "cloud" -> Permission.SERVER_BACKUPS_MANAGE
                                 method == "GET" -> Permission.SERVER_BACKUPS_CREATE
                                 sub == "create" -> Permission.SERVER_BACKUPS_CREATE
                                 else -> Permission.SERVER_BACKUPS_MANAGE
@@ -1311,7 +1273,6 @@ class WebAdminServer(
         val pfState = portForwardManager.getState(server.id)
         val localIp = portForwardManager.getLocalWifiIpAddress().orEmpty()
         val providerLabel = when (server.tunnelConfig.provider) {
-            TunnelProvider.MINESERVE_CLOUD -> "MineServe Cloud"
             TunnelProvider.BORE -> "Bore"
             TunnelProvider.CUSTOM_BORE -> "Custom Bore"
             TunnelProvider.PLAYIT -> "Playit.gg"
@@ -1574,16 +1535,6 @@ class WebAdminServer(
                 sub == "create" && method == "POST" -> extHandlers.handleCreateBackup(serverId, body)
                 sub == "restore" && method == "POST" -> extHandlers.handleRestoreBackup(serverId, body)
                 sub == "delete" && method == "POST" -> extHandlers.handleDeleteBackup(serverId, body)
-                sub == "cloud" -> {
-                    val cloudAction = segments.getOrNull(3)
-                    when {
-                        cloudAction == null && method == "GET" -> extHandlers.handleListCloudBackups(serverId)
-                        cloudAction == "upload" && method == "POST" -> extHandlers.handleUploadCloudBackup(serverId, body)
-                        cloudAction == "restore" && method == "POST" -> extHandlers.handleRestoreCloudBackup(serverId, body)
-                        cloudAction == "delete" && method == "POST" -> extHandlers.handleDeleteCloudBackup(serverId, body)
-                        else -> null
-                    }
-                }
                 sub == "download" && method == "GET" -> {
                     val file = extHandlers.getBackupFile(serverId, queryParams["file"] ?: "")
                     if (file != null) {

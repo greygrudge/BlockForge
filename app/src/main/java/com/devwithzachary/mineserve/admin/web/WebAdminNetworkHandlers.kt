@@ -1,7 +1,6 @@
 package com.devwithzachary.mineserve.admin.web
 
 import android.content.Context
-import com.devwithzachary.mineserve.cloud.MineServeCloudManager
 import com.devwithzachary.mineserve.engine.ProxyNetworkManager
 import com.devwithzachary.mineserve.engine.ServerProcessManager
 import com.devwithzachary.mineserve.model.DiscordWebhookConfig
@@ -14,7 +13,7 @@ import com.devwithzachary.mineserve.net.http.WebSharePublicInfo
 import com.devwithzachary.mineserve.net.portforward.PortForwardManager
 import com.devwithzachary.mineserve.net.portforward.PortForwardProtocol
 import com.devwithzachary.mineserve.net.portforward.PortForwardState
-import com.devwithzachary.mineserve.net.tunnel.CloudTunnelProtocolHelper
+import com.devwithzachary.mineserve.net.tunnel.BedrockPortResolver
 import com.devwithzachary.mineserve.repository.ServerRepository
 import com.devwithzachary.mineserve.tunnel.TunnelManager
 import com.devwithzachary.mineserve.tunnel.TunnelState
@@ -30,8 +29,6 @@ internal class WebAdminNetworkHandlers(
     private val tunnelManager: TunnelManager,
     private val portForwardManager: PortForwardManager
 ) {
-    private val cloudManager by lazy { MineServeCloudManager.getInstance(context) }
-
     fun handleGetNetwork(serverId: String): WebApiResult {
         val server = serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
         val tCfg = server.tunnelConfig
@@ -75,10 +72,7 @@ internal class WebAdminNetworkHandlers(
                     .put("autoStart", tCfg.autoStart)
                     .put("customRelayHost", tCfg.customRelayHost)
                     .put("customRelayPort", tCfg.customRelayPort)
-                    .put("playitSecretSet", tCfg.playitSecret.isNotBlank())
-                    .put("cloudSubdomain", tCfg.cloudSubdomain)
-                    .put("cloudRegion", tCfg.cloudRegion)
-                    .put("cloudDomain", tCfg.cloudDomain))
+                    .put("playitSecretSet", tCfg.playitSecret.isNotBlank()))
                 .put("tunnelState", tStateObj)
                 .put("portForwardConfig", JSONObject()
                     .put("autoForward", pfCfg.autoForward)
@@ -95,16 +89,13 @@ internal class WebAdminNetworkHandlers(
         val tState = tunnelManager.getTunnelState(serverId)
         val pfState = portForwardManager.getState(serverId)
         val isCrossPlay = server.type == ServerType.BEDROCK_GEYSER
-        val localBedrockPort = CloudTunnelProtocolHelper.resolveLocalBedrockPort(
+        val localBedrockPort = BedrockPortResolver.resolveLocalBedrockPort(
             server,
             serverRepository.getServerDirectory(server.id)
         )
         val supportsBedrock = server.type == ServerType.BEDROCK_BDS || isCrossPlay || localBedrockPort > 0
         val publicInfo = when {
             tState is TunnelState.Connected -> {
-                val cloudCrossPlayWithoutUdp = isCrossPlay &&
-                    server.tunnelConfig.provider == TunnelProvider.MINESERVE_CLOUD &&
-                    tState.bedrockPort == null
                 WebSharePublicInfo(
                     available = true,
                     status = "connected",
@@ -115,10 +106,9 @@ internal class WebAdminNetworkHandlers(
                     bedrockPort = when {
                         !supportsBedrock -> 0
                         tState.bedrockPort != null -> tState.bedrockPort
-                        cloudCrossPlayWithoutUdp -> 0
                         else -> tState.publicPort
                     },
-                    bedrockAvailable = supportsBedrock && !cloudCrossPlayWithoutUdp
+                    bedrockAvailable = supportsBedrock
                 )
             }
             pfState is PortForwardState.Mapped -> WebSharePublicInfo(
@@ -163,10 +153,7 @@ internal class WebAdminNetworkHandlers(
             autoStart = json.optBoolean("autoStart", server.tunnelConfig.autoStart),
             customRelayHost = json.optString("customRelayHost", server.tunnelConfig.customRelayHost).trim().ifBlank { "bore.pub" },
             customRelayPort = json.optInt("customRelayPort", server.tunnelConfig.customRelayPort).coerceIn(1, 65535),
-            playitSecret = json.optString("playitSecret", "").takeIf { it.isNotBlank() } ?: server.tunnelConfig.playitSecret,
-            cloudSubdomain = json.optString("cloudSubdomain", server.tunnelConfig.cloudSubdomain).trim().lowercase(),
-            cloudRegion = json.optString("cloudRegion", server.tunnelConfig.cloudRegion).trim().ifBlank { "us-east" },
-            cloudDomain = json.optString("cloudDomain", server.tunnelConfig.cloudDomain).trim().ifBlank { "play.mineserve.app" }
+            playitSecret = json.optString("playitSecret", "").takeIf { it.isNotBlank() } ?: server.tunnelConfig.playitSecret
         )
         val updatedServer = server.copy(tunnelConfig = updatedTunnelCfg)
         serverRepository.updateServer(updatedServer)
@@ -336,65 +323,6 @@ internal class WebAdminNetworkHandlers(
             ProxyNetworkManager.setBackendLoopbackMode(serverRepository, serverId, loopbackOnly)
             return webApiOk(JSONObject().put("success", true).put("loopbackOnly", loopbackOnly))
         }
-    }
-
-
-    fun handleGetCloudStatus(): WebApiResult {
-        val st = cloudManager.state.value
-        val p = st.profile
-        val subArr = JSONArray()
-        p?.activeSubdomainDetails?.forEach { d ->
-            subArr.put(
-                JSONObject()
-                    .put("subdomain", d.subdomain)
-                    .put("domain", d.domain)
-                    .put("region", d.region)
-                    .put("hostname", "${d.subdomain}.${d.domain}")
-            )
-        }
-        val obj = JSONObject()
-            .put("isLinked", st.isLinked)
-            .put("isPlayStore", com.devwithzachary.mineserve.BuildConfig.IS_PLAY_STORE)
-            .put("email", p?.email ?: "")
-            .put("tier", p?.tier ?: "FREE")
-            .put("storageUsedBytes", p?.storageUsedBytes ?: 0L)
-            .put("storageQuotaBytes", p?.storageQuotaBytes ?: 0L)
-            .put("activeSubdomains", JSONArray(p?.activeSubdomains ?: emptyList<String>()))
-            .put("subdomainDetails", subArr)
-        return webApiOk(obj)
-    }
-
-    suspend fun handleRefreshCloudStatus(): WebApiResult {
-        val okRefresh = cloudManager.refreshProfile()
-        val res = handleGetCloudStatus()
-        res.body.put("refreshed", okRefresh)
-        return res
-    }
-
-    suspend fun handleRequestCloudOtp(body: String): WebApiResult {
-        val email = parseWebJsonObject(body).optString("email", "")
-        return cloudManager.requestEmailOtp(email).fold(
-            onSuccess = { webApiOk(JSONObject().put("success", true)) },
-            onFailure = { err -> webApiBadRequest(err.message ?: "Failed to send verification code.") }
-        )
-    }
-
-    suspend fun handleVerifyCloudOtp(body: String): WebApiResult {
-        val j = parseWebJsonObject(body)
-        val email = j.optString("email", "")
-        val code = j.optString("code", "")
-        return cloudManager.verifyEmailOtp(email, code).fold(
-            onSuccess = {
-                val st = handleGetCloudStatus().body
-                webApiOk(JSONObject().put("success", true).put("account", st))
-            },
-            onFailure = { err -> webApiBadRequest(err.message ?: "Invalid verification code.") }
-        )
-    }
-
-    fun handleLogoutCloud(): WebApiResult {
-        cloudManager.signOut()
-        return webApiOk(JSONObject().put("success", true))
     }
 
 

@@ -72,9 +72,6 @@ import com.devwithzachary.mineserve.R
 import com.devwithzachary.mineserve.backup.cloud.CloudBackupConfig
 import com.devwithzachary.mineserve.backup.cloud.CloudBackupManager
 import com.devwithzachary.mineserve.backup.cloud.CloudProviderType
-import com.devwithzachary.mineserve.cloud.CloudAccountState
-import com.devwithzachary.mineserve.cloud.CloudBackupItem
-import com.devwithzachary.mineserve.cloud.CloudPricing
 import com.devwithzachary.mineserve.designsystem.components.MineServeCard
 import com.devwithzachary.mineserve.designsystem.components.MineServeDialog
 import com.devwithzachary.mineserve.designsystem.components.MineServeEmptyState
@@ -107,13 +104,6 @@ fun BackupsTab(
     onRefreshBackups: () -> Unit = {},
     onSaveServer: ((MinecraftServer) -> Unit)? = null,
     onSyncBackupToCloud: ((BackupEntry, (Result<String>) -> Unit) -> Unit)? = null,
-    cloudAccountState: CloudAccountState = CloudAccountState(),
-    cloudBackups: List<CloudBackupItem> = emptyList(),
-    isCloudBackupsLoading: Boolean = false,
-    onRefreshCloudBackups: () -> Unit = {},
-    onRestoreCloudBackup: (CloudBackupItem, (Result<Unit>) -> Unit) -> Unit = { _, _ -> },
-    onDeleteCloudBackup: (CloudBackupItem, (Result<Unit>) -> Unit) -> Unit = { _, _ -> },
-    onOpenCloudPortal: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -149,16 +139,6 @@ fun BackupsTab(
     }
     var isTestingConnection by remember { mutableStateOf(false) }
     var showPassword by remember { mutableStateOf(false) }
-    var restoringCloudBackupId by remember { mutableStateOf<String?>(null) }
-    var deletingCloudBackupId by remember { mutableStateOf<String?>(null) }
-    var cloudBackupToRestore by remember { mutableStateOf<CloudBackupItem?>(null) }
-    var cloudBackupToDelete by remember { mutableStateOf<CloudBackupItem?>(null) }
-
-    LaunchedEffect(server?.id, cloudAccountState.isLinked, cloudConfig.provider) {
-        if (cloudAccountState.isLinked && cloudConfig.provider == CloudProviderType.MINESERVE_CLOUD) {
-            onRefreshCloudBackups()
-        }
-    }
 
     val safFolderPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
@@ -409,7 +389,6 @@ fun BackupsTab(
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
-                            CloudProviderType.MINESERVE_CLOUD to "MineServe Cloud",
                             CloudProviderType.WEBDAV to "Nextcloud / WebDAV",
                             CloudProviderType.SAF_FOLDER to "Android Cloud / SAF Folder"
                         ).forEach { (provider, label) ->
@@ -429,81 +408,7 @@ fun BackupsTab(
                         }
                     }
 
-                    if (cloudConfig.provider == CloudProviderType.MINESERVE_CLOUD) {
-                        val profile = cloudAccountState.profile
-                        Surface(
-                            shape = ShapeDefaults.Medium,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                if (!cloudAccountState.isLinked) {
-                                    Text(
-                                        text = "MineServe Cloud Not Linked",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = extColors.warning
-                                    )
-                                    Text(
-                                        text = "Sign in to MineServe Cloud in Settings to sync world backups to encrypted Cloudflare R2 storage (10 GB on Plus, 50 GB on Pro).",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    FilledTonalButton(
-                                        onClick = onOpenCloudPortal,
-                                        shape = ShapeDefaults.Small,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Text(
-                                            text = if (BuildConfig.IS_PLAY_STORE) "Open MineServe Cloud" else "Open MineServe Cloud Portal"
-                                        )
-                                    }
-                                } else {
-                                    val tier = profile?.tier?.uppercase() ?: "FREE"
-                                    val usedMb = (profile?.storageUsedBytes ?: 0L) / (1024.0 * 1024.0)
-                                    val quotaGb = (profile?.storageQuotaBytes ?: 0L) / (1024L * 1024L * 1024L)
-                                    Text(
-                                        text = "${profile?.email ?: "Linked Account"} ($tier)",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    if (tier == "FREE") {
-                                        val pricing = remember {
-                                            if (BuildConfig.IS_PLAY_STORE) CloudPricing.playStoreFallback() else CloudPricing.current()
-                                        }
-                                        Text(
-                                            text = "Encrypted Cloud Backups require MineServe Plus (7-day free trial, then ${pricing.plusMonthly}/mo, 10 GB) or Pro (${pricing.proMonthly}/mo, 50 GB).",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = extColors.warning
-                                        )
-                                        FilledTonalButton(
-                                            onClick = onOpenCloudPortal,
-                                            shape = ShapeDefaults.Small,
-                                                modifier = Modifier.fillMaxWidth()
-                                            ) {
-                                                Text(
-                                                    text = if (BuildConfig.IS_PLAY_STORE) "View Plans & Subscribe" else "Start 7-Day Free Trial in Cloud Portal"
-                                                )
-                                            }
-                                    } else {
-                                        MineServeTableMonoText(
-                                            text = String.format(
-                                                Locale.US,
-                                                "Cloud Storage: %.1f MB / %d GB used",
-                                                usedMb,
-                                                quotaGb
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    } else if (cloudConfig.provider == CloudProviderType.WEBDAV) {
+                    if (cloudConfig.provider == CloudProviderType.WEBDAV) {
                         OutlinedTextField(
                             value = cloudConfig.webDavUrl,
                             onValueChange = {
@@ -855,160 +760,6 @@ fun BackupsTab(
             }
         }
 
-        if (cloudAccountState.isLinked && cloudConfig.provider == CloudProviderType.MINESERVE_CLOUD) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "MineServe Cloud Snapshots",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (isCloudBackupsLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(16.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                        strokeWidth = 2.dp
-                    )
-                }
-            }
-
-            if (cloudBackups.isEmpty() && !isCloudBackupsLoading) {
-                MineServeCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "No cloud snapshots stored for this server yet. Tap Cloud on any local backup above to upload it.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            } else if (cloudBackups.isNotEmpty()) {
-                val cloudDateFormat = remember { SimpleDateFormat("MMM d, yyyy HH:mm", Locale.getDefault()) }
-                MineServeTableContainer {
-                    cloudBackups.forEachIndexed { index, item ->
-                        val isRestoringItem = restoringCloudBackupId == item.backupId
-                        val isDeletingItem = deletingCloudBackupId == item.backupId
-                        val sizeMb = item.sizeBytes / (1024.0 * 1024.0)
-
-                        MineServeTableRow(showDivider = index < cloudBackups.lastIndex) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    text = item.fileName,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontFamily = monoFont,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                MineServeTableMonoText(
-                                    text = String.format(
-                                        Locale.US,
-                                        "%.1f MB - %s",
-                                        sizeMb,
-                                        cloudDateFormat.format(Date(item.createdAtEpochMs))
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                FilledTonalButton(
-                                    onClick = { cloudBackupToRestore = item },
-                                    enabled = !isRestoringItem && !isDeletingItem,
-                                    colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                    ),
-                                    shape = ShapeDefaults.Small,
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                                ) {
-                                    if (isRestoringItem) {
-                                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                                    } else {
-                                        Text("Restore", style = MaterialTheme.typography.labelMedium)
-                                    }
-                                }
-                                IconButton(
-                                    onClick = { cloudBackupToDelete = item },
-                                    enabled = !isRestoringItem && !isDeletingItem
-                                ) {
-                                    if (isDeletingItem) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(14.dp),
-                                            color = MaterialTheme.colorScheme.error,
-                                            strokeWidth = 2.dp
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Delete,
-                                            contentDescription = "Delete Cloud Snapshot",
-                                            tint = MaterialTheme.colorScheme.error,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    cloudBackupToRestore?.let { item ->
-        MineServeDialog(
-            onDismissRequest = { cloudBackupToRestore = null },
-            title = "Restore Cloud Snapshot?",
-            confirmLabel = "Restore",
-            onConfirm = {
-                val target = item
-                cloudBackupToRestore = null
-                restoringCloudBackupId = target.backupId
-                onRestoreCloudBackup(target) { res ->
-                    restoringCloudBackupId = null
-                    res.fold(
-                        onSuccess = { showFeedback("Restored ${target.fileName} from MineServe Cloud") },
-                        onFailure = { err -> showFeedback(err.message ?: "Cloud restore failed", isError = true) }
-                    )
-                }
-            },
-            isDestructive = true
-        ) {
-            Text(
-                text = "Download ${item.fileName} from MineServe Cloud and restore it over your current server files?",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-
-    cloudBackupToDelete?.let { item ->
-        MineServeDialog(
-            onDismissRequest = { cloudBackupToDelete = null },
-            title = "Delete Cloud Snapshot?",
-            confirmLabel = "Delete",
-            onConfirm = {
-                val target = item
-                cloudBackupToDelete = null
-                deletingCloudBackupId = target.backupId
-                onDeleteCloudBackup(target) { res ->
-                    deletingCloudBackupId = null
-                    res.fold(
-                        onSuccess = { showFeedback("Deleted ${target.fileName} from MineServe Cloud") },
-                        onFailure = { err -> showFeedback(err.message ?: "Failed to delete cloud snapshot", isError = true) }
-                    )
-                }
-            },
-            isDestructive = true
-        ) {
-            Text(
-                text = "Permanently delete ${item.fileName} from MineServe Cloud storage? Local backups will remain untouched.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
     }
 }
 
@@ -1018,9 +769,7 @@ private fun BackupsTabPreview() {
     com.devwithzachary.mineserve.ui.preview.MineServePreviewContainer {
         BackupsTab(
             server = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.runningPaperServer,
-            backups = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleBackups,
-            cloudAccountState = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleCloudLinkedState,
-            cloudBackups = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleCloudBackups
+            backups = com.devwithzachary.mineserve.ui.preview.MineServePreviewFixtures.sampleBackups
         )
     }
 }

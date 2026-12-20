@@ -18,10 +18,6 @@ import com.devwithzachary.mineserve.admin.web.WebAdminState
 import com.devwithzachary.mineserve.auth.AuditLogEntry
 import com.devwithzachary.mineserve.auth.PanelUser
 import com.devwithzachary.mineserve.auth.UserRole
-import com.devwithzachary.mineserve.cloud.CloudAccountProfile
-import com.devwithzachary.mineserve.cloud.CloudAccountState
-import com.devwithzachary.mineserve.cloud.CloudBackupItem
-import com.devwithzachary.mineserve.cloud.CloudSubdomainInfo
 import com.devwithzachary.mineserve.designsystem.theme.ThemeMode
 import com.devwithzachary.mineserve.engine.RootfsSetupState
 import com.devwithzachary.mineserve.engine.TerminalEmulator
@@ -217,11 +213,8 @@ object MineServePreviewFixtures {
         serverBuild = "185",
         tunnelConfig = TunnelConfig(
             enabled = true,
-            provider = TunnelProvider.MINESERVE_CLOUD,
-            autoStart = true,
-            cloudSubdomain = "obsidian",
-            cloudRegion = "us-east",
-            cloudDomain = "play.mineserve.app"
+            provider = TunnelProvider.BORE,
+            autoStart = true
         ),
         automationConfig = sampleAutomationConfig
     )
@@ -288,10 +281,10 @@ object MineServePreviewFixtures {
     )
 
     val sampleTunnelState = TunnelState.Connected(
-        publicHost = "obsidian.play.mineserve.app",
+        publicHost = "bore.pub",
         publicPort = 25565,
-        fullAddress = "obsidian.play.mineserve.app",
-        provider = TunnelProvider.MINESERVE_CLOUD,
+        fullAddress = "bore.pub",
+        provider = TunnelProvider.BORE,
         assignedAt = SAMPLE_EPOCH_MS,
         activeConnections = 4
     )
@@ -454,18 +447,6 @@ object MineServePreviewFixtures {
         )
     )
 
-    val sampleCloudBackups = listOf(
-        CloudBackupItem(
-            backupId = "cloud-bkp-1",
-            userId = "usr-123",
-            serverId = runningPaperServer.id,
-            fileName = "obsidian-smp-full-20261124.zip",
-            sizeBytes = 284_000_000L,
-            r2Key = "backups/usr-123/obsidian-smp-full-20261124.zip",
-            status = "READY",
-            createdAtEpochMs = SAMPLE_EPOCH_MS - 7_000_000L
-        )
-    )
 
     val sampleWorldSummary = WorldSummary(
         levelName = "world",
@@ -506,26 +487,7 @@ object MineServePreviewFixtures {
         isServerRunning = true
     )
 
-    val sampleCloudLinkedState = CloudAccountState(
-        isLinked = true,
-        isLoading = false,
-        profile = CloudAccountProfile(
-            userId = "usr-preview-01",
-            email = "player@mineserve.app",
-            tier = "PLUS",
-            storageUsedBytes = 3_400_000_000L,
-            activeSubdomains = listOf("obsidian"),
-            activeSubdomainDetails = listOf(
-                CloudSubdomainInfo(
-                    subdomain = "obsidian",
-                    region = "us-east",
-                    domain = "play.mineserve.app"
-                )
-            )
-        )
-    )
 
-    val sampleCloudUnlinkedState = CloudAccountState(isLinked = false)
 
     val sampleWebAdminConfig = WebAdminConfig(
         enabled = true,
@@ -541,8 +503,8 @@ object MineServePreviewFixtures {
         localIp = "192.168.1.42",
         localUrl = "http://192.168.1.42:8080",
         exposureState = WebAdminExposureState.Connected(
-            publicUrl = "https://obsidian.panel.mineserve.app",
-            details = "MineServe Cloud Panel"
+            publicUrl = "https://bore.pub:31234",
+            details = "Bore Tunnel"
         ),
         activeSessionsCount = 2
     )
@@ -612,7 +574,7 @@ object MineServePreviewFixtures {
     const val SAMPLE_DIAGNOSTICS_LOG =
         "11-24 20:14:02.110 I/MineServe: Booting PRoot engine (arm64-v8a)\n" +
             "11-24 20:14:03.421 I/ServerProcess: Starting Obsidian SMP (Paper 1.21.4, 2048 MB)\n" +
-            "11-24 20:14:08.904 I/TunnelManager: Connected to us-east relay -> obsidian.play.mineserve.app\n" +
+            "11-24 20:14:08.904 I/TunnelManager: Connected to us-east relay -> bore.pub\n" +
             "11-24 20:14:12.310 I/WebAdmin: Panel listening on 0.0.0.0:8080\n" +
             "11-24 20:15:01.005 I/Paper: Done (4.218s)! For help, type \"help\""
 

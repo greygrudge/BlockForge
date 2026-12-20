@@ -272,8 +272,7 @@ fun main(args: Array<String>) {
     val javaManager = PortableJavaManager(paths)
     val serverRepository = DesktopServerRepository(paths)
     val softwareManager = DesktopServerSoftwareManager(serverRepository, javaManager)
-    val cloudManager = DesktopCloudManager(paths)
-    val networkManager = DesktopNetworkManager(paths, cloudManager = cloudManager, verbose = options.verbose)
+    val networkManager = DesktopNetworkManager(paths, verbose = options.verbose)
     val processManager = DesktopProcessManager(
         serverRepository = serverRepository,
         javaManager = javaManager,
@@ -283,8 +282,7 @@ fun main(args: Array<String>) {
     )
     val schedulerManager = DesktopSchedulerManager(
         serverRepository = serverRepository,
-        processManager = processManager,
-        cloudManager = cloudManager
+        processManager = processManager
     )
     schedulerManager.start()
 
@@ -312,7 +310,6 @@ fun main(args: Array<String>) {
         softwareManager = softwareManager,
         javaManager = javaManager,
         networkManager = networkManager,
-        cloudManager = cloudManager,
         userRepository = userRepository,
         verbose = options.verbose,
         initialRunningHeadless = runHeadless,
@@ -370,7 +367,6 @@ fun main(args: Array<String>) {
         softwareManager = softwareManager,
         javaManager = javaManager,
         networkManager = networkManager,
-        cloudManager = cloudManager,
         userRepository = userRepository,
         webServer = webServer,
         onSwitchToHeadlessNow = { detachGuiRef.get()?.invoke() }

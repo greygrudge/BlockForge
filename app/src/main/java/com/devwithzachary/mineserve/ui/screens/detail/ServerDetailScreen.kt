@@ -66,8 +66,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.devwithzachary.mineserve.R
-import com.devwithzachary.mineserve.cloud.CloudAccountState
-import com.devwithzachary.mineserve.cloud.CloudBackupItem
 import com.devwithzachary.mineserve.designsystem.theme.LocalMineServeColors
 import com.devwithzachary.mineserve.designsystem.theme.LocalMineServeMonoFontFamily
 import com.devwithzachary.mineserve.engine.TerminalEmulator
@@ -137,14 +135,6 @@ fun ServerDetailScreen(
     onGetShareIntent: (BackupEntry) -> Intent? = { null },
     onRefreshBackups: () -> Unit = {},
     onSyncBackupToCloud: ((BackupEntry, (Result<String>) -> Unit) -> Unit)? = null,
-    cloudAccountState: CloudAccountState = CloudAccountState(),
-    cloudBackups: List<CloudBackupItem> = emptyList(),
-    isCloudBackupsLoading: Boolean = false,
-    onRefreshCloudBackups: () -> Unit = {},
-    onRestoreCloudBackup: (CloudBackupItem, (Result<Unit>) -> Unit) -> Unit = { _, _ -> },
-    onDeleteCloudBackup: (CloudBackupItem, (Result<Unit>) -> Unit) -> Unit = { _, _ -> },
-    onOpenCloudPortal: () -> Unit = {},
-    onRefreshCloudAccount: () -> Unit = {},
     onTogglePlugin: (PluginModEntry) -> Unit,
     onDeletePlugin: (PluginModEntry) -> Unit,
     onInstallPluginOrMod: (fileName: String, downloadUrl: String, isMod: Boolean, onResult: (Boolean) -> Unit) -> Unit = { _, _, _, _ -> },
@@ -259,7 +249,7 @@ fun ServerDetailScreen(
 
     if (showShareDialog) {
         val localBedrockPort = remember(server.id, server.type, server.port, plugins.size) {
-            com.devwithzachary.mineserve.net.tunnel.CloudTunnelProtocolHelper.resolveLocalBedrockPort(
+            com.devwithzachary.mineserve.net.tunnel.BedrockPortResolver.resolveLocalBedrockPort(
                 server,
                 java.io.File(com.devwithzachary.mineserve.engine.PRootEngine(context).serversDir, server.id)
             )
@@ -594,9 +584,6 @@ fun ServerDetailScreen(
                                         onFetchVersions = onFetchVersions,
                                         onUpdateBuild = onUpdateBuild,
                                         onUpgradeVersion = onUpgradeVersion,
-                                        cloudAccountState = cloudAccountState,
-                                        onOpenCloudPortal = onOpenCloudPortal,
-                                        onRefreshCloudAccount = onRefreshCloudAccount
                                     )
                                     SettingsSubSection.PLUGINS_MODS -> PluginsTab(
                                         server = server,
@@ -659,15 +646,8 @@ fun ServerDetailScreen(
                                         onDeleteBackup = onDeleteBackup,
                                         onGetShareIntent = onGetShareIntent,
                                         onRefreshBackups = onRefreshBackups,
-                                        onSaveServer = onSaveServer,
                                         onSyncBackupToCloud = onSyncBackupToCloud,
-                                        cloudAccountState = cloudAccountState,
-                                        cloudBackups = cloudBackups,
-                                        isCloudBackupsLoading = isCloudBackupsLoading,
-                                        onRefreshCloudBackups = onRefreshCloudBackups,
-                                        onRestoreCloudBackup = onRestoreCloudBackup,
-                                        onDeleteCloudBackup = onDeleteCloudBackup,
-                                        onOpenCloudPortal = onOpenCloudPortal
+                                        onSaveServer = onSaveServer,
                                     )
                                     SettingsSubSection.AUTOMATION -> AutomationTab(
                                         server = server,

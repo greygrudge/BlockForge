@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
-import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Dns
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.ManageAccounts
@@ -357,18 +356,6 @@ fun DesktopSidebar(
             // Drawer Footer
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-            val cloudVersion by viewModel.cloudManager.statusVersion.collectAsState()
-            val cloudLinked = remember(cloudVersion) { viewModel.cloudManager.isLinked }
-            val cloudStatus = remember(cloudVersion) {
-                viewModel.cloudManager.toStatusJson()
-            }
-            val cloudTier = cloudStatus.optString("tier", "FREE")
-            val cloudBadgeText = if (cloudLinked && cloudTier.isNotBlank()) {
-                cloudTier.uppercase(Locale.US)
-            } else {
-                null
-            }
-
             if (!collapsed) {
                 Column(
                     modifier = Modifier
@@ -376,13 +363,6 @@ fun DesktopSidebar(
                         .padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    DrawerFooterRow(
-                        label = "MineServe Cloud",
-                        icon = Icons.Rounded.Cloud,
-                        iconTint = colorScheme.tertiary,
-                        badgeText = cloudBadgeText,
-                        onClick = { viewModel.openModal(DesktopModal.CLOUD) }
-                    )
                     DrawerFooterRow(
                         label = "Web Admin",
                         icon = Icons.Rounded.Dns,
@@ -417,12 +397,6 @@ fun DesktopSidebar(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    CollapsedFooterIcon(
-                        tooltip = "MineServe Cloud",
-                        icon = Icons.Rounded.Cloud,
-                        tint = colorScheme.tertiary,
-                        onClick = { viewModel.openModal(DesktopModal.CLOUD) }
-                    )
                     CollapsedFooterIcon(
                         tooltip = "Web Admin",
                         icon = Icons.Rounded.Dns,

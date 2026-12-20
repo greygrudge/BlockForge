@@ -41,7 +41,6 @@ import com.devwithzachary.mineserve.model.ServerStatus
 import com.devwithzachary.mineserve.ui.MainViewModel
 import com.devwithzachary.mineserve.ui.components.GitHubUpdateDialog
 import com.devwithzachary.mineserve.ui.screens.about.AboutScreen
-import com.devwithzachary.mineserve.ui.screens.cloud.MineServeCloudScreen
 import com.devwithzachary.mineserve.ui.screens.credits.CreditsScreen
 import com.devwithzachary.mineserve.ui.screens.diagnostics.DiagnosticsScreen
 import com.devwithzachary.mineserve.ui.screens.dashboard.DashboardScreen
@@ -60,7 +59,6 @@ sealed class Screen {
     data object Wizard : Screen()
     data class Detail(val serverId: String) : Screen()
     data object Settings : Screen()
-    data object Cloud : Screen()
     data object Diagnostics : Screen()
     data object RemoteAdmin : Screen()
     data object About : Screen()
@@ -85,7 +83,6 @@ class MainActivity : ComponentActivity() {
             }
         }
         enableEdgeToEdge()
-        handleIncomingDeepLink(intent)
 
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
@@ -104,31 +101,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        handleIncomingDeepLink(intent)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (viewModel.cloudState.value.isLinked) {
-            viewModel.refreshCloudAccount()
-        }
-    }
-
-    private fun handleIncomingDeepLink(intent: Intent?) {
-        val uri = intent?.data ?: return
-        viewModel.handleCloudAuthUri(uri) { ok ->
-            if (ok) {
-                android.widget.Toast.makeText(
-                    this,
-                    "MineServe Cloud account linked!",
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
 }
 
 @Composable
@@ -143,9 +115,6 @@ fun MineServeApp(viewModel: MainViewModel) {
     val isRootfsInstalled by viewModel.isRootfsInstalled.collectAsStateWithLifecycle()
     val rootfsSetupState by viewModel.rootfsSetupState.collectAsStateWithLifecycle()
     val storageUsedMb by viewModel.storageUsedMb.collectAsStateWithLifecycle()
-    val cloudState by viewModel.cloudState.collectAsStateWithLifecycle()
-    val cloudBackups by viewModel.cloudBackups.collectAsStateWithLifecycle()
-    val isCloudBackupsLoading by viewModel.cloudBackupsLoading.collectAsStateWithLifecycle()
     val serverPropertiesMap by viewModel.serverPropertiesMap.collectAsStateWithLifecycle()
     val serverBackupsMap by viewModel.serverBackupsMap.collectAsStateWithLifecycle()
     val serverPluginsMap by viewModel.serverPluginsMap.collectAsStateWithLifecycle()
@@ -256,9 +225,7 @@ fun MineServeApp(viewModel: MainViewModel) {
                     onAboutClick = { navigateTo(Screen.About) },
                     onCreditsClick = { navigateTo(Screen.Credits) },
                     webAdminEnabled = webAdminConfig.enabled,
-                    onRemoteAdminClick = { navigateTo(Screen.RemoteAdmin) },
-                    isCloudLinked = cloudState.isLinked,
-                    onCloudClick = { navigateTo(Screen.Cloud) }
+                    onRemoteAdminClick = { navigateTo(Screen.RemoteAdmin) }
                 )
             }
 
@@ -347,24 +314,6 @@ fun MineServeApp(viewModel: MainViewModel) {
                         onGetShareIntent = { b -> viewModel.getBackupShareIntent(b) },
                         onRefreshBackups = { viewModel.loadServerDetails(server.id) },
                         onSyncBackupToCloud = { b, onResult -> viewModel.syncBackupToCloud(server.id, b, onResult) },
-                        cloudAccountState = cloudState,
-                        cloudBackups = cloudBackups,
-                        isCloudBackupsLoading = isCloudBackupsLoading,
-                        onRefreshCloudBackups = { viewModel.loadCloudBackups(server.id) },
-                        onRestoreCloudBackup = { item, onResult -> viewModel.restoreCloudBackup(server.id, item, onResult) },
-                        onDeleteCloudBackup = { item, onResult -> viewModel.deleteCloudBackup(server.id, item.backupId, onResult) },
-                        onOpenCloudPortal = {
-                            if (BuildConfig.IS_PLAY_STORE) {
-                                navigateTo(Screen.Cloud)
-                            } else {
-                                val intent = android.content.Intent(
-                                    android.content.Intent.ACTION_VIEW,
-                                    android.net.Uri.parse(com.devwithzachary.mineserve.cloud.MineServeCloudManager.portalBaseUrl)
-                                )
-                                context.startActivity(intent)
-                            }
-                        },
-                        onRefreshCloudAccount = { viewModel.refreshCloudAccount() },
                         onTogglePlugin = { p -> viewModel.togglePlugin(server.id, p) },
                         onDeletePlugin = { p -> viewModel.deletePlugin(server.id, p) },
                         onInstallPluginOrMod = { fileName, url, isMod, onResult ->
@@ -452,33 +401,14 @@ fun MineServeApp(viewModel: MainViewModel) {
                     updateCheckStatusMessage = updateCheckStatus,
                     onCheckForUpdatesNow = { viewModel.checkForGitHubUpdates(isManual = true) },
                     onOpenGitHubReleases = {
-                        if (!BuildConfig.IS_PLAY_STORE) {
-                            try {
-                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/devwithzachary/MineServe/releases"))
-                                context.startActivity(intent)
-                            } catch (e: Exception) { Log.w("MainActivity", "Unable to open external URL", e) }
-                        }
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/greygrudge/BlockForge/releases"))
+                            context.startActivity(intent)
+                        } catch (e: Exception) { Log.w("MainActivity", "Unable to open external URL", e) }
                     },
                     webAdminEnabled = webAdminConfig.enabled,
                     webAdminLocalUrl = webAdminState.localUrl,
                     onRemoteAdminClick = { navigateTo(Screen.RemoteAdmin) },
-                    cloudState = cloudState,
-                    onOpenCloudPortal = {
-                        if (BuildConfig.IS_PLAY_STORE) {
-                            navigateTo(Screen.Cloud)
-                        } else {
-                            runCatching {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(com.devwithzachary.mineserve.cloud.MineServeCloudManager.portalBaseUrl)
-                                )
-                                context.startActivity(intent)
-                            }
-                        }
-                    },
-                    onRefreshCloud = { viewModel.refreshCloudAccount() },
-                    onSignOutCloud = { viewModel.signOutCloudAccount() },
-                    onOpenCloudPage = { navigateTo(Screen.Cloud) },
                     onOpenDiagnostics = { navigateTo(Screen.Diagnostics) },
                     isShowWhatsNewOnUpdateEnabled = isShowWhatsNewOnUpdateEnabled,
                     onToggleShowWhatsNewOnUpdate = { viewModel.toggleShowWhatsNewOnUpdate(it) },
@@ -554,30 +484,6 @@ fun MineServeApp(viewModel: MainViewModel) {
                 )
             }
 
-            is Screen.Cloud -> {
-                MineServeCloudScreen(
-                    cloudState = cloudState,
-                    onBack = { navigateBack() },
-                    onOpenCloudPortal = {
-                        if (!BuildConfig.IS_PLAY_STORE) {
-                            runCatching {
-                                val intent = Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(com.devwithzachary.mineserve.cloud.MineServeCloudManager.portalBaseUrl)
-                                )
-                                context.startActivity(intent)
-                            }
-                        }
-                    },
-                    onRefreshCloud = { viewModel.refreshCloudAccount() },
-                    onSignOutCloud = { viewModel.signOutCloudAccount() },
-                    onRequestCloudOtp = { email, onResult -> viewModel.requestCloudOtp(email, onResult) },
-                    onVerifyCloudOtp = { email, code, onResult -> viewModel.verifyCloudOtp(email, code, onResult) },
-                    onVerifyGooglePlayPurchase = { purchaseToken, productId, basePlanId, onResult ->
-                        viewModel.verifyGooglePlayPurchase(purchaseToken, productId, basePlanId, onResult)
-                    }
-                )
-            }
 
             is Screen.Diagnostics -> {
                 DiagnosticsScreen(
@@ -599,8 +505,7 @@ fun MineServeApp(viewModel: MainViewModel) {
     }
 
     // GitHub Update Dialog Modal
-    if (!BuildConfig.IS_PLAY_STORE) {
-        availableUpdate?.let { release ->
+    availableUpdate?.let { release ->
             GitHubUpdateDialog(
                 release = release,
                 currentVersion = BuildConfig.VERSION_NAME,
@@ -615,7 +520,6 @@ fun MineServeApp(viewModel: MainViewModel) {
                     viewModel.disableGitHubUpdatePrompts()
                 }
             )
-        }
     }
 
     pendingPortConflict?.let { conflict ->

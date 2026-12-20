@@ -11,7 +11,6 @@ import android.util.Log
 import androidx.core.content.FileProvider
 import com.devwithzachary.mineserve.BuildConfig
 import com.devwithzachary.mineserve.api.MineServeHttpClient
-import com.devwithzachary.mineserve.cloud.MineServeCloudManager
 import com.devwithzachary.mineserve.engine.JavaRuntimeManager
 import com.devwithzachary.mineserve.engine.PRootEngine
 import kotlinx.coroutines.Dispatchers
@@ -60,7 +59,6 @@ object DiagnosticManager {
         "RootfsManager",
         "WebAdminServer",
         "WebAdminManager",
-        "MineServeCloudManager",
         "CloudBackupManager",
         "DiagnosticManager",
         "AndroidRuntime",
@@ -150,18 +148,15 @@ object DiagnosticManager {
             )
         )
 
-        // DNS Resolution (api.mineserve.app & bore.pub)
+        // DNS Resolution (bore.pub & api.modrinth.com)
         results.add(checkDns("DNS Resolution (bore.pub)", "bore.pub"))
-        results.add(checkDns("DNS Resolution (api.mineserve.app)", "api.mineserve.app"))
+        results.add(checkDns("DNS Resolution (api.modrinth.com)", "api.modrinth.com"))
 
         // Bore Relay TCP Reachability
         results.add(checkTcp("Bore Tunnel Reachability (bore.pub:7835)", "bore.pub", 7835))
 
         // Playit.gg Control Reachability
         results.add(checkTcp("Playit.gg Reachability (api.playit.gg:443)", "api.playit.gg", 443))
-
-        // MineServe Cloud API /health
-        results.add(checkCloudApiHealth())
 
         // UPnP SSDP Discovery
         results.add(checkUpnpDiscovery())
@@ -207,30 +202,6 @@ object DiagnosticManager {
                 name = name,
                 passed = false,
                 detail = e.message ?: "TCP connection failed",
-                latencyMs = System.currentTimeMillis() - start
-            )
-        }
-    }
-
-    private fun checkCloudApiHealth(): DiagnosticCheckResult {
-        val start = System.currentTimeMillis()
-        val url = "${MineServeCloudManager.apiBaseUrl}/health"
-        return try {
-            val req = MineServeHttpClient.newGetRequest(url)
-            MineServeHttpClient.newCall(req).execute().use { resp ->
-                val elapsed = System.currentTimeMillis() - start
-                DiagnosticCheckResult(
-                    name = "MineServe Cloud API",
-                    passed = resp.isSuccessful,
-                    detail = "HTTP ${resp.code}",
-                    latencyMs = elapsed
-                )
-            }
-        } catch (e: Exception) {
-            DiagnosticCheckResult(
-                name = "MineServe Cloud API",
-                passed = false,
-                detail = e.message ?: "Unreachable",
                 latencyMs = System.currentTimeMillis() - start
             )
         }

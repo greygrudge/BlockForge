@@ -37,7 +37,6 @@ class DesktopWebServer(
     private val softwareManager: DesktopServerSoftwareManager,
     private val javaManager: PortableJavaManager,
     private val networkManager: DesktopNetworkManager,
-    private val cloudManager: DesktopCloudManager,
     private val userRepository: UserRepository,
     private val verbose: Boolean = false,
     initialRunningHeadless: Boolean = false,
@@ -67,7 +66,6 @@ class DesktopWebServer(
         processManager = processManager,
         softwareManager = softwareManager,
         javaManager = javaManager,
-        cloudManager = cloudManager,
         userRepository = userRepository,
         scopeProvider = { scope },
         runningHeadlessProvider = { runningHeadless }
@@ -287,8 +285,7 @@ class DesktopWebServer(
                 val payload = com.devwithzachary.mineserve.net.http.WebAdminPayloadBuilders.buildAboutJson(
                     platform = DesktopPlatform.changelogPlatform,
                     versionName = com.devwithzachary.mineserve.model.MineServeAboutData.APP_VERSION,
-                    versionCode = com.devwithzachary.mineserve.model.MineServeAboutData.VERSION_CODE,
-                    isPlayStore = false
+                    versionCode = com.devwithzachary.mineserve.model.MineServeAboutData.VERSION_CODE
                 )
                 WebHttpUtils.sendResponse(
                     out,
@@ -329,7 +326,6 @@ class DesktopWebServer(
                 DesktopWebJsonUtils.sendJson(
                     out, 200, "OK",
                     JSONObject()
-                        .put("isPlayStore", false)
                         .put("autoCheckEnabled", DesktopDiagnosticsManager.isAutoCheckUpdatesEnabled(paths))
                         .put("ignoredVersion", DesktopDiagnosticsManager.getIgnoredUpdateTag(paths))
                 )
@@ -433,11 +429,6 @@ class DesktopWebServer(
                         .put("thermalAutoStopEnabled", false)
                         .put("maxBatteryTempC", 45.0)
                 )
-                return
-            }
-            if (path.startsWith("/api/cloud/")) {
-                if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return
-                handleCloudRoutes(out, method, path, body, currentUser, effectiveIp)
                 return
             }
             if (path == "/api/software/types" && method == "GET") {
@@ -730,51 +721,6 @@ class DesktopWebServer(
             return
         }
         DesktopWebJsonUtils.sendJson(out, 405, "Method Not Allowed", JSONObject().put("error", "Method not allowed"))
-    }
-
-    private suspend fun handleCloudRoutes(
-        out: OutputStream,
-        method: String,
-        path: String,
-        body: String,
-        currentUser: PanelUser,
-        effectiveIp: String
-    ) {
-        when {
-            path == "/api/cloud/status" && method == "GET" -> DesktopWebJsonUtils.sendJson(out, 200, "OK", cloudManager.toStatusJson())
-            path == "/api/cloud/refresh" && method == "POST" -> {
-                cloudManager.refreshProfile()
-                DesktopWebJsonUtils.sendJson(out, 200, "OK", cloudManager.toStatusJson())
-            }
-            path == "/api/cloud/otp/request" && method == "POST" -> {
-                val email = DesktopWebJsonUtils.parseJson(body).optString("email", "")
-                cloudManager.requestEmailOtp(email).fold(
-                    onSuccess = {
-                        userRepository.recordAudit(currentUser, "CLOUD_OTP_REQUEST", email, "Requested Cloud sign-in code", effectiveIp)
-                        DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true))
-                    },
-                    onFailure = { err -> DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", err.message ?: "Failed to send code")) }
-                )
-            }
-            path == "/api/cloud/otp/verify" && method == "POST" -> {
-                val j = DesktopWebJsonUtils.parseJson(body)
-                val email = j.optString("email", "")
-                val code = j.optString("code", "")
-                cloudManager.verifyEmailOtp(email, code).fold(
-                    onSuccess = { statusJson ->
-                        userRepository.recordAudit(currentUser, "CLOUD_SIGN_IN", email, "Signed in to MineServe Cloud", effectiveIp)
-                        DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true).put("account", statusJson))
-                    },
-                    onFailure = { err -> DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", err.message ?: "Invalid verification code")) }
-                )
-            }
-            path == "/api/cloud/logout" && method == "POST" -> {
-                cloudManager.signOut()
-                userRepository.recordAudit(currentUser, "CLOUD_SIGN_OUT", "host", "Signed out of MineServe Cloud", effectiveIp)
-                DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true))
-            }
-            else -> DesktopWebJsonUtils.sendJson(out, 404, "Not Found", JSONObject().put("error", "Unknown cloud route"))
-        }
     }
 
     private suspend fun handleServerRoutes(

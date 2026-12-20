@@ -78,11 +78,7 @@ fun SplashScreen(
     var showImportRootfsGuide by remember { mutableStateOf(false) }
 
     val requestStartSetup: () -> Unit = {
-        if (BuildConfig.IS_PLAY_STORE) {
-            onStartSetup()
-        } else {
-            showExternalDownloadConsent = true
-        }
+        showExternalDownloadConsent = true
     }
 
     val localRootfsPicker = rememberLauncherForActivityResult(

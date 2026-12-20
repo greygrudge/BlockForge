@@ -122,36 +122,15 @@ fun ContainerRuntimeCard(
     }
 
     if (showConfirmReinstall) {
-        if (!BuildConfig.IS_PLAY_STORE) {
-            ExternalRuntimeConsentDialog(
-                title = stringResource(R.string.runtime_consent_reinstall_title),
-                acceptLabel = stringResource(R.string.runtime_consent_reinstall_btn),
-                additionalNote = stringResource(R.string.runtime_consent_reinstall_note),
-                onAccept = {
-                    showConfirmReinstall = false
-                    onReinstallRuntime()
-                },
-                onDecline = { showConfirmReinstall = false }
-            )
-        } else {
-            MineServeDialog(
-                onDismissRequest = { showConfirmReinstall = false },
-                title = stringResource(R.string.settings_reinstall_runtime_btn),
-                confirmLabel = "Reinstall",
-                onConfirm = {
-                    showConfirmReinstall = false
-                    onReinstallRuntime()
-                },
-                dismissLabel = stringResource(R.string.cancel),
-                icon = Icons.Rounded.Download,
-                isDestructive = true
-            ) {
-                Text(
-                    text = "Reinstalling the Ubuntu Linux container will refresh the PRoot rootfs environment. Server worlds and files are preserved.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
+        ExternalRuntimeConsentDialog(
+            title = stringResource(R.string.runtime_consent_reinstall_title),
+            acceptLabel = stringResource(R.string.runtime_consent_reinstall_btn),
+            additionalNote = stringResource(R.string.runtime_consent_reinstall_note),
+            onAccept = {
+                showConfirmReinstall = false
+                onReinstallRuntime()
+            },
+            onDecline = { showConfirmReinstall = false }
+        )
     }
 }

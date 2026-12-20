@@ -11,7 +11,7 @@ import com.devwithzachary.mineserve.net.http.WebAdminPayloadBuilders
 import com.devwithzachary.mineserve.net.http.WebHttpUtils
 import com.devwithzachary.mineserve.net.http.WebSharePublicInfo
 import com.devwithzachary.mineserve.net.portforward.PortForwardProtocol
-import com.devwithzachary.mineserve.net.tunnel.CloudTunnelProtocolHelper
+import com.devwithzachary.mineserve.net.tunnel.BedrockPortResolver
 import java.io.File
 import java.io.OutputStream
 import org.json.JSONArray
@@ -80,10 +80,7 @@ internal class DesktopWebNetworkHandlers(
                             .put("autoStart", tCfg.autoStart)
                             .put("customRelayHost", tCfg.customRelayHost)
                             .put("customRelayPort", tCfg.customRelayPort)
-                            .put("playitSecretSet", tCfg.playitSecret.isNotBlank())
-                            .put("cloudSubdomain", tCfg.cloudSubdomain)
-                            .put("cloudRegion", tCfg.cloudRegion)
-                            .put("cloudDomain", tCfg.cloudDomain))
+                            .put("playitSecretSet", tCfg.playitSecret.isNotBlank()))
                         .put("tunnelState", tStateObj)
                         .put("portForwardConfig", JSONObject()
                             .put("autoForward", pfCfg.autoForward)
@@ -102,10 +99,7 @@ internal class DesktopWebNetworkHandlers(
                     autoStart = j.optBoolean("autoStart", server.tunnelConfig.autoStart),
                     customRelayHost = j.optString("customRelayHost", server.tunnelConfig.customRelayHost).trim().ifBlank { "bore.pub" },
                     customRelayPort = j.optInt("customRelayPort", server.tunnelConfig.customRelayPort).coerceIn(1, 65535),
-                    playitSecret = j.optString("playitSecret", "").takeIf { it.isNotBlank() } ?: server.tunnelConfig.playitSecret,
-                    cloudSubdomain = j.optString("cloudSubdomain", server.tunnelConfig.cloudSubdomain).trim().lowercase(),
-                    cloudRegion = j.optString("cloudRegion", server.tunnelConfig.cloudRegion).trim().ifBlank { "us-east" },
-                    cloudDomain = j.optString("cloudDomain", server.tunnelConfig.cloudDomain).trim().ifBlank { "play.mineserve.app" }
+                    playitSecret = j.optString("playitSecret", "").takeIf { it.isNotBlank() } ?: server.tunnelConfig.playitSecret
                 )
                 val updated = server.copy(tunnelConfig = updatedCfg)
                 serverRepository.updateServer(updated)
@@ -263,7 +257,6 @@ internal class DesktopWebNetworkHandlers(
         val tState = networkManager.getTunnelState(server.id)
         val pfState = networkManager.getPortForwardState(server.id)
         val providerLabel = when (server.tunnelConfig.provider) {
-            TunnelProvider.MINESERVE_CLOUD -> "MineServe Cloud"
             TunnelProvider.BORE -> "Bore"
             TunnelProvider.CUSTOM_BORE -> "Custom Bore"
             TunnelProvider.PLAYIT -> "Playit.gg"
@@ -336,16 +329,13 @@ internal class DesktopWebNetworkHandlers(
         val tState = networkManager.getTunnelState(server.id)
         val pfState = networkManager.getPortForwardState(server.id)
         val isCrossPlay = server.type == ServerType.BEDROCK_GEYSER
-        val localBedrockPort = CloudTunnelProtocolHelper.resolveLocalBedrockPort(
+        val localBedrockPort = BedrockPortResolver.resolveLocalBedrockPort(
             server,
             serverRepository.getServerDirectory(server.id)
         )
         val supportsBedrock = server.type == ServerType.BEDROCK_BDS || isCrossPlay || localBedrockPort > 0
         val publicInfo = when {
             tState is DesktopTunnelState.Connected -> {
-                val cloudCrossPlayWithoutUdp = isCrossPlay &&
-                    server.tunnelConfig.provider == TunnelProvider.MINESERVE_CLOUD &&
-                    tState.bedrockPort == null
                 WebSharePublicInfo(
                     available = true,
                     status = "connected",
@@ -357,10 +347,9 @@ internal class DesktopWebNetworkHandlers(
                     bedrockPort = when {
                         !supportsBedrock -> 0
                         tState.bedrockPort != null -> tState.bedrockPort
-                        cloudCrossPlayWithoutUdp -> 0
                         else -> tState.publicPort
                     },
-                    bedrockAvailable = supportsBedrock && !cloudCrossPlayWithoutUdp
+                    bedrockAvailable = supportsBedrock
                 )
             }
             pfState is DesktopPortForwardState.Mapped -> WebSharePublicInfo(

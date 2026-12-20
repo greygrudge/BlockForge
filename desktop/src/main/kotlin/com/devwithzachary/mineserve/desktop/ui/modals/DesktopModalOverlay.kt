@@ -65,7 +65,6 @@ fun DesktopModalOverlay(
         when (modal) {
             DesktopModal.CREATE_SERVER -> CreateServerModal(viewModel)
             DesktopModal.IMPORT_SERVER -> ImportServerZipModal(viewModel)
-            DesktopModal.CLOUD -> MineServeCloudModal(viewModel)
             DesktopModal.HOST_TOOLS -> DesktopAppSettingsModal(viewModel)
             DesktopModal.USERS_AUDIT -> UsersAndAuditModal(viewModel)
             DesktopModal.ABOUT_CREDITS -> DesktopAboutAndCreditsModal(viewModel)

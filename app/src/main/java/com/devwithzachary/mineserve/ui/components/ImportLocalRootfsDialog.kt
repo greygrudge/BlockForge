@@ -158,13 +158,7 @@ fun ImportLocalRootfsDialog(
                 )
 
                 Text(
-                    text = stringResource(
-                        if (BuildConfig.IS_PLAY_STORE) {
-                            R.string.runtime_import_java_note
-                        } else {
-                            R.string.runtime_import_java_note_fdroid
-                        }
-                    ),
+                    text = stringResource(R.string.runtime_import_java_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth()

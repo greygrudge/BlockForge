@@ -17,7 +17,6 @@ class DesktopDataPaths(
             "console_macros.json",
             "panel_users.json",
             "panel_audit_log.json",
-            "cloud_account.json",
             "playit.toml"
         )
 

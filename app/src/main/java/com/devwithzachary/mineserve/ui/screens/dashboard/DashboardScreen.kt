@@ -82,16 +82,10 @@ fun DashboardScreen(
     onCreditsClick: () -> Unit,
     webAdminEnabled: Boolean = false,
     onRemoteAdminClick: (() -> Unit)? = null,
-    isCloudLinked: Boolean = false,
-    onCloudClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
-    val uiPrefs = remember { context.getSharedPreferences("mineserve_ui_prefs", Context.MODE_PRIVATE) }
-    var cloudIntroDismissed by remember {
-        mutableStateOf(uiPrefs.getBoolean("dismissed_cloud_intro_1_7_0", false))
-    }
     var overflowExpanded by remember { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
@@ -154,27 +148,6 @@ fun DashboardScreen(
                             onDismissRequest = { overflowExpanded = false },
                             containerColor = colorScheme.surfaceContainerHighest
                         ) {
-                            if (onCloudClick != null) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = if (isCloudLinked) "MineServe Cloud (Linked)" else "MineServe Cloud",
-                                            color = colorScheme.onSurface
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Cloud,
-                                            contentDescription = null,
-                                            tint = if (isCloudLinked) colorScheme.tertiary else colorScheme.onSurfaceVariant
-                                        )
-                                    },
-                                    onClick = {
-                                        overflowExpanded = false
-                                        onCloudClick()
-                                    }
-                                )
-                            }
                             if (onRemoteAdminClick != null) {
                                 DropdownMenuItem(
                                     text = {
@@ -294,81 +267,6 @@ fun DashboardScreen(
                     }
                 }
 
-                if (onCloudClick != null && !isCloudLinked && !cloudIntroDismissed) {
-                    item {
-                        MineServeCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = ShapeDefaults.Large,
-                            containerColor = colorScheme.surfaceContainerHigh,
-                            contentPadding = PaddingValues(16.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Surface(
-                                        shape = ShapeDefaults.Small,
-                                        color = colorScheme.tertiaryContainer,
-                                        contentColor = colorScheme.onTertiaryContainer,
-                                        border = null
-                                    ) {
-                                        Text(
-                                            text = "NEW",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                    Text(
-                                        text = "Optional MineServe Cloud",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = colorScheme.onSurface
-                                    )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        cloudIntroDismissed = true
-                                        uiPrefs.edit().putBoolean("dismissed_cloud_intro_1_7_0", true).apply()
-                                    },
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Close,
-                                        contentDescription = "Dismiss",
-                                        tint = colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            val cloudPricing = remember {
-                                if (BuildConfig.IS_PLAY_STORE) {
-                                    com.devwithzachary.mineserve.cloud.CloudPricing.playStoreFallback()
-                                } else {
-                                    com.devwithzachary.mineserve.cloud.CloudPricing.current()
-                                }
-                            }
-                            Text(
-                                text = "Keep hosting free on your phone - add a custom *.play.mineserve.app address, remote browser Web Admin, and encrypted cloud backups. Try Plus free for 7 days (then ${cloudPricing.plusMonthly}/mo; Pro ${cloudPricing.proMonthly}/mo).",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.height(10.dp))
-                            FilledTonalButton(
-                                onClick = onCloudClick,
-                                shape = ShapeDefaults.Medium
-                            ) {
-                                Text("Try Plus Free (7 Days)")
-                            }
-                        }
-                    }
-                }
-
                 if (servers.isEmpty()) {
                     item {
                         DashboardEmptyState(onCreateServerClick = onCreateServerClick)
@@ -448,9 +346,7 @@ private fun DashboardScreenPreview() {
             onAboutClick = {},
             onCreditsClick = {},
             webAdminEnabled = true,
-            onRemoteAdminClick = {},
-            isCloudLinked = true,
-            onCloudClick = {}
+            onRemoteAdminClick = {}
         )
     }
 }

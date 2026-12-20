@@ -1,7 +1,6 @@
 package com.devwithzachary.mineserve.admin.web
 
 import android.content.Context
-import com.devwithzachary.mineserve.cloud.MineServeCloudManager
 import com.devwithzachary.mineserve.engine.ServerProcessManager
 import com.devwithzachary.mineserve.net.discord.DiscordWebhookClient
 import com.devwithzachary.mineserve.repository.BackupRepository
@@ -17,8 +16,6 @@ internal class WebAdminBackupHandlers(
     private val processManager: ServerProcessManager,
     private val backupRepository: BackupRepository
 ) {
-    private val cloudManager by lazy { MineServeCloudManager.getInstance(context) }
-
     suspend fun handleListBackups(serverId: String): WebApiResult {
         serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
         val serverDir = serverRepository.getServerDirectory(serverId)
@@ -81,94 +78,6 @@ internal class WebAdminBackupHandlers(
         serverRepository.getServer(serverId) ?: return null
         val backupsDir = File(serverRepository.getServerDirectory(serverId), "backups")
         return resolveSafeWebChild(backupsDir, fileName)?.takeIf { it.exists() && it.isFile }
-    }
-
-    // --- Plugins / Mods ---
-
-
-    suspend fun handleListCloudBackups(serverId: String): WebApiResult {
-        serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
-        val res = cloudManager.listCloudBackups(serverId)
-        return res.fold(
-            onSuccess = { items ->
-                val arr = JSONArray()
-                for (item in items) {
-                    arr.put(
-                        JSONObject()
-                            .put("backupId", item.backupId)
-                            .put("serverId", item.serverId)
-                            .put("fileName", item.fileName)
-                            .put("sizeBytes", item.sizeBytes)
-                            .put("status", item.status)
-                            .put("createdAtEpochMs", item.createdAtEpochMs)
-                    )
-                }
-                webApiOk(JSONObject().put("backups", arr))
-            },
-            onFailure = { err ->
-                WebApiResult(400, "Bad Request", JSONObject().put("error", err.message ?: "Failed to list cloud backups"))
-            }
-        )
-    }
-
-    suspend fun handleUploadCloudBackup(serverId: String, body: String): WebApiResult {
-        val server = serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
-        val serverDir = serverRepository.getServerDirectory(server.id)
-        val json = parseWebJsonObject(body)
-        val fileName = json.optString("fileName", "").trim()
-        val backupsDir = File(serverDir, "backups")
-        val file = resolveSafeWebChild(backupsDir, fileName)
-            ?: return webApiBadRequest("Invalid backup file name.")
-        if (!file.exists()) return webApiNotFound("Local backup file not found.")
-
-        val res = cloudManager.uploadBackupToCloud(server.id, file)
-        return res.fold(
-            onSuccess = { msg -> webApiOk(JSONObject().put("success", true).put("message", msg)) },
-            onFailure = { err -> webApiBadRequest(err.message ?: "Cloud upload failed.") }
-        )
-    }
-
-    suspend fun handleRestoreCloudBackup(serverId: String, body: String): WebApiResult {
-        val server = serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
-        val serverDir = serverRepository.getServerDirectory(server.id)
-        val json = parseWebJsonObject(body)
-        val backupId = json.optString("backupId", "").trim()
-        val rawName = json.optString("fileName", "cloud_backup.zip").trim()
-        val safeName = File(rawName).name.ifBlank { "cloud_backup.zip" }
-        if (backupId.isBlank()) return webApiBadRequest("backupId is required.")
-
-        val tempDir = File(context.cacheDir, "cloud_restore_tmp").apply { mkdirs() }
-        val tempFile = File(tempDir, safeName)
-        return try {
-            val dlRes = cloudManager.downloadCloudBackup(backupId, tempFile)
-            dlRes.fold(
-                onSuccess = { downloaded ->
-                    val okRestore = backupRepository.restoreBackup(serverDir, downloaded)
-                    if (okRestore) {
-                        webApiOk(JSONObject().put("success", true).put("message", "Cloud snapshot restored."))
-                    } else {
-                        webApiBadRequest("Failed to extract cloud snapshot.")
-                    }
-                },
-                onFailure = { err ->
-                    webApiBadRequest(err.message ?: "Failed to download cloud snapshot.")
-                }
-            )
-        } finally {
-            tempFile.delete()
-        }
-    }
-
-    suspend fun handleDeleteCloudBackup(serverId: String, body: String): WebApiResult {
-        serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
-        val json = parseWebJsonObject(body)
-        val backupId = json.optString("backupId", "").trim()
-        if (backupId.isBlank()) return webApiBadRequest("backupId is required.")
-        val res = cloudManager.deleteCloudBackup(backupId)
-        return res.fold(
-            onSuccess = { webApiOk(JSONObject().put("success", true)) },
-            onFailure = { err -> webApiBadRequest(err.message ?: "Failed to delete cloud snapshot.") }
-        )
     }
 
     // --- World Pre-Generation & Region Inspector ---

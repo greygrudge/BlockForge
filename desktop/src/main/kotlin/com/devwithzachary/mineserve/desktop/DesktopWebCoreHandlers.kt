@@ -19,7 +19,6 @@ internal class DesktopWebCoreHandlers(
     private val processManager: DesktopProcessManager,
     private val softwareManager: DesktopServerSoftwareManager,
     private val javaManager: PortableJavaManager,
-    private val cloudManager: DesktopCloudManager,
     private val userRepository: UserRepository,
     private val scopeProvider: () -> CoroutineScope?,
     private val runningHeadlessProvider: () -> Boolean = { false }
@@ -33,7 +32,7 @@ internal class DesktopWebCoreHandlers(
     @Volatile private var javaInstallError: String? = null
 
     private val provisioning = DesktopWebProvisioningHandlers(paths, serverRepository, processManager, softwareManager, userRepository, scopeProvider)
-    private val filesAndBackups = DesktopWebFilesAndBackupHandlers(paths, serverRepository, processManager, cloudManager, userRepository, scopeProvider)
+    private val filesAndBackups = DesktopWebFilesAndBackupHandlers(paths, serverRepository, processManager, userRepository, scopeProvider)
 
     fun handleGetSystem(out: OutputStream) {
         val mem = DesktopHostTelemetry.getMemoryInfo()
@@ -53,7 +52,6 @@ internal class DesktopWebCoreHandlers(
             .put("minRamMb", 512)
             .put("ramStepMb", 256)
             .put("version", MineServeAboutData.APP_VERSION)
-            .put("isPlayStore", false)
             .put("serversDir", paths.serversDir.absolutePath)
             .put("runtimesDir", paths.runtimesDir.absolutePath)
             .put("defaultServersDir", paths.defaultServersDir.absolutePath)

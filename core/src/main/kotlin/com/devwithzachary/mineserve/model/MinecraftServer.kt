@@ -8,8 +8,7 @@ import kotlinx.serialization.Serializable
 enum class TunnelProvider(val displayName: String, val shortLabel: String) {
     BORE("Instant Free Tunnel (bore.pub)", "Bore"),
     PLAYIT("Playit.gg", "Playit.gg"),
-    CUSTOM_BORE("Custom Bore Relay", "Custom Bore"),
-    MINESERVE_CLOUD("MineServe Cloud", "MineServe Cloud")
+    CUSTOM_BORE("Custom Bore Relay", "Custom Bore")
 }
 
 @Serializable
@@ -19,10 +18,7 @@ data class TunnelConfig(
     val autoStart: Boolean = false,
     val customRelayHost: String = "bore.pub",
     val customRelayPort: Int = 7835,
-    val playitSecret: String = "",
-    val cloudSubdomain: String = "",
-    val cloudRegion: String = "us-east",
-    val cloudDomain: String = "play.mineserve.app"
+    val playitSecret: String = ""
 )
 
 @Serializable

@@ -1,5 +1,0 @@
-- Web Remote Admin: Manage console, files & telemetry from desktop browsers via Wi-Fi or tunnels.
-- Universal Port Forwarding: Zero-config UPnP & NAT-PMP router mapping for direct invites.
-- Cloud Backup Sync: Off-device sync to Nextcloud, WebDAV, or Android SAF folders.
-- Modrinth Importer: 1-tap installation of .mrpack modpacks with dependency resolution.
-- Telemetry & Diagnostics: Rolling TPS/MSPT graphs, lag alerts, and Aikar's G1GC presets.

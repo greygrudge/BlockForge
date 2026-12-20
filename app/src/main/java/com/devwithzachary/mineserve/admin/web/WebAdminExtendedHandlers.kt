@@ -63,21 +63,12 @@ internal class WebAdminExtendedHandlers(
         network.handleGetProxy(serverId, accessibleServerIds)
     suspend fun handleSaveProxy(serverId: String, body: String, accessibleServerIds: Set<String>? = null) =
         network.handleSaveProxy(serverId, body, accessibleServerIds)
-    fun handleGetCloudStatus() = network.handleGetCloudStatus()
-    suspend fun handleRefreshCloudStatus() = network.handleRefreshCloudStatus()
-    suspend fun handleRequestCloudOtp(body: String) = network.handleRequestCloudOtp(body)
-    suspend fun handleVerifyCloudOtp(body: String) = network.handleVerifyCloudOtp(body)
-    fun handleLogoutCloud() = network.handleLogoutCloud()
 
     suspend fun handleListBackups(serverId: String) = backups.handleListBackups(serverId)
     suspend fun handleCreateBackup(serverId: String, body: String) = backups.handleCreateBackup(serverId, body)
     suspend fun handleRestoreBackup(serverId: String, body: String) = backups.handleRestoreBackup(serverId, body)
     suspend fun handleDeleteBackup(serverId: String, body: String) = backups.handleDeleteBackup(serverId, body)
     fun getBackupFile(serverId: String, fileName: String): File? = backups.getBackupFile(serverId, fileName)
-    suspend fun handleListCloudBackups(serverId: String) = backups.handleListCloudBackups(serverId)
-    suspend fun handleUploadCloudBackup(serverId: String, body: String) = backups.handleUploadCloudBackup(serverId, body)
-    suspend fun handleRestoreCloudBackup(serverId: String, body: String) = backups.handleRestoreCloudBackup(serverId, body)
-    suspend fun handleDeleteCloudBackup(serverId: String, body: String) = backups.handleDeleteCloudBackup(serverId, body)
 
     suspend fun handleListPlugins(serverId: String) = plugins.handleListPlugins(serverId)
     suspend fun handlePluginAction(serverId: String, action: String, body: String) =

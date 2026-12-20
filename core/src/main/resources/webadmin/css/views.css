@@ -675,19 +675,7 @@
   color: var(--md-sys-color-on-secondary-container);
 }
 
-/* Supporters Heart Badge & Live Map Port Alignment */
-.supporter-heart-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--md-sys-color-error-container);
-  color: var(--md-sys-color-on-error-container);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
+/* Live Map Port Alignment */
 .livemap-port-group {
   display: flex;
   align-items: center;

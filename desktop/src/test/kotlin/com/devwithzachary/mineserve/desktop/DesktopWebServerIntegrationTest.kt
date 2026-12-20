@@ -67,8 +67,7 @@ class DesktopWebServerIntegrationTest {
         val javaMgr = PortableJavaManager(paths)
         val softwareMgr = DesktopServerSoftwareManager(serverRepo, javaMgr)
         val procMgr = DesktopProcessManager(serverRepo, javaMgr)
-        val cloudMgr = DesktopCloudManager(paths)
-        val netMgr = DesktopNetworkManager(paths, cloudManager = cloudMgr)
+        val netMgr = DesktopNetworkManager(paths)
 
         val web = DesktopWebServer(
             bindHost = "127.0.0.1",
@@ -79,7 +78,6 @@ class DesktopWebServerIntegrationTest {
             softwareManager = softwareMgr,
             javaManager = javaMgr,
             networkManager = netMgr,
-            cloudManager = cloudMgr,
             userRepository = userRepo
         )
 

@@ -118,17 +118,10 @@ fun DesktopSettingsTab(
 
     val tunnelState by viewModel.tunnelState.collectAsState()
     val pfState by viewModel.portForwardState.collectAsState()
-    val cloudStatusVersion by viewModel.cloudManager.statusVersion.collectAsState()
-    val isCloudLinked = remember(cloudStatusVersion) { viewModel.cloudManager.isLinked }
-    val claimedSubdomains = remember(cloudStatusVersion) { viewModel.cloudManager.getClaimedSubdomains() }
-    var didAutoFillClaimed by remember(server.id) { mutableStateOf(false) }
     var provider by remember(server.id) { mutableStateOf(server.tunnelConfig.provider) }
     var tunnelAutoStart by remember(server.id) { mutableStateOf(server.tunnelConfig.autoStart) }
     var customRelayHost by remember(server.id) { mutableStateOf(server.tunnelConfig.customRelayHost) }
     var customRelayPort by remember(server.id) { mutableStateOf(server.tunnelConfig.customRelayPort.toString()) }
-    var cloudSubdomain by remember(server.id) { mutableStateOf(server.tunnelConfig.cloudSubdomain) }
-    var cloudRegion by remember(server.id) { mutableStateOf(server.tunnelConfig.cloudRegion.ifBlank { "us-east" }) }
-    var cloudDomain by remember(server.id) { mutableStateOf(server.tunnelConfig.cloudDomain.ifBlank { "play.mineserve.app" }) }
     var playitSecret by remember(server.id) { mutableStateOf(server.tunnelConfig.playitSecret) }
     var pfAutoForward by remember(server.id) { mutableStateOf(server.portForwardConfig.autoForward) }
     var pfProtocol by remember(server.id, server.portForwardConfig.protocol) { mutableStateOf(server.portForwardConfig.protocol) }
@@ -147,24 +140,6 @@ fun DesktopSettingsTab(
     }
     LaunchedEffect(server.version) {
         targetVersion = server.version
-    }
-    LaunchedEffect(provider, isCloudLinked) {
-        if (provider == TunnelProvider.MINESERVE_CLOUD && isCloudLinked) {
-            viewModel.cloudManager.refreshProfile()
-        }
-    }
-    LaunchedEffect(provider, claimedSubdomains) {
-        if (provider == TunnelProvider.MINESERVE_CLOUD &&
-            !didAutoFillClaimed &&
-            cloudSubdomain.isBlank() &&
-            claimedSubdomains.isNotEmpty()
-        ) {
-            val first = claimedSubdomains.first()
-            cloudSubdomain = first.subdomain
-            cloudRegion = first.region
-            cloudDomain = first.domain
-            didAutoFillClaimed = true
-        }
     }
 
     if (showDeleteDialog) {
@@ -419,162 +394,6 @@ fun DesktopSettingsTab(
                                 modifier = Modifier.width(130.dp)
                             )
                         }
-                    } else if (provider == TunnelProvider.MINESERVE_CLOUD) {
-                        if (!isCloudLinked) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Text(
-                                    text = "Sign in to MineServe Cloud to reserve custom .play.mineserve.app subdomains.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = extended.warning,
-                                    modifier = Modifier.weight(1f)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                FilledTonalButton(
-                                    onClick = { viewModel.openModal(DesktopModal.CLOUD) },
-                                    shape = ShapeDefaults.Small,
-                                    colors = ButtonDefaults.filledTonalButtonColors(
-                                        containerColor = colorScheme.tertiaryContainer,
-                                        contentColor = colorScheme.onTertiaryContainer
-                                    )
-                                ) {
-                                    Text("Sign In / Plans")
-                                }
-                            }
-                        } else {
-                            if (claimedSubdomains.isNotEmpty()) {
-                                Text(
-                                    text = "Your Claimed Addresses",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = colorScheme.onSurfaceVariant
-                                )
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    claimedSubdomains.forEach { info ->
-                                        val regionLabel = when (info.region) {
-                                            "us-east" -> "US East"
-                                            "eu-west" -> "EU West"
-                                            "eu-central" -> "EU Central"
-                                            "ap-southeast" -> "Asia Pacific"
-                                            else -> info.region
-                                        }
-                                        FilterChip(
-                                            selected = cloudSubdomain.equals(info.subdomain, ignoreCase = true) &&
-                                                cloudDomain.equals(info.domain, ignoreCase = true),
-                                            onClick = {
-                                                cloudSubdomain = info.subdomain
-                                                cloudRegion = info.region
-                                                cloudDomain = info.domain
-                                                didAutoFillClaimed = true
-                                            },
-                                            label = {
-                                                Text(
-                                                    text = "${info.hostname} ($regionLabel)",
-                                                    style = MaterialTheme.typography.labelSmall
-                                                )
-                                            },
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = colorScheme.tertiaryContainer,
-                                                selectedLabelColor = colorScheme.onTertiaryContainer,
-                                                containerColor = colorScheme.surfaceContainerHigh,
-                                                labelColor = colorScheme.onSurfaceVariant
-                                            ),
-                                            border = null
-                                        )
-                                    }
-                                }
-                            }
-                            MineServeCompactTextField(
-                                value = cloudSubdomain,
-                                onValueChange = { raw ->
-                                    cloudSubdomain = raw.lowercase(Locale.US)
-                                        .filter { ch -> ch.isLetterOrDigit() || ch == '-' }
-                                        .take(32)
-                                },
-                                label = "Preferred Subdomain (.$cloudDomain)",
-                                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Text(
-                                text = "Relay Region",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colorScheme.onSurfaceVariant
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                listOf(
-                                    "us-east" to "US East",
-                                    "eu-west" to "EU West",
-                                    "eu-central" to "EU Central",
-                                    "ap-southeast" to "Asia Pacific"
-                                ).forEach { (id, label) ->
-                                    FilterChip(
-                                        selected = cloudRegion == id,
-                                        onClick = { cloudRegion = id },
-                                        label = { Text(label) },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = colorScheme.tertiaryContainer,
-                                            selectedLabelColor = colorScheme.onTertiaryContainer,
-                                            containerColor = colorScheme.surfaceContainerHigh,
-                                            labelColor = colorScheme.onSurfaceVariant
-                                        ),
-                                        border = null
-                                    )
-                                }
-                            }
-                            Text(
-                                text = "Domain",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = colorScheme.onSurfaceVariant
-                            )
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                listOf(
-                                    "play.mineserve.app" to "play.mineserve.app",
-                                    "playms.uk" to "playms.uk (Pro)"
-                                ).forEach { (id, label) ->
-                                    FilterChip(
-                                        selected = cloudDomain == id,
-                                        onClick = { cloudDomain = id },
-                                        label = { Text(label) },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = colorScheme.tertiaryContainer,
-                                            selectedLabelColor = colorScheme.onTertiaryContainer,
-                                            containerColor = colorScheme.surfaceContainerHigh,
-                                            labelColor = colorScheme.onSurfaceVariant
-                                        ),
-                                        border = null
-                                    )
-                                }
-                            }
-                            val activePanelUrl = (tunnelState as? DesktopTunnelState.Connected)?.panelUrl
-                            if (!activePanelUrl.isNullOrBlank()) {
-                                Surface(
-                                    onClick = { viewModel.openUrlInBrowser(activePanelUrl) },
-                                    shape = ShapeDefaults.Small,
-                                    color = colorScheme.secondaryContainer,
-                                    contentColor = colorScheme.onSecondaryContainer,
-                                    border = null,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        text = "Cloud Web Panel: $activePanelUrl",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontFamily = monoFont,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                                    )
-                                }
-                            }
-                        }
                     } else if (provider == TunnelProvider.PLAYIT) {
                         MineServeCompactTextField(
                             value = playitSecret,
@@ -620,10 +439,7 @@ fun DesktopSettingsTab(
                                 autoStart = tunnelAutoStart,
                                 customRelayHost = customRelayHost.trim().ifBlank { "bore.pub" },
                                 customRelayPort = customRelayPort.toIntOrNull() ?: 7835,
-                                playitSecret = playitSecret.trim(),
-                                cloudSubdomain = cloudSubdomain.trim().lowercase(Locale.US),
-                                cloudRegion = cloudRegion,
-                                cloudDomain = cloudDomain
+                                playitSecret = playitSecret.trim()
                             )
                             val updated = server.copy(tunnelConfig = updatedCfg)
                             viewModel.serverRepository.updateServer(updated)
