@@ -58,3 +58,26 @@ jobs:
 
       - name: Compile Android Debug Kotlin & Run Unit Tests
         run: ./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon
+
+  docker-smoke:
+    name: Docker Build & Smoke Test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build Docker image
+        run: docker build -t blockforge:ci .
+
+      - name: Smoke test Web-Only container
+        run: |
+          set -e
+          docker run -d --name blockforge-ci -p 18080:8080 blockforge:ci
+          trap 'docker logs blockforge-ci || true; docker rm -f blockforge-ci || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:18080/ >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:18080/ | grep -q "BlockForge"
+          curl -fsS -o /dev/null http://127.0.0.1:18080/logo.png
+          curl -fsS -o /dev/null http://127.0.0.1:18080/blockforge-m3-tokens.css
