@@ -1,0 +1,54 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in BlockForge
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Clearly describe what happened and what you expected to happen.
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - Linux Desktop
+        - Linux Web-Only / systemd
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Windows x64
+        - Docker
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BlockForge Version
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: server_type
+    attributes:
+      label: Minecraft Server Type & Version
+      placeholder: "e.g. Paper 1.21.4, Fabric 1.21.1, Bedrock BDS"
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Create a server...
+        2. Click Start...
+        3. Observe error...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs / Diagnostic Output
+      description: Remove passwords, tokens, or webhook URLs before pasting.
+      render: text

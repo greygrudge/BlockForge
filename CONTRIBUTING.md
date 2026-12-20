@@ -1,34 +1,53 @@
-# Contributing to MineServe
+# Contributing to BlockForge
 
-Thank you for contributing to MineServe. All code in this repository is licensed under GPL-3.0.
+Thank you for helping improve **BlockForge**! BlockForge is a community-driven, GPL-3.0 open-source Minecraft server manager.
 
-## Project Structure
+## Code of Conduct
 
-- `:core`: Platform-agnostic Kotlin models, API clients, file/archive utilities, proxy config writers, task scheduling, and HTTP helpers.
-- `:designsystem`: Shared Compose Multiplatform Material Design 3 theme, color tokens, and reusable UI components.
-- `:app`: Android application (Jetpack Compose UI, PRoot/PTY server engine, foreground service, and embedded Web Remote Admin).
-- `:desktop`: Desktop and headless JVM application (Compose Multiplatform UI, native `ProcessBuilder` engine, CLI, and embedded Web Remote Admin).
-- `core/src/main/resources/webadmin/`: Shared static Web Remote Admin frontend served by both Android and Desktop.
+All participants are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## Running Builds and Tests
+## Getting Started
 
-Run the unit test suites across all modules:
+### Prerequisites
+- **JDK 21** (Temurin recommended)
+- **Android SDK** (API 36) only if building or testing `:app`
+- **Docker** (optional) for container builds or reproducible Linux release packaging
+
+### Repository Layout
+- `:core` - Shared Kotlin models, API clients, networking helpers, Web Admin HTML/CSS/JS assets, and payload builders.
+- `:designsystem` - Compose Multiplatform Material Design 3 theme (`MineServeColors.kt`), typography, shapes, and shared UI components.
+- `:desktop` - Cross-platform desktop GUI (Compose Desktop) and Web-Only headless server daemon.
+- `:app` - Rootless Android app (PRoot + Ubuntu container runtime + Compose UI).
+
+### Running Tests & Builds
 
 ```bash
-./gradlew :core:test :desktop:test :app:testDebugUnitTest
+# Run core, design system, and desktop tests (no Android SDK required)
+./gradlew :core:test :designsystem:desktopTest :desktop:test -PexcludeAndroid=true
+
+# Compile Android debug Kotlin and run Android unit tests
+./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
+
+# Build runnable desktop / Web-Only distribution
+./gradlew :desktop:installDist -PexcludeAndroid=true
 ```
 
-Run the Desktop GUI or install the Android debug build on a connected device:
+## Web Admin Asset Conventions
 
-```bash
-./gradlew :desktop:run
-./gradlew installDebug
-```
+When modifying files in `core/src/main/resources/webadmin/`, `WebAdminAssetIntegrityTest` enforces:
+1. Every local `/...` `src`/`href` resolves via `WebHttpUtils.resolveStaticAssetName`.
+2. Zero duplicate HTML `id` attributes in `index.html`.
+3. Every `$("...")` DOM lookup in JS exists in `index.html` or JS templates.
+4. Zero raw hex color literals outside `blockforge-m3-tokens.css`.
+5. Balanced curly braces `{}` in all JS files.
+6. No em-dashes (`—`) or en-dashes (`–`) in Web Admin HTML/JS/CSS files.
 
-## Pull Request Guidelines
+## Pull Request Process
 
-- Keep each pull request focused on a single bug fix or feature so diffs stay easy to review.
-- Put shared business logic, parsers, and network/file helpers in `:core` instead of duplicating code between `:app` and `:desktop`.
-- Keep `:app` 100% open-source and F-Droid compliant. Do not add proprietary Google Play Services or Play Billing SDKs.
-- Test your changes locally (`:core:test`, `:desktop:test`, `:app:testDebugUnitTest`) before opening a pull request.
-- If you use AI coding assistants, follow the review and accountability rules in [AI.md](AI.md).
+1. Fork the repo and create a feature branch from `main`.
+2. Keep changes focused and commit in clear logical steps.
+3. Run the relevant test commands above before opening a PR.
+4. Never commit secrets, keystores, tokens, or proprietary/closed-source dependencies.
+5. By submitting a pull request, you agree that your contribution is licensed under **GPL-3.0**.
+
+See [AI.md](AI.md) for guidelines on using AI coding assistants responsibly.

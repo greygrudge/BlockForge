@@ -58,6 +58,3 @@ jobs:
 
       - name: Compile Android Debug Kotlin & Run Unit Tests
         run: ./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon
-
-      - name: Verify Play Store Variant Compilation
-        run: ./gradlew :app:compileDebugKotlin -PplayStoreBuild=true --no-daemon

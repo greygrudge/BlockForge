@@ -1,0 +1,46 @@
+BlockForge
+==========
+
+BlockForge is distributed under the GNU General Public License v3.0 (GPL-3.0).
+See the LICENSE file for the complete license text.
+
+Upstream Attribution
+--------------------
+
+BlockForge is a fork and rebrand of **MineServe**, originally created by
+Zachary Powell (devwithzachary) under the GNU General Public License v3.0:
+  - Upstream repository: https://github.com/devwithzachary/MineServe
+  - License: GPL-3.0
+
+Changes made in BlockForge (starting at v1.0.0) include:
+  - Rebranding application identity, package IDs, icons, and theme to BlockForge
+    (`io.github.greygrudge.blockforge`) with a Slate & Molten Amber palette.
+  - Removing closed-source cloud services, billing integrations, and
+    store-specific publisher tooling so the project is 100% open-source.
+  - Adding one-time non-destructive desktop data migration from legacy
+    MineServe data directories and hardening deserialization, path handling,
+    and deprecation warnings.
+
+Third-Party Software & Open-Source Credits
+------------------------------------------
+
+- LinuxOnAndroid Project (https://github.com/devwithzachary/LinuxOnAndroid) - GPL-3.0
+- PRoot (https://proot-me.github.io) - GPL-2.0
+- bore (https://github.com/ekzhang/bore) - MIT
+- Playit.gg Agent (https://playit.gg) - MIT / AGPL-3.0
+- Adoptium Temurin OpenJDK (https://adoptium.net) - GPL-2.0 with Classpath Exception
+- PaperMC / Folia / Velocity (https://papermc.io) - GPL-3.0
+- PurpurMC (https://purpurmc.org) - MIT
+- FabricMC (https://fabricmc.net) - Apache-2.0
+- NeoForged (https://neoforged.net) - LGPL-2.1
+- Minecraft Forge (https://files.minecraftforge.net) - LGPL-2.1
+- GeyserMC & Floodgate (https://geysermc.org) - MIT
+- Squaremap (https://github.com/jpenilla/squaremap) - MIT
+- Modrinth API (https://modrinth.com) - AGPL-3.0
+- Jetpack Compose & Compose Multiplatform (https://www.jetbrains.com/compose-multiplatform/) - Apache-2.0
+- OkHttp (https://square.github.io/okhttp) - Apache-2.0
+- Coil Compose (https://coil-kt.github.io/coil) - Apache-2.0
+- KotlinX Coroutines & Serialization (https://github.com/Kotlin) - Apache-2.0
+
+Minecraft is a trademark of Mojang Studios / Microsoft. BlockForge is not
+affiliated with, endorsed by, or sponsored by Mojang Studios or Microsoft.

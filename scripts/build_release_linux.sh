@@ -232,7 +232,7 @@ echo ""
 if [ -f "$APK_TARGET" ]; then
     APK_SIZE=$(ls -lh "$APK_TARGET" | awk '{print $5}')
     APK_SHA=$(sha256_file "$APK_TARGET")
-    echo "[F-Droid / GitHub APK]: $APK_TARGET"
+    echo "[GitHub Release APK]: $APK_TARGET"
     echo "Size: $APK_SIZE | SHA256: $APK_SHA"
 fi
 
