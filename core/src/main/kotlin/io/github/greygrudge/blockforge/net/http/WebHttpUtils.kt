@@ -145,7 +145,7 @@ object WebHttpUtils {
     fun resolveStaticAssetName(path: String): String? {
         return when {
             path == "/" || path == "/index.html" -> "index.html"
-            path == "/mineserve-m3-tokens.css" -> "mineserve-m3-tokens.css"
+            path == "/blockforge-m3-tokens.css" -> "blockforge-m3-tokens.css"
             path == "/styles.css" -> "styles.css"
             path == "/app.js" -> "app.js"
             path == "/logo.png" -> "logo.png"

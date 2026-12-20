@@ -218,7 +218,7 @@ class DesktopWebServerIntegrationTest {
             // 11. Static WebUI Assets
             listOf(
                 "/",
-                "/mineserve-m3-tokens.css",
+                "/blockforge-m3-tokens.css",
                 "/css/base.css",
                 "/css/views.css",
                 "/js/core.js",

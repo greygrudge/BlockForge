@@ -84,7 +84,7 @@ class WebAdminAssetIntegrityTest {
         val rawHexRegex = Regex("""#[0-9a-fA-F]{3,8}\b""")
         cssSources.forEach { (name, css) ->
             val match = rawHexRegex.find(css)
-            assertFalse("Raw hex literal '${match?.value}' found in $name (use mineserve-m3-tokens.css)", match != null)
+            assertFalse("Raw hex literal '${match?.value}' found in $name (use blockforge-m3-tokens.css)", match != null)
         }
 
         val allWebUiText = listOf("index.html" to html) + jsSources.toList() + cssSources.toList()
