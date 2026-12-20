@@ -5,7 +5,6 @@ import io.github.greygrudge.blockforge.model.ServerType
 import io.github.greygrudge.blockforge.util.ServerModFilter
 import java.io.File
 import java.net.HttpURLConnection
-import java.net.URL
 import java.nio.file.Files
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
@@ -141,18 +140,18 @@ class DesktopEngineTest {
             val baseUrl = "http://127.0.0.1:${web.actualPort}"
 
             // Static index.html loads
-            val indexConn = (URL("$baseUrl/").openConnection() as HttpURLConnection)
+            val indexConn = (java.net.URI("$baseUrl/").toURL().openConnection() as HttpURLConnection)
             assertEquals(200, indexConn.responseCode)
             val html = indexConn.inputStream.bufferedReader().readText()
             assertTrue(html.contains("BlockForge"))
             assertFalse(html.lowercase().contains("mineserve"))
 
             // Unauthenticated /api/me returns 401
-            val unauthConn = (URL("$baseUrl/api/me").openConnection() as HttpURLConnection)
+            val unauthConn = (java.net.URI("$baseUrl/api/me").toURL().openConnection() as HttpURLConnection)
             assertEquals(401, unauthConn.responseCode)
 
             // Login returns bearer token
-            val loginConn = (URL("$baseUrl/api/login").openConnection() as HttpURLConnection).apply {
+            val loginConn = (java.net.URI("$baseUrl/api/login").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
@@ -164,7 +163,7 @@ class DesktopEngineTest {
             assertTrue(token.isNotBlank())
 
             // Authenticated /api/system returns Desktop Native info
-            val sysConn = (URL("$baseUrl/api/system").openConnection() as HttpURLConnection).apply {
+            val sysConn = (java.net.URI("$baseUrl/api/system").toURL().openConnection() as HttpURLConnection).apply {
                 setRequestProperty("Authorization", "Bearer $token")
             }
             assertEquals(200, sysConn.responseCode)
@@ -174,7 +173,7 @@ class DesktopEngineTest {
             assertTrue(sysJson.getLong("deviceTotalRamMb") >= 1024L)
 
             // Authenticated /api/servers returns empty array
-            val srvConn = (URL("$baseUrl/api/servers").openConnection() as HttpURLConnection).apply {
+            val srvConn = (java.net.URI("$baseUrl/api/servers").toURL().openConnection() as HttpURLConnection).apply {
                 setRequestProperty("Authorization", "Bearer $token")
             }
             assertEquals(200, srvConn.responseCode)
@@ -191,7 +190,7 @@ class DesktopEngineTest {
 
             // Binary upload cannot target `..` to overwrite panel_users.json
             val origUsersBytes = File(paths.rootDir, "panel_users.json").readBytes()
-            val badUpload = (URL("$baseUrl/api/servers/../files/upload?name=panel_users.json").openConnection() as HttpURLConnection).apply {
+            val badUpload = (java.net.URI("$baseUrl/api/servers/../files/upload?name=panel_users.json").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")
@@ -201,19 +200,19 @@ class DesktopEngineTest {
             assertEquals(String(origUsersBytes), File(paths.rootDir, "panel_users.json").readText())
 
             // GET /delete is rejected with 405 and unknown action returns 404
-            val getDelConn = (URL("$baseUrl/api/servers/${paperSrv.id}/delete").openConnection() as HttpURLConnection).apply {
+            val getDelConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/delete").toURL().openConnection() as HttpURLConnection).apply {
                 setRequestProperty("Authorization", "Bearer $token")
             }
             assertEquals(405, getDelConn.responseCode)
             assertNotNull(serverRepo.getServer(paperSrv.id))
 
-            val unknownConn = (URL("$baseUrl/api/servers/${paperSrv.id}/does_not_exist").openConnection() as HttpURLConnection).apply {
+            val unknownConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/does_not_exist").toURL().openConnection() as HttpURLConnection).apply {
                 setRequestProperty("Authorization", "Bearer $token")
             }
             assertEquals(404, unknownConn.responseCode)
 
             // Scheduled task toggle & delete operate cleanly without duplicating tasks
-            val addTaskConn = (URL("$baseUrl/api/servers/${paperSrv.id}/automation/tasks/add").openConnection() as HttpURLConnection).apply {
+            val addTaskConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/automation/tasks/add").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")
@@ -224,7 +223,7 @@ class DesktopEngineTest {
             val addedTask = serverRepo.getServer(paperSrv.id)!!.automationConfig.scheduledTasks.single()
             assertTrue(addedTask.enabled)
 
-            val toggleConn = (URL("$baseUrl/api/servers/${paperSrv.id}/automation/tasks/toggle").openConnection() as HttpURLConnection).apply {
+            val toggleConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/automation/tasks/toggle").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")
@@ -236,7 +235,7 @@ class DesktopEngineTest {
             assertEquals(1, afterToggle.size)
             assertFalse(afterToggle.single().enabled)
 
-            val delTaskConn = (URL("$baseUrl/api/servers/${paperSrv.id}/automation/tasks/delete").openConnection() as HttpURLConnection).apply {
+            val delTaskConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/automation/tasks/delete").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")
@@ -250,7 +249,7 @@ class DesktopEngineTest {
             val srvDir = serverRepo.getServerDirectory(paperSrv.id)
             File(srvDir, "whitelist.json").writeText("""[{"uuid":"00000000-0000-0000-0000-000000000001","name":"Steve"}]""")
             File(srvDir, "ops.json").writeText("""[{"uuid":"00000000-0000-0000-0000-000000000001","name":"Steve","level":4}]""")
-            val playersConn = (URL("$baseUrl/api/servers/${paperSrv.id}/players").openConnection() as HttpURLConnection).apply {
+            val playersConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/players").toURL().openConnection() as HttpURLConnection).apply {
                 setRequestProperty("Authorization", "Bearer $token")
             }
             assertEquals(200, playersConn.responseCode)
@@ -260,7 +259,7 @@ class DesktopEngineTest {
 
             // Velocity proxy config persists routes, writes velocity.toml, and binds backend loopback
             val proxySrv = serverRepo.createServer("LobbyProxy", ServerType.VELOCITY, "3.4.0", 25577, 1024, "Proxy")
-            val proxySaveConn = (URL("$baseUrl/api/servers/${proxySrv.id}/proxy").openConnection() as HttpURLConnection).apply {
+            val proxySaveConn = (java.net.URI("$baseUrl/api/servers/${proxySrv.id}/proxy").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")
@@ -400,7 +399,7 @@ class DesktopEngineTest {
     @Test
     fun `SystemdServiceInstaller generates launchd plist, Windows startup script, and host telemetry runs safely`() {
         val plist = SystemdServiceInstaller.generateLaunchdPlist(
-            execPath = "/Applications/MineServe.app/Contents/MacOS/MineServe",
+            execPath = "/Applications/BlockForge.app/Contents/MacOS/BlockForge",
             dataDir = File("/Users/zach/Library/Application Support/MineServe"),
             port = 8080,
             bindHost = "0.0.0.0"
@@ -409,7 +408,7 @@ class DesktopEngineTest {
         assertTrue(plist.contains("<string>--headless</string>"))
 
         val bat = SystemdServiceInstaller.generateWindowsStartupScript(
-            execPath = "C:\\Program Files\\MineServe\\MineServe.exe",
+            execPath = "C:\\Program Files\\BlockForge\\BlockForge.exe",
             dataDir = File("C:/Users/zach/AppData/Roaming/MineServe"),
             port = 8080,
             bindHost = "0.0.0.0"
@@ -764,7 +763,7 @@ class DesktopEngineTest {
             assertTrue(web.start())
             val baseUrl = "http://127.0.0.1:${web.actualPort}"
 
-            val loginConn = (URL("$baseUrl/api/login").openConnection() as HttpURLConnection).apply {
+            val loginConn = (java.net.URI("$baseUrl/api/login").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
@@ -773,7 +772,7 @@ class DesktopEngineTest {
             assertEquals(200, loginConn.responseCode)
             val token = JSONObject(loginConn.inputStream.bufferedReader().readText()).getString("token")
 
-            val getConn = (URL("$baseUrl/api/host/headless").openConnection() as HttpURLConnection).apply {
+            val getConn = (java.net.URI("$baseUrl/api/host/headless").toURL().openConnection() as HttpURLConnection).apply {
                 setRequestProperty("Authorization", "Bearer $token")
             }
             assertEquals(200, getConn.responseCode)
@@ -784,7 +783,7 @@ class DesktopEngineTest {
             assertTrue(getJson.getString("cliHeadlessCommand").contains("--headless"))
             assertTrue(getJson.getString("cliGuiCommand").contains("--gui"))
 
-            val postToggleConn = (URL("$baseUrl/api/host/headless").openConnection() as HttpURLConnection).apply {
+            val postToggleConn = (java.net.URI("$baseUrl/api/host/headless").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")
@@ -844,7 +843,7 @@ class DesktopEngineTest {
                 assertTrue(web.start())
                 val baseUrl = "http://127.0.0.1:${web.actualPort}"
 
-                val loginConn = (URL("$baseUrl/api/login").openConnection() as HttpURLConnection).apply {
+                val loginConn = (java.net.URI("$baseUrl/api/login").toURL().openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json")
@@ -853,7 +852,7 @@ class DesktopEngineTest {
                 assertEquals(200, loginConn.responseCode)
                 val token = JSONObject(loginConn.inputStream.bufferedReader().readText()).getString("token")
 
-                val conflictConn = (URL("$baseUrl/api/servers/${srv.id}/start").openConnection() as HttpURLConnection).apply {
+                val conflictConn = (java.net.URI("$baseUrl/api/servers/${srv.id}/start").toURL().openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
                     doOutput = true
                     setRequestProperty("Authorization", "Bearer $token")
@@ -867,7 +866,7 @@ class DesktopEngineTest {
                 val suggestedPort = conflictJson.getInt("suggestedPort")
                 assertTrue(suggestedPort in 1..65535 && suggestedPort != occupiedPort)
 
-                val changeConn = (URL("$baseUrl/api/servers/${srv.id}/start").openConnection() as HttpURLConnection).apply {
+                val changeConn = (java.net.URI("$baseUrl/api/servers/${srv.id}/start").toURL().openConnection() as HttpURLConnection).apply {
                     requestMethod = "POST"
                     doOutput = true
                     setRequestProperty("Authorization", "Bearer $token")
@@ -925,7 +924,7 @@ class DesktopEngineTest {
             assertTrue(web.start())
             val baseUrl = "http://127.0.0.1:${web.actualPort}"
 
-            val loginConn = (URL("$baseUrl/api/login").openConnection() as HttpURLConnection).apply {
+            val loginConn = (java.net.URI("$baseUrl/api/login").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
@@ -934,7 +933,7 @@ class DesktopEngineTest {
             assertEquals(200, loginConn.responseCode)
             val token = JSONObject(loginConn.inputStream.bufferedReader().readText()).getString("token")
 
-            val mismatchConn = (URL("$baseUrl/api/servers/${paperSrv.id}/plugins/upload?name=fabric-mod.jar").openConnection() as HttpURLConnection).apply {
+            val mismatchConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/plugins/upload?name=fabric-mod.jar").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")
@@ -947,7 +946,7 @@ class DesktopEngineTest {
             assertTrue(mismatchJson.getBoolean("hasBlockingError"))
             assertTrue(mismatchJson.getBoolean("allowOverride"))
 
-            val forceConn = (URL("$baseUrl/api/servers/${paperSrv.id}/plugins/upload?name=fabric-mod.jar&force=true").openConnection() as HttpURLConnection).apply {
+            val forceConn = (java.net.URI("$baseUrl/api/servers/${paperSrv.id}/plugins/upload?name=fabric-mod.jar&force=true").toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
                 setRequestProperty("Authorization", "Bearer $token")

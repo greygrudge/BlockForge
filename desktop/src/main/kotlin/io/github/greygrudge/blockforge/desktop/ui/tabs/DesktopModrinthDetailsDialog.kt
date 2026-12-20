@@ -50,7 +50,6 @@ import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFont
 import io.github.greygrudge.blockforge.model.PluginModEntry
 import java.io.ByteArrayInputStream
 import java.net.HttpURLConnection
-import java.net.URL
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.imageio.ImageIO
@@ -79,7 +78,7 @@ private object DesktopModrinthImageCache {
 
     private fun fetchBitmap(url: String): ImageBitmap? {
         return runCatching {
-            val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            val conn = (java.net.URI(url).toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 5000
                 readTimeout = 5000

@@ -8,6 +8,7 @@ import okhttp3.Credentials
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
 import okio.BufferedSink
 import java.io.File
 import java.io.FileInputStream
@@ -24,10 +25,12 @@ class WebDavClient {
             if (url.isBlank()) return@withContext Result.failure(IllegalArgumentException("WebDAV server URL is empty."))
 
             val credential = Credentials.basic(config.webDavUsername, config.webDavPassword)
+            val propfindBody = "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"
+                .toRequestBody("application/xml".toMediaType())
             val request = Request.Builder()
                 .url(url)
                 .header("Authorization", credential)
-                .method("PROPFIND", RequestBody.create("application/xml".toMediaType(), "<d:propfind xmlns:d=\"DAV:\"><d:prop><d:resourcetype/></d:prop></d:propfind>"))
+                .method("PROPFIND", propfindBody)
                 .addHeader("Depth", "0")
                 .build()
 
@@ -61,7 +64,7 @@ class WebDavClient {
             if (remoteFolder.isNotBlank()) {
                 val segments = remoteFolder.split("/")
                 for (segment in segments) {
-                    if (segment.isBlank()) continue
+                    if (segment.isBlank() || segment == "." || segment == "..") continue
                     accumulatedPath = if (accumulatedPath.endsWith("/")) "$accumulatedPath$segment/" else "$accumulatedPath/$segment/"
                     ensureDirectoryExists(accumulatedPath, credential)
                 }

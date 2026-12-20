@@ -28,7 +28,6 @@ import io.github.greygrudge.blockforge.model.getPlayerAvatarFallbackUrl
 import io.github.greygrudge.blockforge.model.getPlayerAvatarUrl
 import java.io.ByteArrayInputStream
 import java.net.HttpURLConnection
-import java.net.URL
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import javax.imageio.ImageIO
@@ -73,7 +72,7 @@ private object DesktopPlayerAvatarCache {
     private fun fetchBitmap(urlStr: String): ImageBitmap? {
         if (urlStr.isBlank()) return null
         return runCatching {
-            val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+            val conn = (java.net.URI(urlStr).toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 5000
                 readTimeout = 5000
@@ -82,7 +81,19 @@ private object DesktopPlayerAvatarCache {
             }
             try {
                 if (conn.responseCode !in 200..299) return null
-                val bytes = conn.inputStream.use { it.readBytes() }
+                val maxBytes = 2 * 1024 * 1024
+                if (conn.contentLengthLong > maxBytes) return null
+                val bytes = conn.inputStream.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buf = ByteArray(8192)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n == -1) break
+                        if (out.size() + n > maxBytes) return null
+                        out.write(buf, 0, n)
+                    }
+                    out.toByteArray()
+                }
                 if (bytes.isEmpty()) return null
                 ImageIO.read(ByteArrayInputStream(bytes))?.toComposeImageBitmap()
             } finally {

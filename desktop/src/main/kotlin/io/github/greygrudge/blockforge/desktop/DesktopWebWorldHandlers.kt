@@ -153,7 +153,8 @@ internal class DesktopWebWorldHandlers(
                     ZipOutputStream(BufferedOutputStream(FileOutputStream(tmpZip))).use { zos ->
                         FileStorageUtils.zipDirectoryToStream(worldDir, zos)
                     }
-                    WebHttpUtils.sendFileStreamResponse(out, "application/zip", tmpZip, mapOf("Content-Disposition" to "attachment; filename=\"${server.name.replace(" ", "_")}_world.zip\""))
+                    val safeWorldName = server.name.replace(Regex("""[\\"\r\n ]"""), "_")
+                    WebHttpUtils.sendFileStreamResponse(out, "application/zip", tmpZip, mapOf("Content-Disposition" to "attachment; filename=\"${safeWorldName}_world.zip\""))
                 } finally {
                     tmpZip.delete()
                 }

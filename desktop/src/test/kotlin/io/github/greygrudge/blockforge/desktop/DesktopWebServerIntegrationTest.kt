@@ -5,7 +5,6 @@ import io.github.greygrudge.blockforge.auth.UserRole
 import io.github.greygrudge.blockforge.model.ServerType
 import java.io.File
 import java.net.HttpURLConnection
-import java.net.URL
 import java.nio.file.Files
 import org.json.JSONArray
 import org.json.JSONObject
@@ -25,7 +24,7 @@ class DesktopWebServerIntegrationTest {
         token: String? = null,
         jsonBody: String? = null
     ): HttpResponse {
-        val conn = (URL("$baseUrl$path").openConnection() as HttpURLConnection).apply {
+        val conn = (java.net.URI("$baseUrl$path").toURL().openConnection() as HttpURLConnection).apply {
             requestMethod = method
             if (token != null) setRequestProperty("Authorization", "Bearer $token")
             if (jsonBody != null) {

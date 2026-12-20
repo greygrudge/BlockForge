@@ -376,17 +376,15 @@
     <string name="about_page_title">About BlockForge</string>
     <string name="about_website_url">https://github.com/greygrudge/BlockForge</string>
     <string name="about_website_domain">github.com/greygrudge/BlockForge</string>
-    <string name="about_playstore_url">https://play.google.com/store/apps/details?id=io.github.greygrudge.blockforge</string>
-    <string name="about_rate_playstore">Rate on Google Play</string>
     <string name="about_privacy_url">https://github.com/greygrudge/BlockForge#privacy</string>
     <string name="about_privacy_title">Privacy Policy</string>
     <string name="about_github_repo_url">https://github.com/greygrudge/BlockForge</string>
     <string name="about_github_issues_url">https://github.com/greygrudge/BlockForge/issues</string>
     <string name="about_discord_url">https://github.com/greygrudge/BlockForge</string>
     <string name="about_support_title">Support BlockForge</string>
-    <string name="about_support_text">BlockForge is free and open source. If you find it helpful, consider supporting ongoing development!</string>
-    <string name="about_discord_title">Discord Community</string>
-    <string name="about_discord_text">Join other server creators to ask questions, share server configurations, and get assistance.</string>
+    <string name="about_support_text">BlockForge is free and open source. If you find it helpful, consider contributing or starring the repository!</string>
+    <string name="about_discord_title">Community</string>
+    <string name="about_discord_text">Connect with other server admins, report bugs, and share configurations on GitHub.</string>
     <string name="about_bug_title">Feedback &amp; Bug Reports</string>
     <string name="about_bug_text">BlockForge is in active development. If you encounter bugs, missing features, or runtime errors, let us know on GitHub.</string>
     <string name="about_info_title">System &amp; Build Metadata</string>
@@ -397,10 +395,6 @@
     <string name="credits_page_desc">Open source software, libraries, and server engines powering BlockForge.</string>
     <string name="credits_contributors_title">Contributors &amp; Pull Requests</string>
     <string name="credits_contributors_desc">Special thanks to everyone who tests builds, reports issues on GitHub, and submits pull requests. Community contributors and PR authors will be featured here!</string>
-    <string name="credits_patreon">Patreon</string>
-    <string name="credits_patreon_url">https://github.com/greygrudge/BlockForge</string>
-    <string name="credits_buymeacoffee">Buy Me a Coffee</string>
-    <string name="credits_buymeacoffee_url">https://github.com/greygrudge/BlockForge</string>
 
     <!-- Public Tunneling & QR Code Sharing -->
     <string name="tunnel_title">Public Tunnel &amp; Zero-Port-Forwarding</string>

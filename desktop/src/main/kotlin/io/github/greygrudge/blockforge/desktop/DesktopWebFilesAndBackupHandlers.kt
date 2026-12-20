@@ -286,7 +286,8 @@ internal class DesktopWebFilesAndBackupHandlers(
                 if (!file.exists() || !file.isFile || !FileStorageUtils.isPathInside(file, root)) {
                     DesktopWebJsonUtils.sendJson(out, 404, "Not Found", JSONObject().put("error", "File not found"))
                 } else {
-                    WebHttpUtils.sendFileStreamResponse(out, "application/octet-stream", file, mapOf("Content-Disposition" to "attachment; filename=\"${file.name.replace("\"", "_")}\""))
+                    val safeHeaderName = file.name.replace(Regex("""[\\"\r\n]"""), "_")
+                    WebHttpUtils.sendFileStreamResponse(out, "application/octet-stream", file, mapOf("Content-Disposition" to "attachment; filename=\"$safeHeaderName\""))
                 }
             }
             else -> DesktopWebJsonUtils.sendJson(out, 405, "Method Not Allowed", JSONObject().put("error", "Method not allowed"))

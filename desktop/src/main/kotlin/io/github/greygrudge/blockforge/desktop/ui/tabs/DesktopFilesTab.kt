@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
+import androidx.compose.material.icons.automirrored.rounded.NoteAdd
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -30,8 +32,6 @@ import androidx.compose.material.icons.rounded.DriveFileRenameOutline
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.InsertDriveFile
-import androidx.compose.material.icons.rounded.NoteAdd
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -256,7 +256,7 @@ fun DesktopFilesTab(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                     modifier = Modifier.height(40.dp)
                 ) {
-                    Icon(Icons.Rounded.NoteAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Rounded.NoteAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("File", style = MaterialTheme.typography.labelMedium)
                 }
@@ -488,7 +488,7 @@ private fun resolveFileIconAndTint(entry: FileEntry): Pair<ImageVector, Color> {
         "yml", "yaml", "json", "toml", "properties", "conf", "cfg", "ini", "sh", "xml" ->
             Icons.Rounded.Code to colorScheme.tertiary
         "txt", "log", "md", "csv" -> Icons.Rounded.Description to colorScheme.onSurface
-        else -> Icons.Rounded.InsertDriveFile to colorScheme.onSurfaceVariant
+        else -> Icons.AutoMirrored.Rounded.InsertDriveFile to colorScheme.onSurfaceVariant
     }
 }
 
