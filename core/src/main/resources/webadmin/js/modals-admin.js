@@ -116,83 +116,13 @@ async function pollCreationJob(jobId) {
   }
 }
 
-async function loadCloudAccount(forceRefresh = false) {
-  try {
-    const c = forceRefresh
-      ? await apiFetch("/api/cloud/refresh", { method: "POST" })
-      : await apiFetch("/api/cloud/status");
-    if (typeof c.isPlayStore === "boolean") {
-      state.isPlayStore = c.isPlayStore;
-      applyUserPermissionsUi();
-    }
-    state.cloudLinked = !!c.isLinked;
-    const normalizedSubs = [];
-    const seenSubs = new Set();
-    (c.subdomainDetails || []).forEach((d) => {
-      const sub = String(d?.subdomain || "").trim().toLowerCase();
-      if (!sub || seenSubs.has(sub)) return;
-      seenSubs.add(sub);
-      const domain = String(d?.domain || "play.mineserve.app").trim() || "play.mineserve.app";
-      const region = String(d?.region || "us-east").trim() || "us-east";
-      normalizedSubs.push({
-        subdomain: sub,
-        domain,
-        region,
-        hostname: d?.hostname || `${sub}.${domain}`
-      });
-    });
-    (c.activeSubdomains || []).forEach((raw) => {
-      const sub = String(raw || "").trim().toLowerCase();
-      if (!sub || seenSubs.has(sub)) return;
-      seenSubs.add(sub);
-      normalizedSubs.push({
-        subdomain: sub,
-        domain: "play.mineserve.app",
-        region: "us-east",
-        hostname: `${sub}.play.mineserve.app`
-      });
-    });
-    state.cloudSubdomains = c.isLinked ? normalizedSubs : [];
-
-    const signinBox = $("cloud-signin-box");
-    const logoutBtn = $("cloud-logout-btn");
-    const badge = $("cloud-tier-badge");
-    const sidebarBadge = $("sidebar-cloud-badge");
-    if (c.isLinked) {
-      const usedMb = ((c.storageUsedBytes || 0) / (1024 * 1024)).toFixed(1);
-      const quotaGb = ((c.storageQuotaBytes || 0) / (1024 * 1024 * 1024)).toFixed(0);
-      const hostList = state.cloudSubdomains.map((s) => s.hostname).join(", ") || "none";
-      $("cloud-status-summary").textContent = `Signed in as ${c.email || "user"} · Tier: ${c.tier} · Cloud Storage: ${usedMb} MB / ${quotaGb} GB · Active Subdomains: ${hostList}`;
-      if (badge) badge.textContent = `${c.tier || "FREE"} PLAN`;
-      if (sidebarBadge) {
-        sidebarBadge.textContent = String(c.tier || "FREE").toUpperCase();
-        sidebarBadge.classList.remove("hidden");
-      }
-      signinBox?.classList.add("hidden");
-      logoutBtn?.classList.remove("hidden");
-    } else {
-      $("cloud-status-summary").textContent = "Your host runs Minecraft servers 100% free forever (with Bore, Playit.gg, UPnP, and local/WebDAV backups). MineServe Cloud is an optional add-on that adds custom *.play.mineserve.app addresses, remote browser Web Admin from anywhere, and encrypted Cloudflare R2 backups.";
-      if (badge) badge.textContent = "OPTIONAL ADD-ON";
-      sidebarBadge?.classList.add("hidden");
-      signinBox?.classList.remove("hidden");
-      logoutBtn?.classList.add("hidden");
-    }
-    syncCloudUnlinkedCallouts();
-    if (typeof renderCloudClaimedSubdomains === "function") {
-      renderCloudClaimedSubdomains();
-    }
-  } catch (err) {
-    $("cloud-status-summary").textContent = err.message || "Unable to load cloud status.";
-  }
-}
-
 function renderWhatsNewModal(data) {
   if (!data) return;
-  if ($("whatsnew-title")) $("whatsnew-title").textContent = data.headline || "What's New in MineServe";
-  if ($("whatsnew-version-badge")) $("whatsnew-version-badge").textContent = data.displayVersion || "v1.8";
+  if ($("whatsnew-title")) $("whatsnew-title").textContent = data.headline || "What's New in BlockForge";
+  if ($("whatsnew-version-badge")) $("whatsnew-version-badge").textContent = data.displayVersion || "v1.0";
   if ($("whatsnew-subtitle")) $("whatsnew-subtitle").textContent = data.subtitle || "";
   if ($("open-whatsnew-from-settings-btn")) {
-    $("open-whatsnew-from-settings-btn").textContent = `What's New in ${data.displayVersion || "v2.0"}`;
+    $("open-whatsnew-from-settings-btn").textContent = `What's New in ${data.displayVersion || "v1.0"}`;
   }
   const showEnabled = data.showOnUpdateEnabled !== false;
   if ($("settings-whatsnew-autoshow")) $("settings-whatsnew-autoshow").checked = showEnabled;
@@ -462,7 +392,7 @@ function exportAuditCsv() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `mineserve-audit-log-${Date.now()}.csv`;
+  a.download = `blockforge-audit-log-${Date.now()}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }

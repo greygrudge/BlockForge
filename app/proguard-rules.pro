@@ -1,23 +1,23 @@
-# Proguard / R8 rules for MineServe
+# Proguard / R8 rules for BlockForge
 
 # Preserve JNI boundary methods and classes
 -keepclasseswithmembernames class * {
     native <methods>;
 }
--keep class com.devwithzachary.mineserve.engine.PtyNative { *; }
+-keep class io.github.greygrudge.blockforge.engine.PtyNative { *; }
 
 # Preserve kotlinx.serialization metadata without blocking R8 optimization on models
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 -keepclassmembers class * {
     @kotlinx.serialization.Serializable <fields>;
 }
--keepclassmembers,includedescriptorclasses class com.devwithzachary.mineserve.**$$serializer {
+-keepclassmembers,includedescriptorclasses class io.github.greygrudge.blockforge.**$$serializer {
     *;
 }
--keepclassmembers class com.devwithzachary.mineserve.** {
+-keepclassmembers class io.github.greygrudge.blockforge.** {
     *** Companion;
 }
--keepclassmembers enum com.devwithzachary.mineserve.model.** {
+-keepclassmembers enum io.github.greygrudge.blockforge.model.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }

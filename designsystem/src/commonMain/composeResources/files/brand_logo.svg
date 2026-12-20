@@ -1,28 +1,91 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <clipPath id="cube-clip">
-      <path d="M 236.95,47 Q 256,36 275.05,47 L 427.47,135 Q 446.53,146 446.53,168 L 446.53,344 Q 446.53,366 427.47,377 L 275.05,465 Q 256,476 236.95,465 L 84.53,377 Q 65.47,366 65.47,344 L 65.47,168 Q 65.47,146 84.53,135 Z"/>
+    <clipPath id="bf-cube-clip">
+      <path d="M 237,48 Q 256,37 275,48 L 426,135 Q 445,146 445,168 L 445,344 Q 445,366 426,377 L 275,464 Q 256,475 237,464 L 86,377 Q 67,366 67,344 L 67,168 Q 67,146 86,135 Z"/>
     </clipPath>
+    <linearGradient id="bf-top-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#526074"/>
+      <stop offset="55%" stop-color="#3C4656"/>
+      <stop offset="100%" stop-color="#2E3644"/>
+    </linearGradient>
+    <linearGradient id="bf-left-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#323A48"/>
+      <stop offset="100%" stop-color="#202630"/>
+    </linearGradient>
+    <linearGradient id="bf-right-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#232934"/>
+      <stop offset="100%" stop-color="#151921"/>
+    </linearGradient>
+    <linearGradient id="bf-amber-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="35%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="bf-amber-edge-left" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="bf-amber-edge-right" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+    <linearGradient id="bf-emerald-led" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <filter id="bf-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
   </defs>
-  <g id="mineserve-server-block" clip-path="url(#cube-clip)">
-    <g id="obsidian-body">
-      <path d="M 65.47,146 L 256.95,256.55 L 256.95,476.55 L 65.47,366 Z" fill="#475569"/>
-      <path d="M 255.05,256.55 L 446.53,146 L 446.53,366 L 255.05,476.55 Z" fill="#334155"/>
+
+  <g id="blockforge-cube" clip-path="url(#bf-cube-clip)">
+    <!-- Cube base faces -->
+    <path d="M 67,146 L 256,256 L 256,475 L 67,366 Z" fill="url(#bf-left-grad)"/>
+    <path d="M 256,256 L 445,146 L 445,366 L 256,475 Z" fill="url(#bf-right-grad)"/>
+    <path d="M 256,37 L 445,146 L 256,256 L 67,146 Z" fill="url(#bf-top-grad)"/>
+
+    <!-- Molten forge seam collar band -->
+    <path d="M 67,146 L 256,256 L 256,282 L 67,172 Z" fill="url(#bf-amber-edge-left)"/>
+    <path d="M 256,256 L 445,146 L 445,172 L 256,282 Z" fill="url(#bf-amber-edge-right)"/>
+
+    <!-- Highlight top bevel inner diamond -->
+    <path d="M 256,57 L 414,146 L 256,236 L 98,146 Z" fill="#1F242E" stroke="#F59E0B" stroke-opacity="0.65" stroke-width="3.5"/>
+
+    <!-- Center molten amber core seam descending down the cube spine -->
+    <path d="M 250,278 L 256,282 L 256,475 L 250,471 Z" fill="#F59E0B"/>
+    <path d="M 256,282 L 262,278 L 262,471 L 256,475 Z" fill="#EA580C"/>
+
+    <!-- Stylized forged anvil crest stamped cleanly on top diamond -->
+    <g transform="translate(256,144) scale(1.12) translate(-256,-147)">
+      <g filter="url(#bf-glow)">
+        <path d="M 188,118 L 324,118 L 310,136 L 284,136 L 284,158 L 304,176 L 208,176 L 228,158 L 228,136 L 202,136 Z" fill="url(#bf-amber-grad)"/>
+      </g>
+      <path d="M 188,118 L 324,118 L 310,136 L 284,136 L 284,158 L 304,176 L 208,176 L 228,158 L 228,136 L 202,136 Z" fill="url(#bf-amber-grad)"/>
+      <path d="M 228,143 L 284,143 L 284,149 L 228,149 Z" fill="#1F242E" opacity="0.32"/>
     </g>
-    <g id="emerald-cap">
-      <path d="M 65.47,144.9 L 256,254.9 L 256,335.2 L 223.61,316.5 L 223.61,285.7 L 193.13,268.1 L 193.13,290.1 L 160.74,271.4 L 160.74,236.2 L 97.86,199.9 L 97.86,230.7 L 65.47,212 Z" fill="#10B981"/>
-      <path d="M 256,254.9 L 446.53,144.9 L 446.53,212 L 414.14,230.7 L 414.14,204.3 L 351.26,240.6 L 351.26,271.4 L 318.87,290.1 L 318.87,263.7 L 288.39,281.3 L 288.39,316.5 L 256,335.2 Z" fill="#059669"/>
-      <path d="M 256,36 L 446.53,146 L 256,257.1 L 65.47,146 Z" fill="#34D399"/>
+
+    <!-- Forged server bays on left face -->
+    <g>
+      <path d="M 90,236 Q 90,226 99,231 L 220,301 Q 229,306 229,316 L 229,340 Q 229,350 220,345 L 99,275 Q 90,270 90,260 Z" fill="#0B0D12"/>
+      <path d="M 90,298 Q 90,288 99,293 L 220,363 Q 229,368 229,378 L 229,402 Q 229,412 220,407 L 99,337 Q 90,332 90,322 Z" fill="#0B0D12"/>
+      <path d="M 106,253 L 182,297 L 182,306 L 106,262 Z" fill="#3B4556"/>
+      <path d="M 106,315 L 182,359 L 182,368 L 106,324 Z" fill="#3B4556"/>
+      <ellipse cx="0" cy="0" rx="10" ry="11.5" fill="url(#bf-emerald-led)" transform="translate(206,317) skewY(30)"/>
+      <ellipse cx="0" cy="0" rx="10" ry="11.5" fill="#FBBF24" transform="translate(206,379) skewY(30)"/>
     </g>
-    <g id="server-bays">
-      <path d="M 90.24,271.4 Q 90.24,261.5 98.82,266.45 L 222.66,337.95 Q 231.23,342.9 231.23,352.8 L 231.23,374.8 Q 231.23,384.7 222.66,379.75 L 98.82,308.25 Q 90.24,303.3 90.24,293.4 Z" fill="#0B0F19"/>
-      <path d="M 90.24,326.4 Q 90.24,316.5 98.82,321.45 L 222.66,392.95 Q 231.23,397.9 231.23,407.8 L 231.23,429.8 Q 231.23,439.7 222.66,434.75 L 98.82,363.25 Q 90.24,358.3 90.24,348.4 Z" fill="#0B0F19"/>
-      <path d="M 280.77,352.8 Q 280.77,342.9 289.34,337.95 L 413.18,266.45 Q 421.76,261.5 421.76,271.4 L 421.76,293.4 Q 421.76,303.3 413.18,308.25 L 289.34,379.75 Q 280.77,384.7 280.77,374.8 Z" fill="#0B0F19"/>
-      <path d="M 280.77,407.8 Q 280.77,397.9 289.34,392.95 L 413.18,321.45 Q 421.76,316.5 421.76,326.4 L 421.76,348.4 Q 421.76,358.3 413.18,363.25 L 289.34,434.75 Q 280.77,439.7 280.77,429.8 Z" fill="#0B0F19"/>
-    </g>
-    <g id="status-leds">
-      <ellipse cx="0" cy="0" rx="10.67" ry="12.32" fill="#34D399" transform="translate(206.46,349.5) skewY(30)"/>
-      <ellipse cx="0" cy="0" rx="10.67" ry="12.32" fill="#22D3EE" transform="translate(396.99,351.7) skewY(-30)"/>
+
+    <!-- Forged server bays on right face -->
+    <g>
+      <path d="M 283,316 Q 283,306 292,301 L 413,231 Q 422,226 422,236 L 422,260 Q 422,270 413,275 L 292,345 Q 283,350 283,340 Z" fill="#0B0D12"/>
+      <path d="M 283,378 Q 283,368 292,363 L 413,293 Q 422,288 422,298 L 422,322 Q 422,332 413,337 L 292,407 Q 283,412 283,402 Z" fill="#0B0D12"/>
+      <path d="M 330,297 L 406,253 L 406,262 L 330,306 Z" fill="#2E3645"/>
+      <path d="M 330,359 L 406,315 L 406,324 L 330,368 Z" fill="#2E3645"/>
+      <ellipse cx="0" cy="0" rx="10" ry="11.5" fill="#FBBF24" transform="translate(306,317) skewY(-30)"/>
+      <ellipse cx="0" cy="0" rx="10" ry="11.5" fill="#34D399" transform="translate(306,379) skewY(-30)"/>
     </g>
   </g>
 </svg>

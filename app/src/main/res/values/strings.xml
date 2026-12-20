@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App & General -->
-    <string name="app_name">MineServe</string>
+    <string name="app_name">BlockForge</string>
     <string name="app_tagline">Dedicated Minecraft Servers in Your Pocket</string>
-    <string name="app_description">MineServe is a free and open-source Android app created to host and manage dedicated Minecraft servers entirely on your mobile device.</string>
+    <string name="app_description">BlockForge is a free and open-source Android app created to host and manage dedicated Minecraft servers entirely on your mobile device.</string>
     <string name="app_version_format">Version %s</string>
-    <string name="notification_channel_name">MineServe Server Engine</string>
+    <string name="notification_channel_name">BlockForge Server Engine</string>
     <string name="notification_channel_desc">Active Minecraft server runtime and background monitor</string>
     <string name="stop_servers">Stop Servers</string>
     <string name="server_engine_idle">Server engine idle</string>
@@ -24,7 +24,7 @@
 
     <!-- Splash & Initialization Screen -->
     <string name="splash_init_title">First-Time Runtime Setup</string>
-    <string name="splash_init_desc">MineServe runs a lightweight, rootless Linux container and OpenJDK environment to host high-performance Minecraft Java &amp; Bedrock servers on your phone.</string>
+    <string name="splash_init_desc">BlockForge runs a lightweight, rootless Linux container and OpenJDK environment to host high-performance Minecraft Java &amp; Bedrock servers on your phone.</string>
     <string name="splash_init_btn">Initialize Server Runtime</string>
     <string name="splash_import_local_rootfs_btn">Import Local Rootfs (.tar.gz)</string>
     <string name="splash_import_local_rootfs_hint">Requires an Ubuntu 24.04 or 22.04 Base rootfs (.tar.gz) for %s.</string>
@@ -38,13 +38,12 @@
     <string name="runtime_import_copy_url_btn">Copy Releases URL</string>
     <string name="runtime_import_url_copied_toast">Copied Ubuntu releases URL to clipboard</string>
     <string name="runtime_import_format_note">Use a rootfs .tar.gz archive containing Linux system folders (etc, usr, bin, dpkg), not a .iso or .img disk image.</string>
-    <string name="runtime_import_java_note">If OpenJDK 21 is already bundled in your archive, setup finishes offline. Otherwise, MineServe installs openjdk-21-jre-headless via Ubuntu APT after extraction.</string>
-    <string name="runtime_import_java_note_fdroid">If OpenJDK 21 is already bundled in your archive, setup finishes offline. Otherwise, MineServe installs openjdk-21-jre-headless via Ubuntu APT after extraction, which downloads external binaries outside F-Droid\'s verification checks.</string>
+    <string name="runtime_import_java_note">If OpenJDK 21 is already bundled in your archive, setup finishes offline. Otherwise, BlockForge installs openjdk-21-jre-headless via Ubuntu APT after extraction.</string>
     <string name="runtime_import_choose_file_btn">Choose File</string>
     <string name="runtime_consent_title">Download External Runtime?</string>
     <string name="runtime_consent_reinstall_title">Reinstall External Runtime?</string>
-    <string name="runtime_consent_intro">Continuing will download external executable binaries from outside F-Droid, including the Ubuntu Linux base userland (ubuntu_base.tar.gz from cdimage.ubuntu.com) and OpenJDK packages from Ubuntu APT repositories.</string>
-    <string name="runtime_consent_fdroid_bypass">Downloading and running these external executable binaries bypasses F-Droid\'s source-build and security verification checks.</string>
+    <string name="runtime_consent_intro">Continuing will download external executable binaries, including the Ubuntu Linux base userland (ubuntu_base.tar.gz from cdimage.ubuntu.com) and OpenJDK packages from Ubuntu APT repositories.</string>
+    <string name="runtime_consent_external_note">These packages are downloaded directly from upstream Ubuntu servers so BlockForge can execute Java-based Minecraft servers without root access.</string>
     <string name="runtime_consent_alternative">This download is optional. You can decline and instead import a local .tar.gz rootfs archive that you verified yourself.</string>
     <string name="runtime_consent_reinstall_note">Reinstalling refreshes the Ubuntu PRoot container environment while preserving your existing server worlds and files.</string>
     <string name="runtime_consent_decline_btn">Decline</string>
@@ -60,7 +59,7 @@
 
     <!-- Notification Permission Card (Init & Settings) -->
     <string name="notif_card_title">Background Notifications</string>
-    <string name="notif_card_desc">MineServe requires notification permission to run dedicated Minecraft servers in the background. This displays active server status, live player counts, and prevents Android from killing your servers when switching apps or locking your screen.</string>
+    <string name="notif_card_desc">BlockForge requires notification permission to run dedicated Minecraft servers in the background. This displays active server status, live player counts, and prevents Android from killing your servers when switching apps or locking your screen.</string>
     <string name="notif_status_granted">Permission Granted</string>
     <string name="notif_status_needed">Permission Required</string>
     <string name="notif_status_disabled">Notifications Disabled</string>
@@ -114,7 +113,7 @@
     <string name="wizard_step1_name_label">Server Name</string>
     <string name="wizard_step1_name_placeholder">e.g. Survival SMP, Modded World</string>
     <string name="wizard_step1_motd_label">Server MOTD (Description)</string>
-    <string name="wizard_step1_motd_placeholder">A MineServe Minecraft Server</string>
+    <string name="wizard_step1_motd_placeholder">A BlockForge Minecraft Server</string>
     <string name="wizard_step2_platform_label">Select Server Platform</string>
     <string name="wizard_step2_version_label">Minecraft Version</string>
     <string name="wizard_step2_loading_versions">Loading versions…</string>
@@ -368,39 +367,33 @@
     <string name="settings_behavior_section">Behavior &amp; Performance</string>
     <string name="settings_keep_awake_title">Keep Screen Awake</string>
     <string name="settings_keep_awake_desc">Prevents screen timeout when actively viewing the live server console</string>
-    <string name="settings_about_section">About MineServe</string>
+    <string name="settings_about_section">About BlockForge</string>
     <string name="settings_github_btn">GitHub Repository</string>
-    <string name="settings_github_url">https://github.com/devwithzachary/mineserve</string>
+    <string name="settings_github_url">https://github.com/greygrudge/BlockForge</string>
 
     <!-- About Screen -->
-    <string name="about_page_title">About MineServe</string>
-    <string name="about_website_url">https://mineserve.app</string>
-    <string name="about_website_domain">mineserve.app</string>
-    <string name="about_playstore_url">https://play.google.com/store/apps/details?id=com.devwithzachary.mineserve</string>
-    <string name="about_rate_playstore">Rate on Google Play</string>
-    <string name="about_privacy_url">https://mineserve.app/privacy.html</string>
+    <string name="about_page_title">About BlockForge</string>
+    <string name="about_website_url">https://github.com/greygrudge/BlockForge</string>
+    <string name="about_website_domain">github.com/greygrudge/BlockForge</string>
+    <string name="about_privacy_url">https://github.com/greygrudge/BlockForge#privacy</string>
     <string name="about_privacy_title">Privacy Policy</string>
-    <string name="about_github_repo_url">https://github.com/devwithzachary/MineServe</string>
-    <string name="about_github_issues_url">https://github.com/devwithzachary/MineServe/issues</string>
-    <string name="about_discord_url">https://discord.gg/QdT9yCrKmV</string>
-    <string name="about_support_title">Support MineServe</string>
-    <string name="about_support_text">MineServe is free and open source. If you find it helpful, consider supporting ongoing development!</string>
-    <string name="about_discord_title">Discord Community</string>
-    <string name="about_discord_text">Join other server creators to ask questions, share server configurations, and get assistance.</string>
+    <string name="about_github_repo_url">https://github.com/greygrudge/BlockForge</string>
+    <string name="about_github_issues_url">https://github.com/greygrudge/BlockForge/issues</string>
+    <string name="about_discord_url">https://github.com/greygrudge/BlockForge</string>
+    <string name="about_support_title">Support BlockForge</string>
+    <string name="about_support_text">BlockForge is free and open source. If you find it helpful, consider contributing or starring the repository!</string>
+    <string name="about_discord_title">Community</string>
+    <string name="about_discord_text">Connect with other server admins, report bugs, and share configurations on GitHub.</string>
     <string name="about_bug_title">Feedback &amp; Bug Reports</string>
-    <string name="about_bug_text">MineServe is in active development. If you encounter bugs, missing features, or runtime errors, let us know on GitHub.</string>
+    <string name="about_bug_text">BlockForge is in active development. If you encounter bugs, missing features, or runtime errors, let us know on GitHub.</string>
     <string name="about_info_title">System &amp; Build Metadata</string>
     <string name="about_changelog_title">Version History &amp; Changelog</string>
 
     <!-- Credits Screen -->
     <string name="credits_page_title">Software &amp; Open Source Credits</string>
-    <string name="credits_page_desc">Open source software, libraries, and server engines powering MineServe.</string>
+    <string name="credits_page_desc">Open source software, libraries, and server engines powering BlockForge.</string>
     <string name="credits_contributors_title">Contributors &amp; Pull Requests</string>
     <string name="credits_contributors_desc">Special thanks to everyone who tests builds, reports issues on GitHub, and submits pull requests. Community contributors and PR authors will be featured here!</string>
-    <string name="credits_patreon">Patreon</string>
-    <string name="credits_patreon_url">https://patreon.com/devwithzachary</string>
-    <string name="credits_buymeacoffee">Buy Me a Coffee</string>
-    <string name="credits_buymeacoffee_url">https://www.buymeacoffee.com/devwithzachary</string>
 
     <!-- Public Tunneling & QR Code Sharing -->
     <string name="tunnel_title">Public Tunnel &amp; Zero-Port-Forwarding</string>

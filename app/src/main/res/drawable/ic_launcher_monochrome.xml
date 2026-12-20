@@ -3,34 +3,26 @@
     android:height="108dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-    <!-- Top isometric diamond -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M 256,92 L 395,172.2 L 256,252.4 L 117,172.2 Z" />
-    <!-- Left stepped cap band -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M 114,177.2 L 253,257.4 L 253,311 L 234.5,300.3 L 234.5,277.3 L 206.5,261.1 L 206.5,277.5 L 187.6,266.6 L 187.6,240.4 L 135.5,210.3 L 135.5,233.3 L 114,220.9 Z" />
-    <!-- Right stepped cap band -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M 259,257.4 L 398,177.2 L 398,220.9 L 376.5,233.3 L 376.5,213.6 L 324.4,243.7 L 324.4,266.6 L 305.5,277.5 L 305.5,257.9 L 277.5,274.1 L 277.5,297.1 L 259,311 Z" />
-    <!-- Left lower face with server bay cutouts -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M 114,227.5 L 141,243.1 L 141,220.1 L 182,243.8 L 182,270.0 L 212,287.3 L 212,270.9 L 229,280.7 L 229,303.7 L 253,317.5 L 253,418.2 L 114,338 Z M 132.4,267.5 L 237.5,328.2 L 237.5,351.9 L 132.4,291.3 Z M 132.4,308.5 L 237.5,369.2 L 237.5,392.9 L 132.4,332.3 Z" />
-    <!-- Left status LED -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M 219.1,317.5 A 7.5,7.5 0 1,0 219.1,332.5 A 7.5,7.5 0 1,0 219.1,317.5 Z" />
-    <!-- Right lower face with server bay cutouts -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M 259,317.5 L 283,303.7 L 283,277.4 L 300,267.6 L 300,287.3 L 330,270.0 L 330,247.1 L 371,223.4 L 371,243.1 L 398,227.5 L 398,338 L 259,418.2 Z M 274.5,328.2 L 379.6,267.5 L 379.6,291.3 L 274.5,351.9 Z M 274.5,369.2 L 379.6,308.5 L 379.6,332.3 L 274.5,392.9 Z" />
-    <!-- Right status LED -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M 361.1,319.1 A 7.5,7.5 0 1,0 361.1,334.1 A 7.5,7.5 0 1,0 361.1,319.1 Z" />
+    <!-- Adaptive icon safe-zone scaled BlockForge cube with anvil cutout and server bays -->
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.68"
+        android:scaleY="0.68">
+        <!-- Top diamond face with forged anvil emblem cutout -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M 256,42 L 434,145 L 256,248 L 78,145 Z M 180,113 L 332,113 L 316,133 L 287,133 L 287,158 L 310,178 L 202,178 L 225,158 L 225,133 L 196,133 Z" />
+        <!-- Left face with two server bay cutouts and status dot cutouts -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M 74,174 L 246,274 L 246,468 L 74,368 Z M 94,236 L 226,312 L 226,344 L 94,268 Z M 94,298 L 226,374 L 226,406 L 94,330 Z" />
+        <!-- Right face with two server bay cutouts -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M 266,274 L 438,174 L 438,368 L 266,468 Z M 286,312 L 418,236 L 418,268 L 286,344 Z M 286,374 L 418,298 L 418,330 L 286,406 Z" />
+    </group>
 </vector>

@@ -11,24 +11,24 @@ if [[ -f "$ENV_FILE" ]]; then
 fi
 
 MACOS_HOST="${MACOS_HOST:-}"
-MACOS_REPO_DIR="${MACOS_REPO_DIR:-~/Code/MineServe-macbuild}"
+MACOS_REPO_DIR="${MACOS_REPO_DIR:-~/Code/BlockForge-macbuild}"
 MACOS_SSH_OPTS="${MACOS_SSH_OPTS:-}"
 MACOS_WEB_PORT="${MACOS_WEB_PORT:-18081}"
-MACOS_SSH_KEY="${MACOS_SSH_KEY:-$HOME/.ssh/id_ed25519_mineserve}"
-SSH_MUX_OPTS="-o ControlMaster=auto -o ControlPath=/tmp/mineserve-macos-%r@%h:%p -o ControlPersist=10m"
+MACOS_SSH_KEY="${MACOS_SSH_KEY:-$HOME/.ssh/id_ed25519_blockforge}"
+SSH_MUX_OPTS="-o ControlMaster=auto -o ControlPath=/tmp/blockforge-macos-%r@%h:%p -o ControlPersist=10m"
 
 usage() {
   cat <<'EOF'
-MineServe macOS Remote Builder & Tester (Mac Studio over LAN SSH)
+BlockForge macOS Remote Builder & Tester (Mac Studio over LAN SSH)
 
 Usage:
   ./scripts/build_macos_remote.sh <command>
 
 Commands:
-  --setup-ssh     Generate ~/.ssh/id_ed25519_mineserve (if missing) and copy it to the Mac Studio
+  --setup-ssh     Generate ~/.ssh/id_ed25519_blockforge (if missing) and copy it to the Mac Studio
   --setup         Verify SSH login, macOS architecture, JDK 21, and jpackage
   --install-jdk   Install Eclipse Temurin JDK 21 via Homebrew on the Mac Studio
-  --sync          Sync MineServe-App sources to the Mac Studio via rsync
+  --sync          Sync BlockForge-App sources to the Mac Studio via rsync
   --test          Sync and run :core:test + :desktop:test on the Mac Studio
   --run           Sync and launch the native macOS Compose GUI on the Mac Studio
   --headless      Sync, build, and run headless WebUI with SSH port forward to localhost
@@ -38,7 +38,7 @@ Commands:
 
 Configuration:
   Copy scripts/macos-builder.env.example to scripts/.macos-builder.env
-  and set MACOS_HOST (e.g. zachary@mac-studio.local or zachary@192.168.1.50).
+  and set MACOS_HOST (e.g. user@mac-builder.local or user@192.168.1.50).
 EOF
 }
 
@@ -61,7 +61,7 @@ cmd_setup_ssh() {
   chmod 700 "$HOME/.ssh"
   if [[ ! -f "$MACOS_SSH_KEY" ]]; then
     echo "==> Generating Ed25519 SSH key at $MACOS_SSH_KEY ..."
-    ssh-keygen -t ed25519 -N "" -C "mineserve-macos-builder" -f "$MACOS_SSH_KEY"
+    ssh-keygen -t ed25519 -N "" -C "blockforge-macos-builder" -f "$MACOS_SSH_KEY"
   fi
   echo "==> Copying public key to $MACOS_HOST (enter your Mac Studio password once)..."
   ssh-copy-id -i "${MACOS_SSH_KEY}.pub" "$MACOS_HOST"
@@ -71,7 +71,7 @@ cmd_setup_ssh() {
 
 sync_repo() {
   require_host
-  echo "==> Syncing MineServe-App to $MACOS_HOST:$MACOS_REPO_DIR ..."
+  echo "==> Syncing BlockForge-App to $MACOS_HOST:$MACOS_REPO_DIR ..."
   ssh_run "mkdir -p $MACOS_REPO_DIR"
   # shellcheck disable=SC2086
   rsync -az --delete \
@@ -139,7 +139,7 @@ cmd_test() {
 
 cmd_run() {
   sync_repo
-  echo "==> Building and launching native macOS MineServe.app on Mac Studio..."
+  echo "==> Building and launching native macOS BlockForge.app on Mac Studio..."
   ssh_run "
     set -e
     export PATH=\"/opt/homebrew/bin:/usr/local/bin:\$PATH\"
@@ -147,7 +147,7 @@ cmd_run() {
     cd $MACOS_REPO_DIR
     chmod +x ./gradlew
     ./gradlew :desktop:createDistributable -PexcludeAndroid=true -Pcompose.desktop.packaging.checkJdkVendor=false --no-daemon
-    open -n -W \"\$PWD/desktop/build/compose/binaries/main/app/MineServe.app\"
+    open -n -W \"\$PWD/desktop/build/compose/binaries/main/app/BlockForge.app\"
   "
 }
 
@@ -165,7 +165,7 @@ cmd_headless() {
     echo \"\"
     echo \"==> Open http://127.0.0.1:${MACOS_WEB_PORT} in your Linux browser!\"
     echo \"\"
-    ./desktop/build/install/desktop/bin/mineserve --headless --port 8080
+    ./desktop/build/install/desktop/bin/blockforge --headless --port 8080
   "
 }
 
@@ -183,7 +183,7 @@ cmd_package() {
     VER=\$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed -E 's/.*\"([^\"]+)\".*/\\1/')
     mkdir -p dist-macos
     cp -f desktop/build/compose/binaries/main/dmg/*.dmg dist-macos/ 2>/dev/null || true
-    tar -C desktop/build/install -czf \"dist-macos/MineServe-\${VER}-macos-\${ARCH}-portable.tar.gz\" desktop
+    tar -C desktop/build/install -czf \"dist-macos/BlockForge-\${VER}-macos-\${ARCH}-portable.tar.gz\" desktop
     ls -lh dist-macos/
   "
   local out_rel="${OUT_DIR:-dist-macos}"

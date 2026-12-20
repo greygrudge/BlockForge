@@ -1,0 +1,303 @@
+package io.github.greygrudge.blockforge.ui.screens.credits
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Handshake
+import androidx.compose.material.icons.rounded.VolunteerActivism
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShapeDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.greygrudge.blockforge.BuildConfig
+import io.github.greygrudge.blockforge.R
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
+import io.github.greygrudge.blockforge.model.ChangelogPlatform
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
+import io.github.greygrudge.blockforge.model.SharedCreditCategory
+import io.github.greygrudge.blockforge.ui.theme.LayoutManager
+
+enum class CreditCategory(val label: String) {
+    ALL("All"),
+    SERVERS("Server Software"),
+    SYSTEM("Runtime & Linux"),
+    TUNNELING("Tunneling"),
+    LIBRARIES("APIs & Libraries")
+}
+
+data class SoftwareCredit(
+    val name: String,
+    val category: CreditCategory,
+    val description: String,
+    val url: String,
+    val license: String,
+    val tag: String
+)
+
+val SOFTWARE_CREDITS: List<SoftwareCredit> =
+    BlockForgeAboutData.getCreditsForPlatform(ChangelogPlatform.ANDROID).map { c ->
+        val cat = when (c.category) {
+            SharedCreditCategory.ALL -> CreditCategory.ALL
+            SharedCreditCategory.SERVERS -> CreditCategory.SERVERS
+            SharedCreditCategory.SYSTEM -> CreditCategory.SYSTEM
+            SharedCreditCategory.TUNNELING -> CreditCategory.TUNNELING
+            SharedCreditCategory.LIBRARIES -> CreditCategory.LIBRARIES
+        }
+        SoftwareCredit(
+            name = c.name,
+            category = cat,
+            description = c.description,
+            url = c.url,
+            license = c.license,
+            tag = c.tag
+        )
+    }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CreditsScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val uriHandler = LocalUriHandler.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
+    var selectedCategory by remember { mutableStateOf(CreditCategory.ALL) }
+
+    val filteredCredits = remember(selectedCategory) {
+        if (selectedCategory == CreditCategory.ALL) {
+            SOFTWARE_CREDITS
+        } else {
+            SOFTWARE_CREDITS.filter { it.category == selectedCategory }
+        }
+    }
+
+    io.github.greygrudge.blockforge.ui.components.BlockForgeSubScreenScaffold(
+        title = stringResource(R.string.credits_page_title),
+        onBack = onBack,
+        modifier = modifier
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(horizontal = LayoutManager.screenHorizontalPadding, vertical = LayoutManager.screenVerticalPadding)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing)
+        ) {
+            // Contributors & Community Section
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Groups,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.credits_contributors_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(R.string.credits_contributors_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+
+                    Surface(
+                        shape = ShapeDefaults.Medium,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Handshake,
+                                contentDescription = null,
+                                tint = extColors.warning,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = "Submit a PR or report an issue on GitHub to join the credits list!",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+
+                    FilledTonalButton(
+                        onClick = { uriHandler.openUri("https://github.com/greygrudge/BlockForge") },
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        shape = ShapeDefaults.Small,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Rounded.Code, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Contribute on GitHub", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+
+            // Category Filter Chips
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                items(CreditCategory.entries) { cat ->
+                    FilterChip(
+                        selected = selectedCategory == cat,
+                        onClick = { selectedCategory = cat },
+                        label = {
+                            Text(
+                                text = cat.label,
+                                fontWeight = if (selectedCategory == cat) FontWeight.Bold else FontWeight.Normal
+                            )
+                        },
+                        border = null,
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    )
+                }
+            }
+
+            // Software Credits Cards
+            filteredCredits.forEach { credit ->
+                BlockForgeCard(
+                    onClick = { uriHandler.openUri(credit.url) },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = credit.name,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = credit.tag,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
+                            Surface(
+                                shape = ShapeDefaults.Small,
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest
+                            ) {
+                                Text(
+                                    text = credit.license,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontFamily = monoFont,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
+
+                        Text(
+                            text = credit.description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "Visit Project",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
+@Composable
+private fun CreditsScreenPreview() {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
+        CreditsScreen(onBack = {})
+    }
+}

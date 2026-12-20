@@ -34,7 +34,7 @@ function bindManagementEvents() {
             version: $("create-version").value,
             port: parseInt($("create-port").value, 10) || 25565,
             ramMb: parseInt($("create-ram").value, 10) || 2048,
-            motd: $("create-motd").value.trim() || "A MineServe Minecraft Server",
+            motd: $("create-motd").value.trim() || "A BlockForge Minecraft Server",
             eulaAccepted: true
           })
         });
@@ -46,9 +46,8 @@ function bindManagementEvents() {
       }
     });
 
-    // Host Tools (Cloud, Safeguards, Diagnostics)
+    // Host Tools (Safeguards, Diagnostics)
     const loadHostTools = async () => {
-      await loadCloudAccount();
       if (state.systemInfo && (state.systemInfo.isDesktopHost || ["linux", "macos", "windows"].includes(state.systemInfo.platform))) return;
       try {
         const sg = await apiFetch("/api/safeguards");
@@ -58,16 +57,6 @@ function bindManagementEvents() {
         $("sg-thermal-c").value = String(sg.maxBatteryTempC || 45);
       } catch (err) { console.warn("WebUI background request failed", err); }
     };
-
-    const openCloudModal = () => {
-      if (state.isPlayStore) return;
-      openDialog("cloud-modal");
-      loadCloudAccount();
-    };
-    $("open-cloud-modal-btn")?.addEventListener("click", openCloudModal);
-    $("tunnel-open-cloud-modal-btn")?.addEventListener("click", openCloudModal);
-    $("backups-open-cloud-modal-btn")?.addEventListener("click", openCloudModal);
-    $("close-cloud-modal")?.addEventListener("click", () => closeDialog("cloud-modal"));
 
     const switchHostTab = (tabName) => {
       document.querySelectorAll("[data-host-tab]").forEach((b) => {
@@ -130,7 +119,7 @@ function bindManagementEvents() {
           : `Currently running with Desktop GUI + Web Admin on ${data.platformName || "Desktop"} (port ${data.webPort}).`;
       }
       if ($("host-headless-cli")) {
-        $("host-headless-cli").textContent = `Web-Only: ${data.cliHeadlessCommand || "mineserve --headless"}\nForce GUI: ${data.cliGuiCommand || "mineserve --gui"}`;
+        $("host-headless-cli").textContent = `Web-Only: ${data.cliHeadlessCommand || "blockforge --headless"}\nForce GUI: ${data.cliGuiCommand || "blockforge --gui"}`;
         $("host-headless-cli").style.whiteSpace = "pre-wrap";
       }
       if ($("host-headless-hint")) {
@@ -181,7 +170,7 @@ function bindManagementEvents() {
     });
 
     $("host-headless-copy-cli-btn")?.addEventListener("click", () => {
-      const cmd = hostHeadlessData?.cliHeadlessCommand || "mineserve --headless";
+      const cmd = hostHeadlessData?.cliHeadlessCommand || "blockforge --headless";
       copyText(cmd, "Copied --headless CLI command");
     });
 
@@ -198,18 +187,13 @@ function bindManagementEvents() {
       applyUserPermissionsUi();
       switchHostTab("appearance");
       openDialog("host-tools-modal");
-      const isPlay = !!state.isPlayStore;
-      $("web-update-check-btn")?.classList.toggle("hidden", isPlay);
-      $("web-update-link-btn")?.classList.toggle("hidden", isPlay);
-      $("web-update-autocheck-row")?.classList.toggle("hidden", isPlay);
+      $("web-update-check-btn")?.classList.remove("hidden");
+      $("web-update-link-btn")?.classList.remove("hidden");
+      $("web-update-autocheck-row")?.classList.remove("hidden");
       if ($("web-update-status")) {
-        $("web-update-status").textContent = isPlay
-          ? "App updates are managed via Google Play Store."
-          : "Check GitHub Releases for new MineServe versions.";
+        $("web-update-status").textContent = "Check GitHub Releases for new releases.";
       }
-      if (!isPlay) {
-        loadUpdatePrefs();
-      }
+      loadUpdatePrefs();
       if (hasPerm("MANAGE_HOST")) {
         const isDesktop = !!(state.systemInfo && (state.systemInfo.isDesktopHost || ["linux", "macos", "windows"].includes(state.systemInfo.platform)));
         if (isDesktop) {
@@ -272,7 +256,6 @@ function bindManagementEvents() {
 
     // App Updates Checker in App Settings
     $("web-update-check-btn")?.addEventListener("click", async () => {
-      if (state.isPlayStore) return;
       const btn = $("web-update-check-btn");
       const statusEl = $("web-update-status");
       const notesEl = $("web-update-notes");
@@ -282,9 +265,7 @@ function bindManagementEvents() {
       notesEl?.classList.add("hidden");
       try {
         const res = await apiFetch("/api/updates/check");
-        if (res.status === "MANAGED_BY_PLAY_STORE") {
-          statusEl.textContent = res.message || "App updates are managed via Google Play Store.";
-        } else if (res.status === "UPDATE_AVAILABLE") {
+        if (res.status === "UPDATE_AVAILABLE") {
           statusEl.textContent = `Update Available: ${res.latestTag} (Current: v${res.currentVersion})`;
           if (res.htmlUrl && $("web-update-link-btn")) {
             $("web-update-link-btn").href = res.htmlUrl;
@@ -296,7 +277,7 @@ function bindManagementEvents() {
           showToast(`New update available: ${res.latestTag}`);
         } else if (res.status === "UP_TO_DATE") {
           statusEl.textContent = `You are running the latest version (v${res.currentVersion}).`;
-          showToast("MineServe is up to date!");
+          showToast("BlockForge is up to date!");
         } else {
           statusEl.textContent = res.error || "Unable to check for updates.";
         }
@@ -372,7 +353,6 @@ function bindManagementEvents() {
         b.classList.toggle("active", b.dataset.aboutTab === tabName);
       });
       $("about-changelog-section")?.classList.toggle("hidden", tabName !== "changelog");
-      $("about-supporters-section")?.classList.toggle("hidden", tabName !== "supporters");
       $("about-credits-section")?.classList.toggle("hidden", tabName !== "credits");
     };
 
@@ -380,48 +360,15 @@ function bindManagementEvents() {
       try {
         const data = await apiFetch("/api/about");
         cachedAboutData = data;
-        if ($("about-version-badge")) $("about-version-badge").textContent = `v${data.version || "2.0.0"}`;
+        if ($("about-version-badge")) $("about-version-badge").textContent = `v${data.version || "1.0.0"}`;
         if ($("about-platform-badge")) $("about-platform-badge").textContent = String(data.platform || "linux").toUpperCase();
 
         const links = data.links || {};
-        if (links.website && $("about-link-website")) $("about-link-website").href = links.website;
         if (links.githubRepo && $("about-link-github")) $("about-link-github").href = links.githubRepo;
         if (links.githubIssues && $("about-link-issues")) $("about-link-issues").href = links.githubIssues;
-        if (links.discord && $("about-link-discord")) $("about-link-discord").href = links.discord;
-        if (links.patreon && $("about-link-patreon")) $("about-link-patreon").href = links.patreon;
-        if (links.buyMeACoffee && $("about-link-bmac")) $("about-link-bmac").href = links.buyMeACoffee;
 
-        const isPlay = !!data.isPlayStore;
-        $("about-link-patreon")?.classList.toggle("hidden", isPlay);
-        $("about-link-bmac")?.classList.toggle("hidden", isPlay);
-        $("about-tab-supporters-btn")?.classList.toggle("hidden", isPlay);
-
-        const supporters = data.supporters || [];
-        if ($("about-tab-supporters-btn")) {
-          $("about-tab-supporters-btn").textContent = `Supporters (${supporters.length})`;
-        }
         if ($("about-tab-credits-btn")) {
           $("about-tab-credits-btn").textContent = `Open-Source Credits (${(data.credits || []).length})`;
-        }
-        if ($("about-supporters-list")) {
-          if (supporters.length === 0) {
-            $("about-supporters-list").innerHTML = `<div class="player-sub" style="padding:14px;">Supporters list will appear here.</div>`;
-          } else {
-            $("about-supporters-list").innerHTML = supporters.map((s) => `
-              <div class="m3-table-row">
-                <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-                  <span class="supporter-heart-badge">
-                    <svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="currentColor"><path d="m12 21l-1.45-1.3q-2.525-2.275-4.175-3.925T3.75 12.812T2.388 10.4T2 8.15Q2 5.8 3.575 4.225T7.5 2.65q1.3 0 2.475.55T12 4.75q.85-1 2.025-1.55t2.475-.55q2.35 0 3.925 1.575T22 8.15q0 1.15-.387 2.25t-1.363 2.412t-2.625 2.963T13.45 19.7z"/></svg>
-                  </span>
-                  <div style="min-width:0;">
-                    <div><strong>${escapeHtml(s.name)}</strong></div>
-                    <div style="font-size:11px;font-weight:600;color:var(--md-sys-color-primary);">${escapeHtml(s.tier || "")}</div>
-                  </div>
-                </div>
-                <span class="m3-chip m3-chip--error">Supporter</span>
-              </div>
-            `).join("");
-          }
         }
 
         const changelog = data.changelog || [];
@@ -500,72 +447,6 @@ function bindManagementEvents() {
       }
     });
     $("close-host-tools-modal").addEventListener("click", () => closeDialog("host-tools-modal"));
-    $("cloud-refresh-btn").addEventListener("click", async () => {
-      try {
-        await apiFetch("/api/cloud/refresh", { method: "POST" });
-        await loadHostTools();
-        showToast("Cloud profile refreshed");
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    });
-    $("cloud-otp-request-btn")?.addEventListener("click", async () => {
-      const email = ($("cloud-otp-email")?.value || "").trim();
-      if (!email || !email.includes("@")) {
-        showToast("Enter a valid email address.", "error");
-        return;
-      }
-      const btn = $("cloud-otp-request-btn");
-      btn.disabled = true;
-      try {
-        await apiFetch("/api/cloud/otp/request", { method: "POST", body: JSON.stringify({ email }) });
-        $("cloud-otp-verify-row")?.classList.remove("hidden");
-        showToast("6-digit verification code sent! Check your email.");
-      } catch (err) {
-        showToast(err.message, "error");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-    $("cloud-otp-verify-btn")?.addEventListener("click", async () => {
-      const email = ($("cloud-otp-email")?.value || "").trim();
-      const code = ($("cloud-otp-code")?.value || "").trim();
-      if (code.length < 6) {
-        showToast("Enter the 6-digit code from your email.", "error");
-        return;
-      }
-      const btn = $("cloud-otp-verify-btn");
-      btn.disabled = true;
-      try {
-        await apiFetch("/api/cloud/otp/verify", { method: "POST", body: JSON.stringify({ email, code }) });
-        $("cloud-otp-code").value = "";
-        $("cloud-otp-verify-row")?.classList.add("hidden");
-        await loadHostTools();
-        if (state.selectedServerId) loadCloudBackups();
-        showToast("Signed in to MineServe Cloud!");
-      } catch (err) {
-        showToast(err.message, "error");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-    $("cloud-logout-btn")?.addEventListener("click", async () => {
-      const ok = await showConfirmDialog({
-        title: "Sign Out of MineServe Cloud",
-        message: "Sign out of MineServe Cloud on this host?",
-        confirmText: "Sign Out",
-        destructive: true
-      });
-      if (!ok) return;
-      try {
-        await apiFetch("/api/cloud/logout", { method: "POST" });
-        await loadHostTools();
-        if (state.selectedServerId) loadCloudBackups();
-        showToast("Signed out of MineServe Cloud");
-      } catch (err) {
-        showToast(err.message, "error");
-      }
-    });
     $("sg-save-btn").addEventListener("click", async () => {
       try {
         await apiFetch("/api/safeguards", {
@@ -617,7 +498,6 @@ function bindManagementEvents() {
       const mode = $("diag-filter-mode").value;
       window.location.href = `/api/diagnostics/bundle?filter=${encodeURIComponent(mode)}`;
     });
-    $("cloud-backups-refresh-btn").addEventListener("click", () => loadCloudBackups());
     $("regions-refresh-btn").addEventListener("click", () => loadRegions());
     $("pregen-start-btn").addEventListener("click", async () => {
       if (!state.selectedServerId) return;
@@ -1028,10 +908,6 @@ async function loadUpdatePrefs() {
     const row = $("web-update-autocheck-row");
     const chk = $("web-update-autocheck");
     if (!row || !chk) return;
-    if (prefs.isPlayStore) {
-      row.classList.add("hidden");
-      return;
-    }
     row.classList.remove("hidden");
     chk.checked = !!prefs.autoCheckEnabled;
     chk.disabled = !hasPerm("MANAGE_HOST");
@@ -1043,7 +919,7 @@ async function loadUpdatePrefs() {
 async function checkAutoGitHubUpdate() {
   try {
     const prefs = await apiFetch("/api/updates/prefs");
-    if (prefs.isPlayStore || !prefs.autoCheckEnabled) return;
+    if (!prefs.autoCheckEnabled) return;
     const res = await apiFetch("/api/updates/check");
     if (res.status !== "UPDATE_AVAILABLE") return;
     if (prefs.ignoredVersion && prefs.ignoredVersion === res.latestTag) return;
@@ -1055,7 +931,7 @@ async function checkAutoGitHubUpdate() {
     const notesEl = $("gh-update-notes");
     if (notesEl) {
       const notes = (res.releaseNotes || "").trim();
-      notesEl.textContent = notes || "A new MineServe release is available on GitHub.";
+      notesEl.textContent = notes || "A new BlockForge release is available on GitHub.";
     }
     const openBtn = $("gh-update-open-btn");
     if (openBtn && res.htmlUrl && /^https?:\/\//i.test(res.htmlUrl)) {

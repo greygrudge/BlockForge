@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -e
 
-# MineServe Unified Local Release Build & Deploy Script
-# Builds both Google Play App Bundle (.aab) and F-Droid / GitHub Signed APK (.apk)
+# BlockForge Unified Local Release Build & Deploy Script
+# Builds GitHub Release APK (.apk)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_ROOT"
 
 echo "============================================================"
-echo "Starting MineServe Unified Release Build"
+echo "Starting BlockForge Unified Release Build"
 echo "============================================================"
 
 # Extract Version Name from app/build.gradle.kts
@@ -29,22 +29,15 @@ if [ ! -f "app/src/main/jniLibs/arm64-v8a/libproot.so" ]; then
     ./scripts/build_native_libs.sh
 fi
 
-# Execute Gradle Clean Build for Release APK and Play Store AAB
+# Execute Gradle Clean Build for Release APK
 ./gradlew clean assembleRelease
-./gradlew bundleRelease -PplayStoreBuild=true
 
 OUT_DIR="$PROJECT_ROOT/release"
 mkdir -p "$OUT_DIR"
 
-AAB_SOURCE="$PROJECT_ROOT/app/build/outputs/bundle/release/app-release.aab"
 APK_SOURCE="$PROJECT_ROOT/app/build/outputs/apk/release/app-release.apk"
 
-AAB_TARGET="$OUT_DIR/MineServe-${VERSION_NAME}-playstore.aab"
-APK_TARGET="$OUT_DIR/MineServe-${VERSION_NAME}-release.apk"
-
-if [ -f "$AAB_SOURCE" ]; then
-    cp "$AAB_SOURCE" "$AAB_TARGET"
-fi
+APK_TARGET="$OUT_DIR/BlockForge-${VERSION_NAME}-release.apk"
 
 if [ -f "$APK_SOURCE" ]; then
     cp "$APK_SOURCE" "$APK_TARGET"
@@ -65,19 +58,12 @@ echo "============================================================"
 echo "Output files ready in: $OUT_DIR"
 echo ""
 
-if [ -f "$AAB_TARGET" ]; then
-    AAB_SIZE=$(ls -lh "$AAB_TARGET" | awk '{print $5}')
-    AAB_SHA=$(sha256_file "$AAB_TARGET")
-    echo "[Play Store Bundle] : $AAB_TARGET"
-    echo "Size: $AAB_SIZE | SHA256: $AAB_SHA"
-fi
-
 echo ""
 
 if [ -f "$APK_TARGET" ]; then
     APK_SIZE=$(ls -lh "$APK_TARGET" | awk '{print $5}')
     APK_SHA=$(sha256_file "$APK_TARGET")
-    echo "[F-Droid / GitHub APK]: $APK_TARGET"
+    echo "[GitHub Release APK]: $APK_TARGET"
     echo "Size: $APK_SIZE | SHA256: $APK_SHA"
 fi
 

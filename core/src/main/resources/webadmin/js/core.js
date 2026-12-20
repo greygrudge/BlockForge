@@ -17,8 +17,6 @@ const state = {
   softwareTypes: [],
   perfHistory: {},
   systemInfo: null,
-  cloudLinked: false,
-  cloudSubdomains: [],
   whatsNewChecked: false,
   crashCheckedForError: {},
   themeMode: "dark",
@@ -48,7 +46,7 @@ function resolveTheme(mode) {
 function applyTheme(mode) {
   const normalized = mode === "light" || mode === "system" ? mode : "dark";
   state.themeMode = normalized;
-  try { localStorage.setItem("mineserve_web_theme", normalized); } catch (_) { /* Ignore unavailable localStorage */ }
+  try { localStorage.setItem("blockforge_web_theme", normalized); } catch (_) { /* Ignore unavailable localStorage */ }
   document.documentElement.dataset.theme = resolveTheme(normalized);
   document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.themeChoice === normalized);
@@ -60,7 +58,7 @@ function applyTheme(mode) {
 
 function initTheme() {
   let saved = "dark";
-  try { saved = localStorage.getItem("mineserve_web_theme") || "dark"; } catch (_) { /* Ignore unavailable localStorage */ }
+  try { saved = localStorage.getItem("blockforge_web_theme") || "dark"; } catch (_) { /* Ignore unavailable localStorage */ }
   applyTheme(saved);
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-color-scheme: light)");
@@ -351,7 +349,6 @@ function showLogin() {
   state.wasAuthenticated = false;
   state.whatsNewChecked = false;
   state.updateAutoChecked = false;
-  state.cloudLinked = false;
   closeDialog("session-expired-modal");
   $("app-view").classList.add("hidden");
   $("login-view").classList.remove("hidden");
@@ -364,9 +361,6 @@ function showApp() {
   loadSystemInfo();
   loadServers();
   if (typeof loadConsoleMacros === "function") loadConsoleMacros();
-  if (hasPerm("MANAGE_HOST")) {
-    loadCloudAccount();
-  }
   if (!state.whatsNewChecked) {
     state.whatsNewChecked = true;
     setTimeout(() => loadWhatsNewData(true, false), 900);
@@ -414,7 +408,6 @@ function applyUserPermissionsUi() {
 
   $("open-create-modal-btn")?.classList.toggle("hidden", !canManageHost);
   $("open-import-server-modal-btn")?.classList.toggle("hidden", !canManageHost);
-  $("open-cloud-modal-btn")?.classList.toggle("hidden", !canManageHost || !!state.isPlayStore);
   $("empty-create-btn")?.classList.toggle("hidden", !canManageHost);
   $("open-host-tools-btn")?.classList.toggle("hidden", false);
   document.querySelectorAll('[data-host-tab="java"], [data-host-tab="diagnostics"], [data-host-tab="updates"]').forEach((btn) => {
@@ -433,7 +426,6 @@ function applyUserPermissionsUi() {
   $("btn-open-network-tab")?.classList.toggle("hidden", !canSettings);
   $("apply-aikar-btn")?.classList.toggle("hidden", !canSettings);
   $("delete-server-btn")?.classList.toggle("hidden", !canManageHost);
-  $("cloud-backups-refresh-btn")?.closest(".panel-card")?.classList.toggle("hidden", !canBackupsManage);
 
   const subTabPerms = {
     plugins: canSettings,
@@ -549,7 +541,6 @@ async function loadSystemInfo() {
   try {
     const info = await apiFetch("/api/system");
     state.systemInfo = info;
-    state.isPlayStore = !!info.isPlayStore;
     if (info.version && $("sidebar-version-pill")) {
       $("sidebar-version-pill").textContent = `v${info.version}`;
     }
@@ -559,7 +550,6 @@ async function loadSystemInfo() {
     if (info.serversDir && $("host-dir-servers")) $("host-dir-servers").value = info.serversDir;
     if (info.runtimesDir && $("host-dir-runtimes")) $("host-dir-runtimes").value = info.runtimesDir;
     applyUserPermissionsUi();
-    syncCloudUnlinkedCallouts();
     if (info.maxAllocatableRamMb) {
       state.deviceRam = {
         totalMb: Number(info.deviceTotalRamMb) || 4096,

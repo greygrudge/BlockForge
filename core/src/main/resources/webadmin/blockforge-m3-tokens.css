@@ -1,0 +1,338 @@
+/* BlockForge Material Design 3 Tokens ("Slate & Molten Amber") - Single canonical hex token file for Headless WebUI. Zero external font CDNs; zero card 1px borders. */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/plus-jakarta-sans-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surface Ladder */
+  --md-sys-color-surface-container-lowest: #07090C;
+  --md-sys-color-surface: #0C0F14;
+  --md-sys-color-background: #0C0F14;
+  --md-sys-color-surface-container-low: #13171F;
+  --md-sys-color-surface-container: #1A202B;
+  --md-sys-color-surface-container-high: #232B38;
+  --md-sys-color-surface-container-highest: #2D3646;
+  --md-sys-color-on-surface: #E6EAF2;
+  --md-sys-color-on-surface-variant: #9AA5B8;
+  --md-sys-color-outline: #667387;
+  --md-sys-color-outline-variant: #343E4F;
+  --md-sys-color-outline-variant-divider: rgba(52, 62, 79, 0.42);
+  --md-sys-color-scrim: rgba(7, 9, 12, 0.72);
+
+  /* Molten Amber Primary */
+  --md-sys-color-primary: #FBBF24;
+  --md-sys-color-on-primary: #2B1700;
+  --md-sys-color-primary-container: #4A2A06;
+  --md-sys-color-on-primary-container: #FDE68A;
+  --ms-color-brand-seed: #F59E0B;
+
+  /* Cool Slate Secondary */
+  --md-sys-color-secondary: #9AA5B8;
+  --md-sys-color-on-secondary: #11161F;
+  --md-sys-color-secondary-container: #202736;
+  --md-sys-color-on-secondary-container: #E6EAF2;
+
+  /* Emerald Tertiary (Online / Live) */
+  --md-sys-color-tertiary: #34D399;
+  --md-sys-color-on-tertiary: #003824;
+  --md-sys-color-tertiary-container: #064E3B;
+  --md-sys-color-on-tertiary-container: #A7F3D0;
+
+  /* Ember Warning (extended) */
+  --md-sys-color-warning: #FB923C;
+  --md-sys-color-on-warning: #3B1700;
+  --md-sys-color-warning-container: #4D2006;
+  --md-sys-color-on-warning-container: #FED7AA;
+
+  /* Redstone Error */
+  --md-sys-color-error: #F87171;
+  --md-sys-color-on-error: #450A0A;
+  --md-sys-color-error-container: #5C1111;
+  --md-sys-color-on-error-container: #FECACA;
+
+  /* Fixed Console Terminal & Chart Tokens */
+  --ms-console-bg: #07090C;
+  --ms-console-fg: #E6EAF2;
+  --ms-syntax-key: #67E8F9;
+  --ms-syntax-string: #86EFAC;
+  --ms-syntax-number: #FDE047;
+  --ms-syntax-comment: #667387;
+  --ms-syntax-header: #C084FC;
+  --ms-syntax-delimiter: #9AA5B8;
+  --ms-syntax-match-bg: rgba(245, 158, 11, 0.38);
+  --ms-syntax-match-active-bg: #F59E0B;
+  --ms-syntax-match-fg: #07090C;
+  --ms-chart-primary-fill: rgba(251, 191, 36, 0.14);
+  --ms-chart-tertiary-fill: rgba(52, 211, 153, 0.14);
+  --ms-chart-grid: rgba(52, 62, 79, 0.38);
+  --ms-elevation-popover: 0 12px 32px rgba(7, 9, 12, 0.58);
+
+  /* Typography */
+  --md-sys-typescale-font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --md-sys-typescale-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Shape Scale */
+  --md-sys-shape-extra-small: 4px;
+  --md-sys-shape-small: 8px;
+  --md-sys-shape-medium: 12px;
+  --md-sys-shape-large: 16px;
+  --md-sys-shape-extra-large: 28px;
+  --md-sys-shape-full: 999px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Slate-Tinted Light Mode */
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface: #F6F7F9;
+  --md-sys-color-background: #F6F7F9;
+  --md-sys-color-surface-container-low: #EEF1F5;
+  --md-sys-color-surface-container: #E2E6ED;
+  --md-sys-color-surface-container-high: #D7DCE5;
+  --md-sys-color-surface-container-highest: #C9D0DC;
+  --md-sys-color-on-surface: #10141C;
+  --md-sys-color-on-surface-variant: #475266;
+  --md-sys-color-outline: #647084;
+  --md-sys-color-outline-variant: #CBD2DE;
+  --md-sys-color-outline-variant-divider: rgba(203, 210, 222, 0.72);
+  --md-sys-color-scrim: rgba(16, 20, 28, 0.45);
+
+  /* Molten Amber-Bronze Primary */
+  --md-sys-color-primary: #B45309;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #FEF3C7;
+  --md-sys-color-on-primary-container: #78350F;
+  --ms-color-brand-seed: #F59E0B;
+
+  /* Cool Slate Secondary */
+  --md-sys-color-secondary: #475266;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #E2E6ED;
+  --md-sys-color-on-secondary-container: #10141C;
+
+  /* Emerald Tertiary */
+  --md-sys-color-tertiary: #047857;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #D1FAE5;
+  --md-sys-color-on-tertiary-container: #064E3B;
+
+  /* Ember Warning */
+  --md-sys-color-warning: #C2410C;
+  --md-sys-color-on-warning: #FFFFFF;
+  --md-sys-color-warning-container: #FFEDD5;
+  --md-sys-color-on-warning-container: #7C2D12;
+
+  /* Redstone Error */
+  --md-sys-color-error: #DC2626;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-error-container: #FEE2E2;
+  --md-sys-color-on-error-container: #5C1111;
+
+  /* Console terminal remains dark #07090C for ANSI log legibility */
+  --ms-console-bg: #07090C;
+  --ms-console-fg: #E6EAF2;
+  --ms-chart-primary-fill: rgba(180, 83, 9, 0.14);
+  --ms-chart-tertiary-fill: rgba(4, 120, 87, 0.14);
+  --ms-chart-grid: rgba(148, 163, 184, 0.35);
+  --ms-elevation-popover: 0 10px 28px rgba(16, 20, 28, 0.18);
+}
+
+/* Reusable Material Design 3 Component Primitives */
+
+.m3-card {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  border: none;
+  border-radius: var(--md-sys-shape-large);
+  padding: 16px;
+}
+
+.m3-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m3-settings-group-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: 0.1px;
+  color: var(--md-sys-color-primary);
+  margin: 0;
+}
+
+.m3-preference-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant-divider);
+}
+
+.m3-preference-row:last-child {
+  border-bottom: none;
+}
+
+.m3-table {
+  background: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  border: none;
+  border-radius: var(--md-sys-shape-large);
+  overflow: hidden;
+}
+
+.m3-table-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant-divider);
+}
+
+.m3-table-row:last-child {
+  border-bottom: none;
+}
+
+.m3-segmented-row {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-full);
+  overflow: hidden;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.m3-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border: none;
+  border-right: 1px solid var(--md-sys-color-outline-variant);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-sys-typescale-font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.m3-segmented-btn:last-child {
+  border-right: none;
+}
+
+.m3-segmented-btn:hover {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-segmented-btn.active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: none;
+  border-radius: var(--md-sys-shape-small);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--md-sys-typescale-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.m3-chip--primary {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.m3-chip--tertiary {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.m3-chip--warning {
+  background: var(--md-sys-color-warning-container);
+  color: var(--md-sys-color-on-warning-container);
+}
+
+.m3-chip--error {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+.m3-chip--neutral {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-dialog {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: none;
+  border-radius: var(--md-sys-shape-extra-large);
+  padding: 24px;
+}

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MineServe Web Admin</title>
+  <title>BlockForge Web Admin</title>
   <link rel="icon" type="image/png" href="/logo.png">
-  <link rel="stylesheet" href="/mineserve-m3-tokens.css">
+  <link rel="stylesheet" href="/blockforge-m3-tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
   <link rel="stylesheet" href="/css/views.css">
@@ -19,8 +19,8 @@
   <div id="login-view" class="login-container">
     <div class="login-card">
       <div class="login-brand">
-        <img src="/logo.png" alt="MineServe Logo" class="brand-logo">
-        <h1>MineServe</h1>
+        <img src="/logo.png" alt="BlockForge Logo" class="brand-logo">
+        <h1>BlockForge</h1>
         <p>Web Remote Admin</p>
       </div>
       <form id="login-form">
@@ -51,12 +51,12 @@
       <div class="sidebar-header">
         <div class="brand-row">
           <div class="brand-logo-slot">
-            <img src="/logo.png" alt="MineServe Logo" class="brand-logo-img">
+            <img src="/logo.png" alt="BlockForge Logo" class="brand-logo-img">
           </div>
           <div class="brand-meta">
             <div class="brand-title-row">
-              <span class="brand-title">MineServe</span>
-              <span id="sidebar-version-pill" class="version-pill mono">v2.0.0</span>
+              <span class="brand-title">BlockForge</span>
+              <span id="sidebar-version-pill" class="version-pill mono">v1.0.0</span>
             </div>
             <div id="system-info" class="system-info">Loading host info...</div>
           </div>
@@ -79,14 +79,6 @@
       <div id="server-list" class="server-list"></div>
 
       <div class="sidebar-footer">
-        <button id="open-cloud-modal-btn" class="drawer-nav-item drawer-nav-item--cloud hidden" type="button">
-          <span class="drawer-nav-item-left">
-            <svg class="ms-icon ms-icon--tertiary" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 20q-2.275 0-3.887-1.575T1 14.575q0-1.95 1.175-3.475T5.25 9.15q.625-2.3 2.5-3.725T12 4q2.925 0 4.963 2.038T19 11q1.725.2 2.863 1.488T23 15.5q0 1.875-1.312 3.188T18.5 20z"/></svg>
-            <span>MineServe Cloud</span>
-          </span>
-          <span id="sidebar-cloud-badge" class="m3-chip m3-chip--tertiary hidden"></span>
-        </button>
-
         <button id="open-users-modal-btn" class="drawer-nav-item hidden" type="button">
           <span class="drawer-nav-item-left">
             <svg class="ms-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12q-1.65 0-2.825-1.175T8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12m-8 8v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388 3.15 1.162q.725.375 1.163 1.088T20 17.2V20z"/></svg>
@@ -849,40 +841,7 @@
                       <option value="BORE">Instant Free Tunnel (bore.pub)</option>
                       <option value="PLAYIT">Playit.gg</option>
                       <option value="CUSTOM_BORE">Custom Bore Relay</option>
-                      <option value="MINESERVE_CLOUD">MineServe Cloud (*.play.mineserve.app)</option>
                     </select>
-                  </div>
-                  <div class="form-group hidden" data-tunnel-provider="MINESERVE_CLOUD">
-                    <label for="net-cloud-subdomain">Cloud Subdomain</label>
-                    <input type="text" id="net-cloud-subdomain" placeholder="myserver">
-                  </div>
-                  <div class="form-group hidden" data-tunnel-provider="MINESERVE_CLOUD">
-                    <label for="net-cloud-region">Cloud Relay Region</label>
-                    <select id="net-cloud-region">
-                      <option value="us-east">US East</option>
-                      <option value="eu-west">EU West</option>
-                      <option value="eu-central">EU Central</option>
-                      <option value="ap-southeast">Asia Pacific</option>
-                    </select>
-                  </div>
-                  <div class="form-group hidden" data-tunnel-provider="MINESERVE_CLOUD">
-                    <label for="net-cloud-domain">Cloud Domain</label>
-                    <select id="net-cloud-domain">
-                      <option value="play.mineserve.app">play.mineserve.app</option>
-                      <option value="playms.uk">playms.uk (Pro)</option>
-                    </select>
-                  </div>
-                </div>
-                <div id="tunnel-cloud-claimed-wrap" class="hidden" style="margin-bottom:10px;">
-                  <label style="display:block;font-size:12px;color:var(--on-surface-variant);margin-bottom:6px;">Your Claimed Addresses</label>
-                  <div id="tunnel-cloud-claimed-list" class="player-actions" style="flex-wrap:wrap;gap:6px;"></div>
-                </div>
-                <div id="tunnel-cloud-unlinked-callout" class="m3-callout hidden">
-                  <div class="m3-callout-title">MineServe Cloud Account Required</div>
-                  <div class="player-sub" style="margin-bottom:8px;">Sign in or start a 7-day free trial of MineServe Plus to reserve custom *.play.mineserve.app (or Pro *.playms.uk) addresses across US, UK, EU, and Asia Pacific relays.</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" id="tunnel-open-cloud-modal-btn" class="btn btn-primary btn-sm">Sign In / Setup MineServe Cloud</button>
-                    <a href="https://cloud.mineserve.app" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Sign Up / 7-Day Free Trial ↗</a>
                   </div>
                 </div>
                 <div class="form-grid">
@@ -955,25 +914,6 @@
               </div>
             </div>
 
-            <div class="m3-settings-group" style="margin-top:14px;">
-              <h4 class="m3-settings-group-title">MineServe Cloud Snapshots</h4>
-              <div class="m3-card">
-                <div class="files-toolbar">
-                  <h3 style="margin:0;">Encrypted R2 Snapshots</h3>
-                  <button type="button" id="cloud-backups-refresh-btn" class="btn btn-secondary btn-sm">Refresh Cloud</button>
-                </div>
-                <p id="cloud-backups-status" class="player-sub">Remote encrypted snapshots stored in MineServe Cloud (R2).</p>
-                <div id="backups-cloud-unlinked-callout" class="m3-callout hidden">
-                  <div class="m3-callout-title">Get Started with Encrypted Cloud Backups</div>
-                  <div class="player-sub" style="margin-bottom:8px;">Sign in to MineServe Cloud or start a 7-day free trial to sync world backups off-device to encrypted Cloudflare R2 storage (10 GB on Plus, 50 GB on Pro).</div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" id="backups-open-cloud-modal-btn" class="btn btn-primary btn-sm">Sign In / Setup MineServe Cloud</button>
-                    <a href="https://cloud.mineserve.app" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Sign Up / 7-Day Free Trial ↗</a>
-                  </div>
-                </div>
-                <div id="cloud-backups-list" class="m3-table" style="max-height:38vh;overflow-y:auto;"></div>
-              </div>
-            </div>
           </div>
 
           <div id="subtab-automation" class="subtab-panel">
@@ -1114,7 +1054,7 @@
           </div>
           <div class="form-group span-2">
             <label for="create-motd">MOTD</label>
-            <input type="text" id="create-motd" value="A MineServe Minecraft Server">
+            <input type="text" id="create-motd" value="A BlockForge Minecraft Server">
           </div>
           <div class="form-group span-2">
             <div class="ram-slider-header">
@@ -1155,100 +1095,6 @@
     </form>
   </dialog>
 
-  <!-- Dedicated MineServe Cloud Modal -->
-  <dialog id="cloud-modal" class="m3-dialog-native m3-dialog--lg">
-    <div class="modal-header">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <svg class="ms-icon ms-icon--tertiary" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 20q-2.275 0-3.887-1.575T1 14.575q0-1.95 1.175-3.475T5.25 9.15q.625-2.3 2.5-3.725T12 4q2.925 0 4.963 2.038T19 11q1.725.2 2.863 1.488T23 15.5q0 1.875-1.312 3.188T18.5 20z"/></svg>
-        <h3 style="margin:0;">MineServe Cloud</h3>
-        <span id="cloud-tier-badge" class="status-badge RUNNING">OPTIONAL ADD-ON</span>
-      </div>
-      <button id="close-cloud-modal" class="btn-icon" type="button" aria-label="Close">
-        <svg class="ms-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-      </button>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:14px;max-height:76vh;overflow-y:auto;padding-right:4px;">
-      <div class="m3-card">
-        <div class="files-toolbar">
-          <h3 style="margin:0;">MineServe Cloud Account</h3>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button type="button" id="cloud-refresh-btn" class="btn btn-secondary btn-sm">Refresh Profile</button>
-            <a href="https://cloud.mineserve.app" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Open Cloud Portal ↗</a>
-            <button type="button" id="cloud-logout-btn" class="btn btn-danger btn-sm hidden">Sign Out</button>
-          </div>
-        </div>
-        <div id="cloud-status-summary" class="player-sub" style="margin-top:8px;">Loading cloud account...</div>
-        <div id="cloud-signin-box" class="hidden" style="margin-top:12px;display:flex;flex-direction:column;gap:10px;padding-top:10px;border-top:1px solid var(--md-sys-color-outline-variant-divider);">
-          <div style="font-size:13px;font-weight:600;color:var(--md-sys-color-on-surface);">Sign In with Email Verification Code</div>
-          <div class="player-sub">Already have a MineServe Cloud account or started your 7-day free trial at <a href="https://cloud.mineserve.app" target="_blank" rel="noopener" style="color:var(--md-sys-color-primary);">cloud.mineserve.app</a>? Enter your email below to link this host:</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="email" id="cloud-otp-email" placeholder="you@example.com" style="flex:1;min-width:220px;" />
-            <button type="button" id="cloud-otp-request-btn" class="btn btn-primary btn-sm">Send 6-Digit Code</button>
-          </div>
-          <div id="cloud-otp-verify-row" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <input type="text" id="cloud-otp-code" placeholder="Enter 6-digit email code" maxlength="6" style="flex:1;min-width:160px;" />
-            <button type="button" id="cloud-otp-verify-btn" class="btn btn-primary btn-sm">Verify &amp; Sign In</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="players-grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));">
-        <div class="m3-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="margin:0;">Free Forever</h3>
-            <span class="role-badge VIEWER">LOCAL</span>
-          </div>
-          <div style="font-size:18px;font-weight:800;color:var(--md-sys-color-primary);margin:6px 0 2px;">£0 / month</div>
-          <div class="player-sub" style="margin-bottom:8px;">Everything local in MineServe</div>
-          <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--md-sys-color-on-surface-variant);line-height:1.6;">
-            <li>Unlimited Java &amp; Bedrock servers</li>
-            <li>Built-in Bore, Playit.gg &amp; router UPnP</li>
-            <li>Local Wi-Fi Web Admin &amp; Live Map</li>
-            <li>Local backups &amp; self-hosted WebDAV</li>
-          </ul>
-        </div>
-
-        <div class="m3-card panel-card--featured">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="margin:0;">MineServe Plus</h3>
-            <span class="status-badge RUNNING">7-DAY FREE TRIAL</span>
-          </div>
-          <div style="font-size:18px;font-weight:800;color:var(--md-sys-color-primary);margin:6px 0 2px;">£2.99 / mo <span style="font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant);">or £29.99 / yr</span></div>
-          <div class="player-sub" style="margin-bottom:8px;">7 days free for new subscribers</div>
-          <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--md-sys-color-on-surface-variant);line-height:1.6;">
-            <li>1 custom <code>*.play.mineserve.app</code> address</li>
-            <li>Remote HTTPS Web Admin &amp; Live Map access</li>
-            <li>10 GB encrypted Cloudflare R2 backups</li>
-            <li>Multi-region low-latency relays (US, UK, EU, AP)</li>
-          </ul>
-        </div>
-
-        <div class="m3-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 style="margin:0;">MineServe Pro</h3>
-            <span class="role-badge OWNER">CREATORS</span>
-          </div>
-          <div style="font-size:18px;font-weight:800;color:var(--md-sys-color-primary);margin:6px 0 2px;">£6.99 / mo <span style="font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant);">or £69.99 / yr</span></div>
-          <div class="player-sub" style="margin-bottom:8px;">For communities &amp; multi-server hosts</div>
-          <ul style="margin:0;padding-left:18px;font-size:12px;color:var(--md-sys-color-on-surface-variant);line-height:1.6;">
-            <li>Up to 3 custom addresses</li>
-            <li>Short <code>*.playms.uk</code> addresses or custom domain</li>
-            <li>50 GB encrypted Cloudflare R2 backups</li>
-            <li>Simultaneous Java TCP + Bedrock UDP relays</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="m3-card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <div>
-          <div style="font-size:14px;font-weight:700;color:var(--md-sys-color-on-surface);">Ready to try MineServe Plus or manage your plan?</div>
-          <div class="player-sub">MineServe is 100% free and GPL-3.0 open source. Optional Cloud plans fund ongoing development.</div>
-        </div>
-        <a href="https://cloud.mineserve.app" target="_blank" rel="noopener" class="btn btn-primary">Start 7-Day Free Trial in Browser Portal ↗</a>
-      </div>
-    </div>
-  </dialog>
-
   <!-- App Settings & Host Tools Modal -->
   <dialog id="host-tools-modal" class="m3-dialog-native m3-dialog--lg">
     <div class="modal-header">
@@ -1282,7 +1128,7 @@
               <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
                 <div>
                   <h3 style="margin:0;">Color Scheme</h3>
-                  <div class="player-sub" style="margin-top:4px;">Switch between Obsidian Dark, Slate Light, or follow your browser system theme.</div>
+                  <div class="player-sub" style="margin-top:4px;">Switch between Forge Dark, Slate Light, or follow your browser system theme.</div>
                 </div>
                 <div class="theme-pill-group" style="min-width:220px;">
                   <button type="button" class="theme-pill-btn active" data-theme-choice="dark">Dark</button>
@@ -1299,11 +1145,11 @@
               <div class="form-grid">
                 <div class="form-group span-2">
                   <label for="host-dir-servers">Servers Directory</label>
-                  <input type="text" id="host-dir-servers" class="mono" placeholder="/home/user/.local/share/mineserve/servers">
+                  <input type="text" id="host-dir-servers" class="mono" placeholder="/home/user/.local/share/blockforge/servers">
                 </div>
                 <div class="form-group span-2">
                   <label for="host-dir-runtimes">Portable Java Runtimes Directory</label>
-                  <input type="text" id="host-dir-runtimes" class="mono" placeholder="/home/user/.local/share/mineserve/runtimes/java">
+                  <input type="text" id="host-dir-runtimes" class="mono" placeholder="/home/user/.local/share/blockforge/runtimes/java">
                 </div>
               </div>
               <p class="player-sub" style="margin:0 0 10px;">Existing server files and Java runtimes are not moved automatically when changing paths. Stop all running servers first.</p>
@@ -1384,7 +1230,7 @@
             <h3 style="margin:0;">Diagnostics &amp; Error Logs</h3>
             <div class="player-actions">
               <select id="diag-filter-mode" style="width:auto;">
-                <option value="MINESERVE_TAGS">MineServe Tags</option>
+                <option value="BLOCKFORGE_TAGS">BlockForge Tags</option>
                 <option value="ERRORS_ONLY">Errors &amp; Crashes</option>
                 <option value="ALL_APP_LOGS">All App Logs</option>
               </select>
@@ -1403,12 +1249,12 @@
           <div class="files-toolbar">
             <div>
               <h3 style="margin:0;">App Updates &amp; Releases</h3>
-              <div id="web-update-status" class="player-sub" style="margin-top:4px;">Check GitHub Releases for new MineServe versions.</div>
+              <div id="web-update-status" class="player-sub" style="margin-top:4px;">Check GitHub Releases for new BlockForge versions.</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <button type="button" id="open-whatsnew-from-settings-btn" class="btn btn-secondary btn-sm">What's New in v2.0</button>
               <button type="button" id="web-update-check-btn" class="btn btn-primary btn-sm">Check for Updates</button>
-              <a id="web-update-link-btn" href="https://github.com/devwithzachary/MineServe/releases" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub Releases ↗</a>
+              <a id="web-update-link-btn" href="https://github.com/greygrudge/BlockForge/releases" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub Releases ↗</a>
             </div>
           </div>
           <label class="checkbox-label" style="margin-top:10px;">
@@ -1425,12 +1271,12 @@
     </div>
   </dialog>
 
-  <!-- About, Changelog, Supporters & Open-Source Credits Modal -->
+  <!-- About, Changelog & Open-Source Credits Modal -->
   <dialog id="about-modal" class="m3-dialog-native m3-dialog--lg">
     <div class="modal-header">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/logo.png" alt="MineServe" style="width:28px;height:28px;border-radius:6px;">
-        <h3 style="margin:0;">About MineServe &amp; Credits</h3>
+        <img src="/logo.png" alt="BlockForge" style="width:28px;height:28px;border-radius:6px;">
+        <h3 style="margin:0;">About BlockForge &amp; Credits</h3>
       </div>
       <button id="close-about-modal" class="btn-icon" type="button" aria-label="Close">
         <svg class="ms-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -1441,20 +1287,16 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:18px;">MineServe</strong>
-              <span id="about-version-badge" class="status-badge RUNNING">v2.0.0</span>
+              <strong style="font-size:18px;">BlockForge</strong>
+              <span id="about-version-badge" class="status-badge RUNNING">v1.0.0</span>
               <span id="about-platform-badge" class="role-badge OWNER">LINUX</span>
               <span class="role-badge VIEWER">GPL-3.0</span>
             </div>
             <div class="player-sub" style="margin-top:4px;">Open-Source Minecraft Java, Modded, Proxy &amp; Bedrock Server Manager</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <a id="about-link-website" href="https://mineserve.app" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Website ↗</a>
-            <a id="about-link-github" href="https://github.com/devwithzachary/MineServe" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub ↗</a>
-            <a id="about-link-issues" href="https://github.com/devwithzachary/MineServe/issues" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Report Issue ↗</a>
-            <a id="about-link-discord" href="https://discord.gg/QdT9yCrKmV" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Discord ↗</a>
-            <a id="about-link-patreon" href="https://patreon.com/devwithzachary" target="_blank" rel="noopener" class="btn btn-danger btn-sm hidden">Patreon ↗</a>
-            <a id="about-link-bmac" href="https://www.buymeacoffee.com/devwithzachary" target="_blank" rel="noopener" class="btn btn-secondary btn-sm hidden">Buy Me a Coffee ↗</a>
+            <a id="about-link-github" href="https://github.com/greygrudge/BlockForge" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub ↗</a>
+            <a id="about-link-issues" href="https://github.com/greygrudge/BlockForge/issues" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Report Issue ↗</a>
           </div>
         </div>
       </div>
@@ -1462,7 +1304,6 @@
       <div class="files-toolbar" style="margin-bottom:0;">
         <div class="m3-segmented-row" role="tablist" aria-label="About sections">
           <button type="button" id="about-tab-changelog-btn" class="m3-segmented-btn active" data-about-tab="changelog">Changelog</button>
-          <button type="button" id="about-tab-supporters-btn" class="m3-segmented-btn" data-about-tab="supporters">Supporters</button>
           <button type="button" id="about-tab-credits-btn" class="m3-segmented-btn" data-about-tab="credits">Open-Source Credits</button>
         </div>
         <button type="button" id="open-whatsnew-from-about-btn" class="btn btn-secondary btn-sm">View What's New Guide</button>
@@ -1471,17 +1312,6 @@
       <div id="about-changelog-section" class="m3-card">
         <h3 style="margin-top:0;">Platform Release History</h3>
         <div id="about-changelog-list" style="display:flex;flex-direction:column;gap:12px;"></div>
-      </div>
-
-      <div id="about-supporters-section" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-        <div class="m3-card">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-            <svg class="ms-icon ms-icon--error" viewBox="0 0 24 24" fill="currentColor"><path d="m12 21l-1.45-1.3q-2.525-2.275-4.175-3.925T3.75 12.812T2.388 10.4T2 8.15Q2 5.8 3.575 4.225T7.5 2.65q1.3 0 2.475.55T12 4.75q.85-1 2.025-1.55t2.475-.55q2.35 0 3.925 1.575T22 8.15q0 1.15-.387 2.25t-1.363 2.412t-2.625 2.963T13.45 19.7z"/></svg>
-            <h3 style="margin:0;">Project Supporters</h3>
-          </div>
-          <p class="player-sub" style="margin:0;">Huge thank you to everyone supporting MineServe's free, open-source development on Patreon and Buy Me a Coffee.</p>
-        </div>
-        <div id="about-supporters-list" class="m3-table"></div>
       </div>
 
       <div id="about-credits-section" class="m3-card hidden">
@@ -1504,8 +1334,8 @@
   <dialog id="whatsnew-modal" class="m3-dialog-native m3-dialog--lg">
     <div class="modal-header">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/logo.png" alt="MineServe" style="width:28px;height:28px;border-radius:6px;">
-        <h3 id="whatsnew-title" style="margin:0;">What's New in MineServe 2.0</h3>
+        <img src="/logo.png" alt="BlockForge" style="width:28px;height:28px;border-radius:6px;">
+        <h3 id="whatsnew-title" style="margin:0;">What's New in BlockForge 1.0</h3>
         <span id="whatsnew-version-badge" class="status-badge RUNNING">v1.8</span>
       </div>
       <button id="close-whatsnew-modal" class="btn-icon" type="button" aria-label="Close">
@@ -1868,8 +1698,6 @@
           <button type="button" id="share-copy-bedrock-btn" class="btn btn-ghost btn-sm">Copy</button>
         </div>
       </div>
-
-      <p id="share-bedrock-note" class="player-sub hidden" style="margin:8px 0 0;text-align:center;">Bedrock UDP relay over MineServe Cloud requires MineServe Pro.</p>
 
       <div class="share-actions">
         <a id="share-open-bedrock-btn" class="btn btn-primary btn-sm" href="#">Open in Bedrock</a>

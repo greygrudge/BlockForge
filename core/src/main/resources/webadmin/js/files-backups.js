@@ -197,32 +197,12 @@ async function loadBackups() {
         <div class="player-actions">
           <a class="btn btn-secondary btn-sm" href="/api/servers/${state.selectedServerId}/backups/download?file=${encodeURIComponent(b.fileName)}" download>Download</a>
           ${canManageBackups ? `
-            <button class="btn btn-secondary btn-sm backup-cloud-upload-btn" data-file="${escapeHtml(b.fileName)}">Cloud Sync</button>
             <button class="btn btn-ghost btn-sm backup-restore-btn" data-file="${escapeHtml(b.fileName)}">Restore</button>
             <button class="btn btn-danger btn-sm backup-del-btn" data-file="${escapeHtml(b.fileName)}">Delete</button>
           ` : ""}
         </div>
       </div>
     `).join("");
-
-      list.querySelectorAll(".backup-cloud-upload-btn").forEach((b) => {
-        b.addEventListener("click", async () => {
-          b.disabled = true;
-          b.textContent = "Uploading...";
-          try {
-            await apiFetch(`/api/servers/${state.selectedServerId}/backups/cloud/upload`, {
-              method: "POST", body: JSON.stringify({ fileName: b.dataset.file })
-            });
-            showToast("Uploaded to MineServe Cloud");
-            loadCloudBackups();
-          } catch (err) {
-            showToast(err.message, "error");
-          } finally {
-            b.disabled = false;
-            b.textContent = "Cloud Sync";
-          }
-        });
-      });
 
       list.querySelectorAll(".backup-restore-btn").forEach((b) => {
         b.addEventListener("click", async () => {
@@ -265,85 +245,6 @@ async function loadBackups() {
     }
   } catch (e) {
     showToast(e.message, "error");
-  } finally {
-    if (hasPerm("SERVER_BACKUPS_MANAGE")) {
-      loadCloudBackups();
-    }
-  }
-}
-
-async function loadCloudBackups() {
-  if (!state.selectedServerId || !hasPerm("SERVER_BACKUPS_MANAGE")) return;
-  const list = $("cloud-backups-list");
-  const statusEl = $("cloud-backups-status");
-  try {
-    const data = await apiFetch(`/api/servers/${state.selectedServerId}/backups/cloud`);
-    const items = data.backups || [];
-    statusEl.textContent = "Remote encrypted snapshots stored in MineServe Cloud (R2).";
-    if (items.length === 0) {
-      list.innerHTML = `<div class="player-sub" style="padding:14px;">No cloud snapshots for this server yet.</div>`;
-      return;
-    }
-    list.innerHTML = items.map((b) => `
-      <div class="m3-table-row">
-        <div>
-          <div class="mono"><strong>${escapeHtml(b.fileName)}</strong></div>
-          <div class="player-sub mono">${formatSize(b.sizeBytes)} | ${b.createdAtEpochMs ? new Date(b.createdAtEpochMs).toLocaleString() : b.status}</div>
-        </div>
-        <div class="player-actions">
-          <button class="btn btn-secondary btn-sm cloud-restore-btn" data-id="${escapeHtml(b.backupId)}" data-file="${escapeHtml(b.fileName)}">Restore</button>
-          <button class="btn btn-danger btn-sm cloud-del-btn" data-id="${escapeHtml(b.backupId)}">Delete</button>
-        </div>
-      </div>
-    `).join("");
-
-    list.querySelectorAll(".cloud-restore-btn").forEach((b) => {
-      b.addEventListener("click", async () => {
-        const ok = await showConfirmDialog({
-          title: "Restore Cloud Snapshot",
-          message: `Download and restore cloud snapshot "${b.dataset.file}"? Stop the server first.`,
-          confirmText: "Restore"
-        });
-        if (!ok) return;
-        b.disabled = true;
-        b.textContent = "Restoring...";
-        try {
-          await apiFetch(`/api/servers/${state.selectedServerId}/backups/cloud/restore`, {
-            method: "POST", body: JSON.stringify({ backupId: b.dataset.id, fileName: b.dataset.file })
-          });
-          showToast("Cloud snapshot restored");
-        } catch (err) {
-          showToast(err.message, "error");
-        } finally {
-          b.disabled = false;
-          b.textContent = "Restore";
-        }
-      });
-    });
-
-    list.querySelectorAll(".cloud-del-btn").forEach((b) => {
-      b.addEventListener("click", async () => {
-        const ok = await showConfirmDialog({
-          title: "Delete Cloud Snapshot",
-          message: "Delete this cloud snapshot from MineServe Cloud?",
-          confirmText: "Delete",
-          destructive: true
-        });
-        if (!ok) return;
-        try {
-          await apiFetch(`/api/servers/${state.selectedServerId}/backups/cloud/delete`, {
-            method: "POST", body: JSON.stringify({ backupId: b.dataset.id })
-          });
-          showToast("Cloud snapshot deleted");
-          loadCloudBackups();
-        } catch (err) {
-          showToast(err.message, "error");
-        }
-      });
-    });
-  } catch (err) {
-    statusEl.textContent = err.message || "Sign in to MineServe Cloud in the Android app to view remote snapshots.";
-    list.innerHTML = `<div class="player-sub">MineServe Cloud snapshots unavailable.</div>`;
   }
 }
 

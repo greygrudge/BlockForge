@@ -4,11 +4,11 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 COMPOSE_FILE="$REPO_ROOT/packaging/windows-vm/docker-compose.yml"
-export WIN_VM_STORAGE="${WIN_VM_STORAGE:-$HOME/VMs/mineserve-win11}"
+export WIN_VM_STORAGE="${WIN_VM_STORAGE:-$HOME/VMs/blockforge-win11}"
 
 usage() {
   cat <<'EOF'
-MineServe Windows 11 KVM VM Manager (dockurr/windows)
+BlockForge Windows 11 KVM VM Manager (dockurr/windows)
 
 Usage:
   ./scripts/setup_windows_vm.sh <command>
@@ -39,9 +39,9 @@ cmd_up() {
 
 Windows 11 VM is running!
   - Live Browser Viewer (noVNC): http://127.0.0.1:8006
-  - RDP:                         127.0.0.1:3389 (user: mineserve, pass: mineserve)
-  - SSH (after first boot):      ssh -p 2222 mineserve@127.0.0.1
-  - MineServe WebUI (inside VM): http://127.0.0.1:18080
+  - RDP:                         127.0.0.1:3389 (user: blockforge, pass: blockforge)
+  - SSH (after first boot):      ssh -p 2222 blockforge@127.0.0.1
+  - BlockForge WebUI (inside VM): http://127.0.0.1:18080
   - Shared Repo Inside Windows:  \\\\host.lan\\Data
 
 First boot downloads Windows 11 (~5-10 min) and runs oem/bootstrap.ps1 automatically.
@@ -63,13 +63,13 @@ cmd_logs() {
 
 cmd_rdp() {
   if command -v xfreerdp3 >/dev/null 2>&1; then
-    xfreerdp3 /v:127.0.0.1:3389 /u:mineserve /p:mineserve /dynamic-resolution +clipboard &
+    xfreerdp3 /v:127.0.0.1:3389 /u:blockforge /p:blockforge /dynamic-resolution +clipboard &
   elif command -v xfreerdp >/dev/null 2>&1; then
-    xfreerdp /v:127.0.0.1:3389 /u:mineserve /p:mineserve /dynamic-resolution +clipboard &
+    xfreerdp /v:127.0.0.1:3389 /u:blockforge /p:blockforge /dynamic-resolution +clipboard &
   elif command -v remmina >/dev/null 2>&1; then
-    remmina "rdp://mineserve:mineserve@127.0.0.1:3389" &
+    remmina "rdp://blockforge:blockforge@127.0.0.1:3389" &
   else
-    echo "Connect via RDP to 127.0.0.1:3389 (user: mineserve, pass: mineserve) or open http://127.0.0.1:8006"
+    echo "Connect via RDP to 127.0.0.1:3389 (user: blockforge, pass: blockforge) or open http://127.0.0.1:8006"
   fi
 }
 

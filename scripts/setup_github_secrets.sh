@@ -1,28 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# MineServe GitHub Actions Secrets Setup Helper
-# Uploads optional/release signing and publishing secrets to devwithzachary/MineServe via `gh secret set`.
+# BlockForge GitHub Actions Secrets Setup Helper
+# Uploads optional release signing and container registry secrets to greygrudge/BlockForge via `gh secret set`.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_ROOT"
 
-REPO="devwithzachary/MineServe"
+REPO="greygrudge/BlockForge"
 
 usage() {
     cat <<'EOF'
-MineServe GitHub Actions Secrets Setup Helper
+BlockForge GitHub Actions Secrets Setup Helper
 
 Usage:
   ./scripts/setup_github_secrets.sh [options]
 
 Options:
   --android             Upload Android release keystore + key.properties secrets
-  --dockerhub           Upload DOCKERHUB_USERNAME and DOCKERHUB_TOKEN
-  --gpg                 Upload GPG_PRIVATE_KEY, GPG_KEY_ID, and WEB_REPO_PAT for APT/RPM repos
-  --aur                 Upload AUR_SSH_PRIVATE_KEY for AUR mineserve-bin
-  --winget              Upload WINGET_PAT for microsoft/winget-pkgs PRs
+  --dockerhub           Upload DOCKERHUB_USERNAME and DOCKERHUB_TOKEN (optional)
   --all                 Run all setup prompts interactively
   --help, -h            Show this help message
 EOF
@@ -76,45 +73,6 @@ setup_dockerhub() {
     echo "==> Docker Hub secrets uploaded!"
 }
 
-setup_gpg() {
-    local env_file="$SCRIPT_DIR/.gpg-signing.env"
-    if [ ! -f "$env_file" ]; then
-        "$SCRIPT_DIR/publish_apt_rpm_repos.sh" --init-gpg
-    fi
-    # shellcheck disable=SC1090
-    source "$env_file"
-    if [ -z "${MINESERVE_GPG_KEY:-}" ]; then
-        echo "Error: MINESERVE_GPG_KEY missing in $env_file." >&2
-        return 1
-    fi
-    echo "==> Uploading GPG_KEY_ID and GPG_PRIVATE_KEY to $REPO..."
-    printf '%s' "$MINESERVE_GPG_KEY" | gh secret set GPG_KEY_ID --repo "$REPO"
-    gpg --batch --armor --export-secret-keys "$MINESERVE_GPG_KEY" | gh secret set GPG_PRIVATE_KEY --repo "$REPO"
-    read -r -s -p "GitHub PAT with write access to devwithzachary/MineServe-web (WEB_REPO_PAT): " web_pat
-    echo ""
-    printf '%s' "$web_pat" | gh secret set WEB_REPO_PAT --repo "$REPO"
-    echo "==> GPG & MineServe-web secrets uploaded!"
-}
-
-setup_aur() {
-    local default_key="$HOME/.ssh/id_ed25519"
-    read -r -p "Path to AUR SSH private key [$default_key]: " key_path
-    key_path="${key_path:-$default_key}"
-    if [ ! -f "$key_path" ]; then
-        echo "Error: SSH key not found at $key_path." >&2
-        return 1
-    fi
-    gh secret set AUR_SSH_PRIVATE_KEY --repo "$REPO" < "$key_path"
-    echo "==> AUR_SSH_PRIVATE_KEY uploaded!"
-}
-
-setup_winget() {
-    read -r -s -p "GitHub PAT with public_repo scope for Winget PRs (WINGET_PAT): " w_pat
-    echo ""
-    printf '%s' "$w_pat" | gh secret set WINGET_PAT --repo "$REPO"
-    echo "==> WINGET_PAT uploaded!"
-}
-
 if [ $# -eq 0 ]; then
     usage
     exit 0
@@ -126,15 +84,9 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --android)   setup_android; shift ;;
         --dockerhub) setup_dockerhub; shift ;;
-        --gpg)       setup_gpg; shift ;;
-        --aur)       setup_aur; shift ;;
-        --winget)    setup_winget; shift ;;
         --all)
             setup_android
             setup_dockerhub
-            setup_gpg
-            setup_aur
-            setup_winget
             shift
             ;;
         --help|-h)

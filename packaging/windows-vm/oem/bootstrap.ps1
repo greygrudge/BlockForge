@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Continue"
 
-Write-Host "==> Bootstrapping MineServe Windows 11 Build & Test VM..."
-New-Item -ItemType Directory -Force -Path "C:\Build\MineServe" | Out-Null
+Write-Host "==> Bootstrapping BlockForge Windows 11 Build & Test VM..."
+New-Item -ItemType Directory -Force -Path "C:\Build\BlockForge" | Out-Null
 
 # 1. Enable OpenSSH Server so Linux host can trigger builds & tests over localhost:2222
 try {
@@ -16,10 +16,10 @@ try {
     Write-Warning "OpenSSH Server setup warning: $_"
 }
 
-# 2. Open firewall ports for SSH (22), MineServe WebUI (8080), and Minecraft test server (25565)
-netsh advfirewall firewall add rule name="MineServe VM SSH" dir=in action=allow protocol=TCP localport=22 | Out-Null
-netsh advfirewall firewall add rule name="MineServe VM WebUI" dir=in action=allow protocol=TCP localport=8080 | Out-Null
-netsh advfirewall firewall add rule name="MineServe VM Minecraft" dir=in action=allow protocol=TCP localport=25565 | Out-Null
+# 2. Open firewall ports for SSH (22), BlockForge WebUI (8080), and Minecraft test server (25565)
+netsh advfirewall firewall add rule name="BlockForge VM SSH" dir=in action=allow protocol=TCP localport=22 | Out-Null
+netsh advfirewall firewall add rule name="BlockForge VM WebUI" dir=in action=allow protocol=TCP localport=8080 | Out-Null
+netsh advfirewall firewall add rule name="BlockForge VM Minecraft" dir=in action=allow protocol=TCP localport=25565 | Out-Null
 
 # 3. Install Eclipse Temurin JDK 21 and WiX Toolset 3.14 (required by jpackage for .msi/.exe)
 if (Get-Command winget -ErrorAction SilentlyContinue) {

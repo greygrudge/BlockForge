@@ -25,7 +25,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MineServe"
+rootProject.name = "BlockForge"
 include(":core", ":designsystem", ":desktop")
 if (providers.gradleProperty("excludeAndroid").orNull != "true") {
     include(":app")

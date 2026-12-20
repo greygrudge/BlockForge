@@ -1,3 +1,0 @@
-• Multi-User Web Admin & Audit Log: Create Owner, Admin, Moderator, and Viewer accounts with per-server scoping, active session management, and a searchable Audit Log with CSV export.
-• Web UI Upgrades: Real-time SSE live console streaming (2,000-line scrollback), full File Manager (create, rename, upload, download, unzip), Java Runtime Manager, in-place Server Upgrader, and Import Server (.zip).
-• Smart Modpack Filter: Automatically disables client-only mods when importing .mrpack files.

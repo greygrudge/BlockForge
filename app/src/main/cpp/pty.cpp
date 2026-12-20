@@ -16,7 +16,7 @@
 extern "C" {
 
 JNIEXPORT jint JNICALL
-Java_com_devwithzachary_mineserve_engine_PtyNative_createSubprocess(
+Java_io_github_greygrudge_blockforge_engine_PtyNative_createSubprocess(
     JNIEnv *env,
     jobject thiz,
     jstring cmdPath,
@@ -139,7 +139,7 @@ Java_com_devwithzachary_mineserve_engine_PtyNative_createSubprocess(
 }
 
 JNIEXPORT void JNICALL
-Java_com_devwithzachary_mineserve_engine_PtyNative_setPtyWindowSize(
+Java_io_github_greygrudge_blockforge_engine_PtyNative_setPtyWindowSize(
     JNIEnv *env,
     jobject thiz,
     jint masterFd,
@@ -154,7 +154,7 @@ Java_com_devwithzachary_mineserve_engine_PtyNative_setPtyWindowSize(
 }
 
 JNIEXPORT void JNICALL
-Java_com_devwithzachary_mineserve_engine_PtyNative_closeFd(
+Java_io_github_greygrudge_blockforge_engine_PtyNative_closeFd(
     JNIEnv *env,
     jobject thiz,
     jint masterFd) {
@@ -164,7 +164,7 @@ Java_com_devwithzachary_mineserve_engine_PtyNative_closeFd(
 }
 
 JNIEXPORT jint JNICALL
-Java_com_devwithzachary_mineserve_engine_PtyNative_waitForProcess(
+Java_io_github_greygrudge_blockforge_engine_PtyNative_waitForProcess(
     JNIEnv *env,
     jobject thiz,
     jint pid) {

@@ -1,14 +1,14 @@
 services:
   windows:
     image: dockurr/windows
-    container_name: mineserve-win11
+    container_name: blockforge-win11
     environment:
       VERSION: "11"
       RAM_SIZE: "8G"
       CPU_CORES: "6"
       DISK_SIZE: "64G"
-      USERNAME: "mineserve"
-      PASSWORD: "mineserve"
+      USERNAME: "blockforge"
+      PASSWORD: "blockforge"
     devices:
       - /dev/kvm
     cap_add:
@@ -21,7 +21,7 @@ services:
       - "127.0.0.1:18080:8080"
       - "127.0.0.1:25566:25565"
     volumes:
-      - "${WIN_VM_STORAGE:-$HOME/VMs/mineserve-win11}:/storage"
+      - "${WIN_VM_STORAGE:-$HOME/VMs/blockforge-win11}:/storage"
       - "../..:/data"
       - "./oem:/oem"
     stop_grace_period: 2m

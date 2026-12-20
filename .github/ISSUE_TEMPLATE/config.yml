@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/greygrudge/BlockForge/security/advisories/new
+    about: Please report security issues privately rather than in public issues.
+  - name: Roadmap (v1.1+)
+    url: https://github.com/greygrudge/BlockForge/blob/main/ROADMAP.md
+    about: Check whether a feature is already planned for an upcoming release.

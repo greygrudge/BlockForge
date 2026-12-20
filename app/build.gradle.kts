@@ -6,22 +6,17 @@ plugins {
   alias(libs.plugins.kotlin.serialization)
 }
 
-val isPlayStoreBuild = (project.findProperty("playStoreBuild") as? String)?.toBoolean() ?: false
-val forceProdCloud = (project.findProperty("useProdCloud") as? String)?.toBoolean() ?: false
-
 android {
-    namespace = "com.devwithzachary.mineserve"
+    namespace = "io.github.greygrudge.blockforge"
     compileSdk = 36
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.devwithzachary.mineserve"
+        applicationId = "io.github.greygrudge.blockforge"
         minSdk = 23
         targetSdk = 36
-        versionCode = 22
-        versionName = "2.0.2"
-        buildConfigField("boolean", "IS_PLAY_STORE", isPlayStoreBuild.toString())
-        buildConfigField("boolean", "FORCE_PROD_CLOUD", forceProdCloud.toString())
+        versionCode = 1
+        versionName = "1.0.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -60,24 +55,13 @@ android {
                     signingConfig = releaseConfig
                 }
             }
-            val proguardRuleFiles = mutableListOf<Any>(
+            proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            if (isPlayStoreBuild) {
-                proguardRuleFiles.add("proguard-playstore.pro")
-            }
-            proguardFiles(*proguardRuleFiles.toTypedArray())
         }
     }
 
-    sourceSets {
-        getByName("main") {
-            val variantSrcDir = if (isPlayStoreBuild) "src/playstore/java" else "src/foss/java"
-            java.directories.add(variantSrcDir)
-            kotlin.directories.add(variantSrcDir)
-        }
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
@@ -143,10 +127,6 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.coil.compose)
   implementation(libs.coil.network.okhttp)
-  if (isPlayStoreBuild) {
-    // Kept inline so F-Droid prebuild strips proprietary billing coordinates from this file.
-    implementation("com.android.billingclient:billing-ktx:9.2.1")
-  }
 
   // Tooling
   debugImplementation(libs.androidx.compose.ui.tooling)

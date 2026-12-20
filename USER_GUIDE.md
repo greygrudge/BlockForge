@@ -1,6 +1,6 @@
-# MineServe User Guide
+# BlockForge User Guide
 
-Welcome to the complete **MineServe User Guide**. This guide covers installation, server creation, the 6-tab workspace, multiplayer networking, backups, automation, Web Remote Admin, CLI flags, diagnostics, and building from source across **Android**, **Linux**, **macOS**, **Windows**, and **Docker**.
+Welcome to the complete **BlockForge User Guide**. This guide covers installation, server creation, the 6-tab workspace, multiplayer networking, backups, automation, Web Remote Admin, CLI flags, diagnostics, and building from source across **Android**, **Linux**, **macOS**, **Windows**, and **Docker**.
 
 ---
 
@@ -33,9 +33,9 @@ Welcome to the complete **MineServe User Guide**. This guide covers installation
 | Platform | Status | Execution Engine | Default Data Directory | Bedrock BDS | System Tray / Service | Firewall Check |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Android** (`arm64-v8a`, `x86_64`) | Stable | Rootless PRoot + Ubuntu 24.04 + PTY | App internal storage | Yes (native `x86_64`, QEMU on `arm64`) | Foreground Service + Tile + Widget | Android OS |
-| **Linux** (`x86_64`, `aarch64`) | Stable | Native `ProcessBuilder` | `~/.local/share/mineserve` | Yes (`bedrock_server`) | KDE/Wayland D-Bus SNI + `systemd` | `ufw`, `firewalld`, `nftables`, `iptables` |
-| **macOS** (`arm64`, `x64`) | Stable | Native `ProcessBuilder` | `~/Library/Application Support/MineServe` | Use Paper + GeyserMC | Native AWT Menu Bar + `launchd` `.plist` | `socketfilterfw` |
-| **Windows** (`x64`) | Stable | Native `ProcessBuilder` | `%APPDATA%\MineServe` | Yes (`bedrock_server.exe`) | System Tray + Startup `.bat` | Windows Defender (`netsh advfirewall`) |
+| **Linux** (`x86_64`, `aarch64`) | Stable | Native `ProcessBuilder` | `~/.local/share/blockforge` | Yes (`bedrock_server`) | KDE/Wayland D-Bus SNI + `systemd` | `ufw`, `firewalld`, `nftables`, `iptables` |
+| **macOS** (`arm64`, `x64`) | Stable | Native `ProcessBuilder` | `~/Library/Application Support/BlockForge` | Use Paper + GeyserMC | Native AWT Menu Bar + `launchd` `.plist` | `socketfilterfw` |
+| **Windows** (`x64`) | Stable | Native `ProcessBuilder` | `%APPDATA%\BlockForge` | Yes (`bedrock_server.exe`) | System Tray + Startup `.bat` | Windows Defender (`netsh advfirewall`) |
 | **Docker** (`amd64`, `arm64`) | Stable | Web-Only Container | `/data` (Volume) | Yes (`bedrock_server`) | Container `--headless` | Host/Docker port mapping |
 
 ---
@@ -44,18 +44,16 @@ Welcome to the complete **MineServe User Guide**. This guide covers installation
 
 ### Android (100% Rootless)
 
-**Requirements:** Android 8.0+ (API 26+), 4 GB+ RAM (6 to 8 GB+ recommended for modded servers), ~1.5 GB free internal storage.
+**Requirements:** Android 6.0+ (API 23+), 4 GB+ RAM (6 to 8 GB+ recommended for modded servers), ~1.5 GB free internal storage.
 
 1. **Install:**
-   - **Google Play Store**: [MineServe on Google Play](https://play.google.com/store/apps/details?id=com.devwithzachary.mineserve)
-   - **GitHub Releases**: Download `MineServe-<version>-release.apk` from [GitHub Releases](https://github.com/devwithzachary/MineServe/releases/latest)
-   - **F-Droid**: Listing in progress (`com.devwithzachary.mineserve`).
+   - **GitHub Releases**: Download `BlockForge-<version>-release.apk` from [GitHub Releases](https://github.com/greygrudge/BlockForge/releases/latest) (package ID `io.github.greygrudge.blockforge`).
 2. **First-Run Setup:**
-   - On first launch, MineServe downloads and extracts a minimal rootless Ubuntu rootfs inside PRoot and installs **OpenJDK 21 LTS** (or lets you import a local rootfs `.tar.gz` archive for offline setup).
+   - On first launch, BlockForge downloads and extracts a minimal rootless Ubuntu rootfs inside PRoot and installs **OpenJDK 21 LTS** (or lets you import a local rootfs `.tar.gz` archive for offline setup).
    - Grant **Notification** permission so the foreground service can display live TPS/player counts and Quick Actions.
    - Set **Battery Usage** to **Unrestricted** in Android App Info so the OS does not kill running worlds in the background.
 3. **Android Integrations:**
-   - **Quick Settings Tile**: Add the **MineServe** tile to your notification shade to view status and start/stop your primary server with one tap.
+   - **Quick Settings Tile**: Add the **BlockForge** tile to your notification shade to view status and start/stop your primary server with one tap.
    - **Home Screen Widget**: Resizeable widget showing status, player count, memory usage, and 1-tap Start/Stop.
    - **Battery & Thermal Safeguards**: Configure automatic server shutdown in **App Settings -> Safeguards** when battery drops below 10%, 15%, or 20% (while unplugged) or temperature exceeds 42 C, 45 C, or 48 C.
 
@@ -63,49 +61,37 @@ Welcome to the complete **MineServe User Guide**. This guide covers installation
 
 ### Linux (Desktop GUI & Web-Only Mode)
 
-#### 1-Line Universal Installer (`install.sh`)
+#### Installer Script (`install.sh`)
 
 ```bash
-# Desktop GUI + CLI (auto-detects .deb / .pkg.tar.zst / tar.gz)
-curl -fsSL https://mineserve.app/install.sh | bash
+# Desktop GUI + CLI
+curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash
 
 # Web-Only Mode (installs + enables/starts systemd service, default port 8080)
-curl -fsSL https://mineserve.app/install.sh | bash -s -- --headless
+curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash -s -- --headless
 
-# Rootless User Install (installs to ~/.local/opt/mineserve without sudo)
-curl -fsSL https://mineserve.app/install.sh | bash -s -- --user
+# Rootless User Install (installs to ~/.local/opt/blockforge without sudo)
+curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash -s -- --user
 
-# Uninstall (keeps server worlds in ~/.local/share/mineserve)
-curl -fsSL https://mineserve.app/install.sh | bash -s -- --uninstall
+# Uninstall (keeps server worlds in ~/.local/share/blockforge)
+curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash -s -- --uninstall
 ```
 
-#### GPG-Signed APT & RPM Repositories
-
-- **Debian / Ubuntu (`apt`):**
-  ```bash
-  curl -fsSL https://mineserve.app/apt/mineserve-archive-keyring.gpg | sudo tee /usr/share/keyrings/mineserve-archive-keyring.gpg >/dev/null
-  echo "deb [arch=amd64 signed-by=/usr/share/keyrings/mineserve-archive-keyring.gpg] https://mineserve.app/apt stable main" | sudo tee /etc/apt/sources.list.d/mineserve.list >/dev/null
-  sudo apt-get update && sudo apt-get install mineserve
-  ```
-- **Fedora / RHEL (`dnf`):**
-  ```bash
-  sudo curl -fsSL https://mineserve.app/rpm/mineserve.repo -o /etc/yum.repos.d/mineserve.repo
-  sudo dnf install mineserve
-  ```
+> **Legacy Data Migration:** On first launch, BlockForge automatically copies existing user data (worlds, server configs, users, macros) from legacy `MineServe` directories on Linux, macOS, and Windows without modifying the original directory or copying old cloud credentials.
 
 #### Direct Package Downloads
 
 | Format | Target Systems | Install / Run Command |
 | :--- | :--- | :--- |
-| `.deb` | Debian, Ubuntu, Mint, Pop!_OS (`amd64`) | `sudo apt install ./MineServe-<ver>-linux-amd64.deb` |
-| `.rpm` | Fedora, RHEL, Rocky, Alma (`x86_64`) | `sudo dnf install ./MineServe-<ver>-linux-x86_64.rpm` |
-| `.pkg.tar.zst` | Arch Linux, CachyOS, Manjaro, EndeavourOS | `sudo pacman -U mineserve-<ver>-1-x86_64.pkg.tar.zst` |
-| `.AppImage` | Universal portable Desktop GUI | `chmod +x MineServe-<ver>-linux-x86_64.AppImage && ./MineServe-<ver>-linux-x86_64.AppImage` |
-| Self-contained `.tar.gz` | Any `x86_64` distro (bundled JRE) | `tar -xzf MineServe-<ver>-linux-x64.tar.gz && cd MineServe-<ver>-linux-x64 && sudo ./install.sh` |
-| Portable `.tar.gz` (No JRE) | Any Linux with Java 21+ (`x86_64` / `aarch64`) | `tar -xzf MineServe-<ver>-linux-portable-nojre.tar.gz` |
+| `.deb` | Debian, Ubuntu, Mint, Pop!_OS (`amd64`) | `sudo apt install ./BlockForge-<ver>-linux-amd64.deb` |
+| `.rpm` | Fedora, RHEL, Rocky, Alma (`x86_64`) | `sudo dnf install ./BlockForge-<ver>-linux-x86_64.rpm` |
+| `.pkg.tar.zst` | Arch Linux, CachyOS, Manjaro, EndeavourOS | `sudo pacman -U blockforge-<ver>-1-x86_64.pkg.tar.zst` |
+| `.AppImage` | Universal portable Desktop GUI | `chmod +x BlockForge-<ver>-linux-x86_64.AppImage && ./BlockForge-<ver>-linux-x86_64.AppImage` |
+| Self-contained `.tar.gz` | Any `x86_64` distro (bundled JRE) | `tar -xzf BlockForge-<ver>-linux-x64.tar.gz && cd BlockForge-<ver>-linux-x64 && sudo ./install.sh` |
+| Portable `.tar.gz` (No JRE) | Any Linux with Java 21+ (`x86_64` / `aarch64`) | `tar -xzf BlockForge-<ver>-linux-portable-nojre.tar.gz` |
 
 #### Linux Desktop Tips
-- **System Tray (KDE Plasma / Wayland & X11):** Closing the window while a server is running minimizes MineServe to the tray. Left-click restores the window; right-click opens quick actions.
+- **System Tray (KDE Plasma / Wayland & X11):** Closing the window while a server is running minimizes BlockForge to the tray. Left-click restores the window; right-click opens quick actions.
 - **HiDPI Fractional Scaling:** Adjust UI scaling (`100%` to `175%`) in **App Settings -> Appearance & Host** if running on high-resolution Wayland displays.
 - **Custom Data & Java Directories:** Override Server Data and Java Runtimes directories in **App Settings -> Appearance & Web** (when no servers are running).
 
@@ -113,17 +99,17 @@ curl -fsSL https://mineserve.app/install.sh | bash -s -- --uninstall
 
 ### macOS (Apple Silicon & Intel)
 
-1. Download `MineServe-<ver>-macos-arm64.dmg` (Apple Silicon) or `MineServe-<ver>-macos-x64.dmg` (Intel) from [GitHub Releases](https://github.com/devwithzachary/MineServe/releases), or use the portable `.tar.gz`.
-2. Drag **MineServe.app** into `/Applications`.
-3. **Gatekeeper Notice:** Open-source `.dmg` builds are currently unsigned. If macOS warns *"Apple could not verify MineServe"*, either:
+1. Download `BlockForge-<ver>-macos-arm64.dmg` (Apple Silicon) or `BlockForge-<ver>-macos-x64.dmg` (Intel) from [GitHub Releases](https://github.com/greygrudge/BlockForge/releases), or use the portable `.tar.gz`.
+2. Drag **BlockForge.app** into `/Applications`.
+3. **Gatekeeper Notice:** Open-source `.dmg` builds are currently unsigned. If macOS warns *"Apple could not verify BlockForge"*, either:
    - Open **System Settings -> Privacy & Security -> Open Anyway**, or
    - Run in Terminal:
      ```bash
-     xattr -dr com.apple.quarantine /Applications/MineServe.app
+     xattr -dr com.apple.quarantine /Applications/BlockForge.app
      ```
 4. **Web-Only Mode on macOS:**
    ```bash
-   /Applications/MineServe.app/Contents/MacOS/MineServe --headless
+   /Applications/BlockForge.app/Contents/MacOS/BlockForge --headless
    ```
    Or generate a `launchd` `.plist` template from **App Settings** / `--print-service`.
 5. **Bedrock on macOS:** Mojang does not publish a native macOS `bedrock_server` binary. Use **Bedrock (Geyser)** (`Paper + GeyserMC`) in Step 1 of Create Server to host Bedrock + Java cross-play on macOS.
@@ -132,42 +118,41 @@ curl -fsSL https://mineserve.app/install.sh | bash -s -- --uninstall
 
 ### Windows (x64)
 
-1. Download from [GitHub Releases](https://github.com/devwithzachary/MineServe/releases):
-   - `MineServe-<ver>-windows-x64.msi` (recommended installer)
-   - `MineServe-<ver>-windows-x64.exe` (installer executable)
-   - `MineServe-<ver>-windows-x64-portable.zip` (portable launcher with `bin\mineserve.bat`)
-   - **Winget**: `winget install DevWithZachary.MineServe`
+1. Download from [GitHub Releases](https://github.com/greygrudge/BlockForge/releases):
+   - `BlockForge-<ver>-windows-x64.msi` (recommended installer)
+   - `BlockForge-<ver>-windows-x64.exe` (installer executable)
+   - `BlockForge-<ver>-windows-x64-portable.zip` (portable launcher with `bin\blockforge.bat`)
 2. **SmartScreen Notice:** Open-source Windows installers are currently unsigned. Click **More info -> Run anyway** if Windows Defender SmartScreen prompts.
-3. **Web-Only Mode on Windows:** Run `bin\mineserve.bat --headless` from the extracted portable `.zip` (or the installed binary with `--headless`).
-4. **Windows Defender Firewall:** When starting a server, MineServe checks `netsh advfirewall` rules and warns in the header if the server port is blocked for inbound LAN/WAN traffic.
+3. **Web-Only Mode on Windows:** Run `bin\blockforge.bat --headless` from the extracted portable `.zip` (or the installed binary with `--headless`).
+4. **Windows Defender Firewall:** When starting a server, BlockForge checks `netsh advfirewall` rules and warns in the header if the server port is blocked for inbound LAN/WAN traffic.
 
 ---
 
 ### Docker & Docker Compose
 
-Official multi-arch (`linux/amd64` and `linux/arm64`) Web-Only Mode images are published to `ghcr.io/devwithzachary/mineserve` (and Docker Hub).
+Official multi-arch (`linux/amd64` and `linux/arm64`) Web-Only Mode images are published to `ghcr.io/greygrudge/blockforge`.
 
 ```bash
 docker run -d \
-  --name mineserve \
+  --name blockforge \
   -p 8080:8080/tcp \
   -p 8081:8081/tcp \
   -p 25565:25565/tcp \
   -p 25565:25565/udp \
   -p 19132:19132/udp \
-  -v mineserve-data:/data \
-  ghcr.io/devwithzachary/mineserve:latest
+  -v blockforge-data:/data \
+  ghcr.io/greygrudge/blockforge:latest
 ```
 
 Or use `docker compose up -d` with [docker-compose.yml](docker-compose.yml).
 
 - **Initial Admin Password:** View the generated `admin` password on first boot:
   ```bash
-  docker logs mineserve | head -n 40
+  docker logs blockforge | head -n 40
   ```
 - **Reset Admin Password:**
   ```bash
-  docker exec -it mineserve mineserve --data-dir /data --reset-admin
+  docker exec -it blockforge blockforge --data-dir /data --reset-admin
   ```
 
 ---
@@ -203,7 +188,7 @@ Across Android, Desktop, and Web Remote Admin, creating a server follows two ste
 
 ### Isolated OpenJDK Runtimes (`8`, `17`, `21`, `25`)
 
-MineServe downloads and isolates Adoptium Temurin OpenJDK runtimes automatically per server version, and lets you switch a server's Java version manually in **Management**. On Apple Silicon macOS, Java 8 falls back cleanly to x64 under Rosetta when needed.
+BlockForge downloads and isolates Adoptium Temurin OpenJDK runtimes automatically per server version, and lets you switch a server's Java version manually in **Management**. On Apple Silicon macOS, Java 8 falls back cleanly to x64 under Rosetta when needed.
 
 ---
 
@@ -238,12 +223,11 @@ Desktop and Web Remote Admin share an identical 6-tab server workspace (Android 
 - **Core Settings & In-Place Upgrader:** Edit `server.properties`, custom JVM flags, Java runtime version, auto-start on boot, or upgrade server software in place with an automatic pre-upgrade backup.
 - **Public Multiplayer Networking:**
   - **UPnP & NAT-PMP:** Pure-Kotlin router port mapping (TCP/UDP) for direct WAN IP connections.
-  - **Public Tunnels:** Built-in `bore.pub`, Custom Bore relay, standalone `Playit.gg` (`v0.15.26`), and **MineServe Cloud** (`*.play.mineserve.app` / Pro `*.playms.uk` across US East, EU West, EU Central, Asia Pacific, plus companion `*.panel.mineserve.app` remote Web Admin relay).
+  - **Public Tunnels:** Built-in `bore.pub`, Custom Bore relay, and standalone `Playit.gg` (`v0.15.26`).
 - **Backups & Off-Device Cloud Sync:**
   - Create local World or Full Server `.zip` backups with retention cleanup, restore, or download.
   - **WebDAV / Nextcloud:** Configure endpoint, credentials, and remote folder path, run **Test Connection**, trigger **Sync Latest**, or enable **Auto-Sync Backups**.
   - **Android SAF:** Bind any Android document tree folder (Google Drive, Nextcloud, SD card).
-  - **MineServe Cloud (R2):** Optional encrypted cloud snapshots with auto-sync, restore, and delete.
 - **Automation & Discord Bridge:**
   - **Scheduled Tasks:** Cron or interval-based World Backups, Full Backups, Restarts, Broadcasts, and Custom Commands.
   - **Idle Auto-Shutdown & Auto-Wake on Ping:** Stops idle servers after a configurable timeout and listens on the game port (Java TCP SLP & Bedrock RakNet UDP) to show a waking MOTD and cold-boot the server when a player connects.
@@ -254,11 +238,11 @@ Desktop and Web Remote Admin share an identical 6-tab server workspace (Android 
 
 ## 5. Web Remote Admin, Multi-User RBAC & Audit Logs
 
-MineServe includes a zero-dependency embedded HTTP Web Remote Admin server on port `8080` (available on Android, Desktop GUI, and `--headless` mode).
+BlockForge includes a zero-dependency embedded HTTP Web Remote Admin server on port `8080` (available on Android, Desktop GUI, and `--headless` mode).
 
 - **Offline-Ready M3 WebUI:** Serves self-hosted `.woff2` fonts (`Plus Jakarta Sans`, `JetBrains Mono`, `Material Symbols Rounded`), Light/Dark themes, and native `<dialog>` modals with zero internet dependency on LAN.
 - **Multi-User RBAC:**
-  - **Owner:** Full host, user, session, server, and billing/cloud control.
+  - **Owner:** Full host, user, session, server, and configuration control.
   - **Admin:** Full server management and file/backup/plugin access (optional per-server scoping).
   - **Moderator:** Start/stop/restart servers, console commands, player moderation.
   - **Viewer:** Read-only status, console, and telemetry inspection.
@@ -269,7 +253,7 @@ MineServe includes a zero-dependency embedded HTTP Web Remote Admin server on po
 ## 6. Desktop CLI Reference
 
 ```text
-Usage: mineserve [options]
+Usage: blockforge [options]
 
 Options:
   --headless                 Run in Web-Only Mode (Web Admin panel only, no desktop window)
@@ -277,7 +261,7 @@ Options:
   --verbose, -v              Stream live Minecraft server console output directly to stdout
   --port <port>              Set the Web Remote Admin HTTP port (default: 8080)
   --bind <address>           Set the Web Remote Admin bind address (default: 0.0.0.0)
-  --data-dir <path>          Set the MineServe data directory
+  --data-dir <path>          Set the BlockForge data directory
   --reset-admin [password]   Reset the OWNER 'admin' account password (generates one if omitted)
   --reset-password <user>    Reset the password for a specific Web Admin username
   --print-service            Output a ready-to-use systemd / launchd / startup service template
@@ -290,19 +274,19 @@ Options:
 
 ### Diagnostics & Self-Test
 Open **App Settings -> Diagnostics** (or WebUI Host Tools -> Diagnostics) to:
-- View filtered MineServe logs with automatic **redaction** of JWTs, Discord webhooks, Playit secrets, WebDAV passwords, and public IPs.
-- Run a **5-point Network Self-Test** (LAN/gateway, DNS resolution, Bore/Playit TCP reachability, MineServe Cloud `/health`, and UPnP discovery).
-- Export a sanitized `.zip` diagnostic bundle for Discord support or GitHub Issues.
+- View filtered BlockForge logs with automatic **redaction** of JWTs, Discord webhooks, Playit secrets, WebDAV passwords, and public IPs.
+- Run a **Network Self-Test** (LAN/gateway, DNS resolution via `api.modrinth.com`, Bore/Playit TCP reachability, and UPnP discovery).
+- Export a sanitized `.zip` diagnostic bundle for GitHub Issues.
 
 ### Architecture Overview
 
 ```mermaid
 flowchart TD
     subgraph SharedCore["Shared Multiplatform Core (:core & :designsystem)"]
-        Models["ServerConfig · MineServeAboutData · MineServeWhatsNewCatalog"]
+        Models["ServerConfig · BlockForgeAboutData · BlockForgeWhatsNewCatalog"]
         Auth["WebSessionManager (Multi-User RBAC + Audit Log)"]
         Engines["BoreProtocolSupport · ServerModFilter · WorldPregenManager · CrashLogAnalyzer · StandbyPingManager"]
-        Theme["MineServeTheme (Obsidian & Ore M3 Tokens)"]
+        Theme["BlockForge Theme (Slate & Molten Amber M3 Tokens)"]
     end
 
     subgraph AndroidApp["Android App (:app)"]
@@ -333,7 +317,7 @@ flowchart TD
 ### Prerequisites
 - **JDK 21** (Eclipse Temurin OpenJDK 21 recommended)
 - **Android SDK** (API 36) & **Android NDK** (`28.2.13676358`) for `:app`
-- **Docker** (optional, for F-Droid reproducible Android builds, Fedora `.rpm`, and multi-arch container images)
+- **Docker** (optional, for reproducible Android builds, Fedora `.rpm`, and multi-arch container images)
 
 ### Commands
 
@@ -352,7 +336,6 @@ flowchart TD
 
 # Build & deploy Android Debug APK to a connected device
 ./scripts/build_native_libs.sh
-./scripts/fetch_rootfs.sh
 ./gradlew installDebug
 
 # Build all platform release artifacts locally

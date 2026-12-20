@@ -3,17 +3,18 @@ name: Release
 on:
   push:
     tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
       - '[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Release version or tag (e.g. 1.9.0-BETA or 1.9.0)'
+        description: 'Release version or tag (e.g. 1.0.0 or 1.1.0-BETA)'
         required: true
         type: string
       prerelease:
         description: 'Mark as pre-release (auto-true when version contains "-")'
         required: false
-        default: true
+        default: false
         type: boolean
 
 permissions:
@@ -37,6 +38,7 @@ jobs:
           else
             VER="${GITHUB_REF_NAME}"
           fi
+          VER="${VER#v}"
           if [[ "$VER" == *-* ]] || [ "${{ inputs.prerelease }}" = "true" ]; then
             PRE="true"
           else
@@ -47,7 +49,7 @@ jobs:
           echo "Resolved release: version=$VER prerelease=$PRE"
 
   build-android:
-    name: Build Android APK & Play Store AAB
+    name: Build Android APK
     runs-on: ubuntu-24.04
     needs: meta
     steps:
@@ -86,10 +88,10 @@ jobs:
           EOF
             echo "Android release signing configured."
           else
-            echo "ANDROID_KEYSTORE_BASE64 secret not set; building unsigned test artifacts."
+            echo "ANDROID_KEYSTORE_BASE64 secret not set; building unsigned release APK."
           fi
 
-      - name: Run F-Droid reproducible Android release build
+      - name: Run reproducible Android release build
         env:
           RELEASE_VERSION: ${{ needs.meta.outputs.version }}
         run: ./scripts/build_release_linux.sh
@@ -105,9 +107,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: android-artifacts
-          path: |
-            release/*.apk
-            release/*.aab
+          path: release/*.apk
 
   build-linux:
     name: Build Linux Packages
@@ -173,9 +173,9 @@ jobs:
           mkdir -p release
           DMG_FILE=$(find desktop/build/compose/binaries/main/dmg -maxdepth 1 -name '*.dmg' | head -n 1)
           if [ -n "$DMG_FILE" ]; then
-            cp "$DMG_FILE" "release/MineServe-${RELEASE_VERSION}-macos-${TARGET_ARCH}.dmg"
+            cp "$DMG_FILE" "release/BlockForge-${RELEASE_VERSION}-macos-${TARGET_ARCH}.dmg"
           fi
-          tar -C desktop/build/install/desktop -czf "release/MineServe-${RELEASE_VERSION}-macos-${TARGET_ARCH}-portable.tar.gz" .
+          tar -C desktop/build/install/desktop -czf "release/BlockForge-${RELEASE_VERSION}-macos-${TARGET_ARCH}-portable.tar.gz" .
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v7
@@ -224,10 +224,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Force -Path release | Out-Null
           $msi = Get-ChildItem desktop\build\compose\binaries\main\msi\*.msi | Select-Object -First 1
-          if ($msi) { Copy-Item $msi.FullName "release\MineServe-$env:RELEASE_VERSION-windows-x64.msi" }
+          if ($msi) { Copy-Item $msi.FullName "release\BlockForge-$env:RELEASE_VERSION-windows-x64.msi" }
           $exe = Get-ChildItem desktop\build\compose\binaries\main\exe\*.exe | Select-Object -First 1
-          if ($exe) { Copy-Item $exe.FullName "release\MineServe-$env:RELEASE_VERSION-windows-x64.exe" }
-          Compress-Archive -Path "desktop\build\install\desktop\*" -DestinationPath "release\MineServe-$env:RELEASE_VERSION-windows-x64-portable.zip" -Force
+          if ($exe) { Copy-Item $exe.FullName "release\BlockForge-$env:RELEASE_VERSION-windows-x64.exe" }
+          Compress-Archive -Path "desktop\build\install\desktop\*" -DestinationPath "release\BlockForge-$env:RELEASE_VERSION-windows-x64-portable.zip" -Force
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7
@@ -270,7 +270,7 @@ jobs:
         run: |
           {
             if [ "$IS_PRERELEASE" = "true" ]; then
-              echo "> **Pre-Release Build (\`${RELEASE_VERSION}\`)**: Automated end-to-end release test build across Android, Linux, macOS (Beta), and Windows (Beta)."
+              echo "> **Pre-Release Build (\`${RELEASE_VERSION}\`)**: Automated release build across Android, Linux, macOS, and Windows."
               echo ""
             fi
             awk '/^## \[/{if (found) exit; found=1; next} found{print}' CHANGELOG.md
@@ -279,8 +279,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ needs.meta.outputs.version }}
-          name: ${{ needs.meta.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          name: BlockForge v${{ needs.meta.outputs.version }}
           prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
           body_path: release_notes.md
           files: release/*
@@ -341,9 +341,9 @@ jobs:
           if [ "$IS_PRERELEASE" = "true" ]; then
             SECONDARY_TAG="beta"
           fi
-          TAGS="ghcr.io/devwithzachary/mineserve:${RELEASE_VERSION},ghcr.io/devwithzachary/mineserve:${SECONDARY_TAG}"
+          TAGS="ghcr.io/greygrudge/blockforge:${RELEASE_VERSION},ghcr.io/greygrudge/blockforge:${SECONDARY_TAG}"
           if [ "$DOCKERHUB_ENABLED" = "true" ] && [ -n "$DOCKERHUB_USER" ]; then
-            TAGS="${TAGS},docker.io/${DOCKERHUB_USER}/mineserve:${RELEASE_VERSION},docker.io/${DOCKERHUB_USER}/mineserve:${SECONDARY_TAG}"
+            TAGS="${TAGS},docker.io/${DOCKERHUB_USER}/blockforge:${RELEASE_VERSION},docker.io/${DOCKERHUB_USER}/blockforge:${SECONDARY_TAG}"
           fi
           echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
 
@@ -354,147 +354,3 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.tags.outputs.tags }}
-
-  publish-apt-rpm:
-    name: Publish Signed APT & RPM Repos
-    runs-on: ubuntu-24.04
-    needs:
-      - meta
-      - publish-release
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Download Linux artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: linux-artifacts
-          path: release
-
-      - name: Stage or publish GPG-signed APT & RPM repos
-        id: apt_rpm
-        shell: bash
-        env:
-          RELEASE_VERSION: ${{ needs.meta.outputs.version }}
-          IS_PRERELEASE: ${{ needs.meta.outputs.is_prerelease }}
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_KEY_ID: ${{ secrets.GPG_KEY_ID }}
-          WEB_REPO_PAT: ${{ secrets.WEB_REPO_PAT }}
-        run: |
-          if [ "$IS_PRERELEASE" = "false" ] && [ -n "$GPG_PRIVATE_KEY" ] && [ -n "$GPG_KEY_ID" ] && [ -n "$WEB_REPO_PAT" ]; then
-            echo "$GPG_PRIVATE_KEY" | gpg --batch --import
-            git clone "https://x-access-token:${WEB_REPO_PAT}@github.com/devwithzachary/MineServe-web.git" web-repo
-            ./scripts/publish_apt_rpm_repos.sh --gpg-key "$GPG_KEY_ID" --version "$RELEASE_VERSION" --web-dir "$PWD/web-repo"
-            cd web-repo
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add apt rpm
-            if ! git diff --cached --quiet; then
-              git commit -m "Update APT & RPM repositories for MineServe v${RELEASE_VERSION}"
-              git push origin HEAD
-            fi
-            echo "dry_run=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "Running dry-run APT & RPM verification with ephemeral GPG key..."
-            gpg --batch --passphrase '' --quick-gen-key "MineServe Test Key <test@mineserve.app>" rsa3072 sign 1d
-            TEST_KEY=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')
-            ./scripts/publish_apt_rpm_repos.sh --dry-run --gpg-key "$TEST_KEY" --version "$RELEASE_VERSION"
-            echo "dry_run=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Upload staged APT & RPM repo artifact (on dry-run)
-        if: steps.apt_rpm.outputs.dry_run == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: apt-rpm-staging
-          path: release/repo-staging
-
-  publish-aur:
-    name: Stage / Publish AUR (mineserve-bin)
-    runs-on: ubuntu-24.04
-    needs:
-      - meta
-      - publish-release
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Download Linux artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: linux-artifacts
-          path: release
-
-      - name: Stage or publish AUR mineserve-bin
-        shell: bash
-        env:
-          RELEASE_VERSION: ${{ needs.meta.outputs.version }}
-          IS_PRERELEASE: ${{ needs.meta.outputs.is_prerelease }}
-          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
-        run: |
-          if [ "$IS_PRERELEASE" = "false" ] && [ -n "$AUR_SSH_PRIVATE_KEY" ]; then
-            mkdir -p ~/.ssh
-            chmod 700 ~/.ssh
-            printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-            chmod 600 ~/.ssh/id_ed25519
-            ssh-keyscan -H aur.archlinux.org >> ~/.ssh/known_hosts
-            git config --global user.name "Zachary Powell"
-            git config --global user.email "zachary@zpweb.site"
-            ./scripts/publish_aur.sh --push --version "$RELEASE_VERSION"
-          else
-            ./scripts/publish_aur.sh --stage-only --version "$RELEASE_VERSION"
-          fi
-
-      - name: Upload staged AUR PKGBUILD & .SRCINFO
-        uses: actions/upload-artifact@v7
-        with:
-          name: aur-mineserve-bin
-          path: release/aur-mineserve-bin
-          include-hidden-files: true
-
-  publish-winget:
-    name: Generate / Submit Windows Winget Manifests
-    runs-on: ubuntu-24.04
-    needs:
-      - meta
-      - publish-release
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Download Windows artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: windows-artifacts
-          path: release
-
-      - name: Generate Winget 1.6.0 manifests
-        env:
-          RELEASE_VERSION: ${{ needs.meta.outputs.version }}
-        run: ./scripts/publish_winget.sh --version "$RELEASE_VERSION"
-
-      - name: Upload Winget manifests artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: winget-manifests
-          path: release/winget
-
-      - name: Check Winget PAT
-        id: check_winget
-        shell: bash
-        env:
-          WINGET_PAT: ${{ secrets.WINGET_PAT }}
-        run: |
-          if [ -n "$WINGET_PAT" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Submit Winget PR (stable releases with WINGET_PAT)
-        if: needs.meta.outputs.is_prerelease == 'false' && steps.check_winget.outputs.enabled == 'true'
-        uses: vedantmgoyal9/winget-releaser@v2
-        with:
-          identifier: DevWithZachary.MineServe
-          installers-regex: '\.msi$'
-          token: ${{ secrets.WINGET_PAT }}

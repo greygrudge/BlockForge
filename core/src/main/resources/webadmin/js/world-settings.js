@@ -320,66 +320,11 @@ async function triggerLiveMapRender(action) {
 }
 
 // Network (Tunnels & Port Forwarding)
-function syncCloudUnlinkedCallouts() {
-  if (state.isPlayStore) {
-    $("tunnel-cloud-unlinked-callout")?.classList.add("hidden");
-    $("backups-cloud-unlinked-callout")?.classList.add("hidden");
-    $("open-cloud-modal-btn")?.classList.add("hidden");
-    return;
-  }
-  const isCloudProvider = $("net-tunnel-provider")?.value === "MINESERVE_CLOUD";
-  $("tunnel-cloud-unlinked-callout")?.classList.toggle("hidden", !isCloudProvider || !!state.cloudLinked);
-  $("backups-cloud-unlinked-callout")?.classList.toggle("hidden", !!state.cloudLinked);
-}
-
-function formatCloudRegionLabel(region) {
-  switch (region) {
-    case "us-east": return "US East";
-    case "eu-west": return "EU West";
-    case "eu-central": return "EU Central";
-    case "ap-southeast": return "Asia Pacific";
-    default: return region || "US East";
-  }
-}
-
-function renderCloudClaimedSubdomains() {
-  const wrap = $("tunnel-cloud-claimed-wrap");
-  const list = $("tunnel-cloud-claimed-list");
-  if (!wrap || !list) return;
-  const isCloud = $("net-tunnel-provider")?.value === "MINESERVE_CLOUD";
-  const subs = state.cloudSubdomains || [];
-  const shouldShow = isCloud && !!state.cloudLinked && subs.length > 0;
-  wrap.classList.toggle("hidden", !shouldShow);
-  if (!shouldShow) {
-    list.innerHTML = "";
-    return;
-  }
-  const currentSub = ($("net-cloud-subdomain")?.value || "").trim().toLowerCase();
-  const currentDomain = $("net-cloud-domain")?.value || "play.mineserve.app";
-  list.innerHTML = "";
-  subs.forEach((item) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    const isSelected = currentSub === item.subdomain && currentDomain === item.domain;
-    btn.className = `m3-chip ${isSelected ? "m3-chip--tertiary" : "m3-chip--neutral"}`;
-    btn.textContent = `${item.hostname} (${formatCloudRegionLabel(item.region)})`;
-    btn.addEventListener("click", () => {
-      if ($("net-cloud-subdomain")) $("net-cloud-subdomain").value = item.subdomain;
-      if ($("net-cloud-region")) $("net-cloud-region").value = item.region || "us-east";
-      if ($("net-cloud-domain")) $("net-cloud-domain").value = item.domain || "play.mineserve.app";
-      renderCloudClaimedSubdomains();
-    });
-    list.appendChild(btn);
-  });
-}
-
 function updateTunnelProviderFields() {
   const provider = $("net-tunnel-provider").value;
   document.querySelectorAll("[data-tunnel-provider]").forEach((el) => {
     el.classList.toggle("hidden", el.dataset.tunnelProvider !== provider);
   });
-  syncCloudUnlinkedCallouts();
-  renderCloudClaimedSubdomains();
 }
 
 async function loadNetwork(syncForm = true) {
@@ -389,18 +334,11 @@ async function loadNetwork(syncForm = true) {
     const tc = n.tunnelConfig || {};
     const ts = n.tunnelState || {};
     if (syncForm) {
-      const subs = state.cloudSubdomains || [];
-      const firstSub = (tc.provider === "MINESERVE_CLOUD" && !tc.cloudSubdomain && subs.length > 0) ? subs[0] : null;
       $("net-tunnel-provider").value = tc.provider || "BORE";
       $("net-bore-host").value = tc.customRelayHost || "bore.pub";
       $("net-bore-port").value = tc.customRelayPort || 7835;
-      $("net-cloud-subdomain").value = tc.cloudSubdomain || (firstSub ? firstSub.subdomain : "");
-      $("net-cloud-region").value = firstSub ? firstSub.region : (tc.cloudRegion || "us-east");
-      $("net-cloud-domain").value = firstSub ? firstSub.domain : (tc.cloudDomain || "play.mineserve.app");
       $("net-tunnel-autostart").checked = !!tc.autoStart;
       updateTunnelProviderFields();
-    } else {
-      renderCloudClaimedSubdomains();
     }
 
     const copyErrBtn = $("tunnel-copy-error-btn");
@@ -576,9 +514,6 @@ function renderShareModal() {
   if (qrSvg.startsWith("<svg ") && qrSvg.endsWith("</svg>")) {
     qrWrap?.classList.remove("hidden");
     qrBox.innerHTML = qrSvg;
-  } else if (data.isCrossPlay && !bedrockAvailable) {
-    qrWrap?.classList.remove("hidden");
-    qrBox.textContent = "Bedrock relay requires Pro";
   } else {
     qrWrap?.classList.add("hidden");
     qrBox.innerHTML = "";
@@ -587,7 +522,6 @@ function renderShareModal() {
   $("share-java-row")?.classList.toggle("hidden", !!data.isBedrockOnly);
   $("share-bedrock-row")?.classList.toggle("hidden", !bedrockAvailable);
   $("share-bedrock-link-row")?.classList.toggle("hidden", !bedrockAvailable);
-  $("share-bedrock-note")?.classList.toggle("hidden", bedrockAvailable || !data.isCrossPlay);
 
   $("share-java-addr").textContent = endpoint.address || "";
   $("share-bedrock-host-port").textContent = bedrockAvailable ? `${endpoint.host || ""} / ${bedrockPort}` : "";
