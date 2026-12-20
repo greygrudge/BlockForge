@@ -8,7 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and Sema
 ### Added
 - Rebranded the project to **BlockForge** under package/application/bundle ID `io.github.greygrudge.blockforge` with version reset to `v1.0.0` (`versionCode = 1`).
 - Bespoke BlockForge isometric slate-and-amber anvil logo and icons across Android (launcher, round, adaptive foreground, monochrome, notification), desktop (`.icns`, `.ico`, 512px PNG), and Web Admin (`/logo.png`).
-- **Slate & Molten Amber** Material Design 3 palette across Compose (`MineServeColors.kt`) and Web Admin (`blockforge-m3-tokens.css`), retaining emerald indicators for live/online status.
+- **Slate & Molten Amber** Material Design 3 palette across Compose (`BlockForgeColors.kt`) and Web Admin (`blockforge-m3-tokens.css`), retaining emerald indicators for live/online status.
 - One-time non-destructive desktop data migration (`DesktopDataPaths.migrateLegacyMineServeDataIfNeeded`) that copies worlds, server configs, users, and macros from legacy `MineServe` directories on Linux, macOS, and Windows while excluding old cloud credentials.
 - Complete open-source governance kit: `NOTICE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, GitHub issue/PR templates, and refreshed `README.md`, `USER_GUIDE.md`, `ROADMAP.md`, and `AI.md`.
 - Unit tests verifying Web Admin BlockForge branding, legacy `MineServe` migration, and `MINESERVE_CLOUD` JSON deserialization fallback.

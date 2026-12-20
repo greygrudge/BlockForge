@@ -46,11 +46,11 @@ import io.github.greygrudge.blockforge.model.WhitelistEntry
 import io.github.greygrudge.blockforge.model.WorldDimensionInfo
 import io.github.greygrudge.blockforge.model.WorldSummary
 import io.github.greygrudge.blockforge.tunnel.TunnelState
-import io.github.greygrudge.blockforge.ui.theme.MineServeTheme
+import io.github.greygrudge.blockforge.ui.theme.BlockForgeTheme
 import java.io.File
 
 /**
- * Multi-preview annotation for top-level MineServe Android screens across
+ * Multi-preview annotation for top-level BlockForge Android screens across
  * compact phones, Pixel 7 Dark/Light, foldable, tablet landscape, and large font scale.
  */
 @Preview(
@@ -98,7 +98,7 @@ import java.io.File
     uiMode = Configuration.UI_MODE_NIGHT_YES,
     showBackground = true
 )
-annotation class MineServeScreenPreviews
+annotation class BlockForgeScreenPreviews
 
 /**
  * Multi-preview annotation for Server Detail workspace sub-tabs across
@@ -125,7 +125,7 @@ annotation class MineServeScreenPreviews
     uiMode = Configuration.UI_MODE_NIGHT_YES,
     showBackground = true
 )
-annotation class MineServeTabPreviews
+annotation class BlockForgeTabPreviews
 
 private object PreviewActivityResultRegistryOwner : ActivityResultRegistryOwner {
     override val activityResultRegistry: ActivityResultRegistry = object : ActivityResultRegistry() {
@@ -142,17 +142,17 @@ private object PreviewActivityResultRegistryOwner : ActivityResultRegistryOwner 
 
 /**
  * Wraps Compose previews in BlockForgeTheme (mapping system UI night mode to
- * ObsidianDark / SlateLight) and provides a no-op ActivityResultRegistryOwner
+ * ForgeDark / SlateLight) and provides a no-op ActivityResultRegistryOwner
  * so file/permission launchers never crash in Layoutlib.
  */
 @Composable
-fun MineServePreviewContainer(
+fun BlockForgePreviewContainer(
     content: @Composable () -> Unit
 ) {
     CompositionLocalProvider(
         LocalActivityResultRegistryOwner provides PreviewActivityResultRegistryOwner
     ) {
-        MineServeTheme(
+        BlockForgeTheme(
             themeMode = ThemeMode.System,
             useDynamicColor = false,
             content = content
@@ -160,7 +160,7 @@ fun MineServePreviewContainer(
     }
 }
 
-object MineServePreviewFixtures {
+object BlockForgePreviewFixtures {
     private const val SAMPLE_EPOCH_MS = 1_740_000_000_000L
 
     val sampleAutomationConfig = ServerAutomationConfig(
@@ -198,7 +198,7 @@ object MineServePreviewFixtures {
 
     val runningPaperServer = MinecraftServer(
         id = "srv-paper-1",
-        name = "Obsidian SMP",
+        name = "Forge SMP",
         type = ServerType.PAPER,
         version = "1.21.4",
         port = 25565,
@@ -262,7 +262,7 @@ object MineServePreviewFixtures {
         ramUsedMb = 1380L,
         ramMaxMb = 2048L,
         onlinePlayerCount = 4,
-        onlinePlayers = listOf("Steve", "Alex", "Notch", "Zachary"),
+        onlinePlayers = listOf("Steve", "Alex", "Notch", "ForgeAdmin"),
         tps = 19.92,
         mspt = 14.3,
         tpsHistory = listOf(19.8f, 19.9f, 20.0f, 19.7f, 19.9f, 20.0f, 19.9f, 19.8f, 20.0f, 19.9f, 19.9f, 19.92f),
@@ -311,7 +311,7 @@ object MineServePreviewFixtures {
             WhitelistEntry(uuid = "069a79f4-44e9-4726-a5be-fca90e38aaf5", name = "Notch")
         ),
         ops = listOf(
-            OpEntry(uuid = "11111111-2222-3333-4444-555555555555", name = "Zachary", level = 4),
+            OpEntry(uuid = "11111111-2222-3333-4444-555555555555", name = "ForgeAdmin", level = 4),
             OpEntry(uuid = "ec561538-f3fd-461d-aff5-086b22154bce", name = "Alex", level = 3)
         ),
         bannedPlayers = listOf(
@@ -319,7 +319,7 @@ object MineServePreviewFixtures {
                 uuid = "99999999-8888-7777-6666-555555555555",
                 name = "Griefer99",
                 created = "2026-11-20 14:22:00 +0000",
-                source = "Zachary",
+                source = "ForgeAdmin",
                 reason = "Spawn griefing"
             )
         ),
@@ -327,7 +327,7 @@ object MineServePreviewFixtures {
             BannedIpEntry(
                 ip = "203.0.113.42",
                 created = "2026-11-20 14:25:00 +0000",
-                source = "Zachary",
+                source = "ForgeAdmin",
                 reason = "Repeated ban evasion"
             )
         )
@@ -431,7 +431,7 @@ object MineServePreviewFixtures {
             id = "bkp-1",
             serverId = runningPaperServer.id,
             name = "Pre-Update Snapshot",
-            fileName = "obsidian-smp-full-20261124.zip",
+            fileName = "forge-smp-full-20261124.zip",
             sizeBytes = 284_000_000L,
             timestamp = SAMPLE_EPOCH_MS - 7_200_000L,
             isWorldOnly = false
@@ -440,7 +440,7 @@ object MineServePreviewFixtures {
             id = "bkp-2",
             serverId = runningPaperServer.id,
             name = "Nightly World Save",
-            fileName = "obsidian-smp-world-20261123.zip",
+            fileName = "forge-smp-world-20261123.zip",
             sizeBytes = 162_400_000L,
             timestamp = SAMPLE_EPOCH_MS - 86_400_000L,
             isWorldOnly = true
@@ -512,7 +512,7 @@ object MineServePreviewFixtures {
     val samplePanelUsers = listOf(
         PanelUser(
             id = "u-owner",
-            username = "zachary",
+            username = "forgeadmin",
             role = UserRole.OWNER,
             passwordHash = "hash",
             createdAt = SAMPLE_EPOCH_MS - 604_800_000L
@@ -540,10 +540,10 @@ object MineServePreviewFixtures {
             id = "aud-1",
             timestamp = SAMPLE_EPOCH_MS - 1_200_000L,
             userId = "u-owner",
-            username = "zachary",
+            username = "forgeadmin",
             role = "OWNER",
             action = "SERVER_START",
-            target = "Obsidian SMP",
+            target = "Forge SMP",
             details = "Started Paper 1.21.4",
             clientIp = "192.168.1.42"
         ),
@@ -573,7 +573,7 @@ object MineServePreviewFixtures {
 
     const val SAMPLE_DIAGNOSTICS_LOG =
         "11-24 20:14:02.110 I/BlockForge: Booting PRoot engine (arm64-v8a)\n" +
-            "11-24 20:14:03.421 I/ServerProcess: Starting Obsidian SMP (Paper 1.21.4, 2048 MB)\n" +
+            "11-24 20:14:03.421 I/ServerProcess: Starting Forge SMP (Paper 1.21.4, 2048 MB)\n" +
             "11-24 20:14:08.904 I/TunnelManager: Connected to us-east relay -> bore.pub\n" +
             "11-24 20:14:12.310 I/WebAdmin: Panel listening on 0.0.0.0:8080\n" +
             "11-24 20:15:01.005 I/Paper: Done (4.218s)! For help, type \"help\""

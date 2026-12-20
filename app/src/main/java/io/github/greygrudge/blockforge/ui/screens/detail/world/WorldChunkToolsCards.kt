@@ -44,12 +44,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.engine.PRootEngine
 import io.github.greygrudge.blockforge.engine.PregenState
 import io.github.greygrudge.blockforge.engine.RegionFileInfo
@@ -70,7 +70,7 @@ fun ChunkPreGenCard(
     if (server.type.isBedrockNative || server.type.isProxy) return
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val serverDir = remember(server.id, isInspection) {
         if (isInspection) {
             java.io.File("/preview/servers/${server.id}")
@@ -92,7 +92,7 @@ fun ChunkPreGenCard(
         labelColor = MaterialTheme.colorScheme.onSurface
     )
 
-    MineServeCard(modifier = Modifier.fillMaxWidth()) {
+    BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -245,7 +245,7 @@ fun RegionInspectorCard(
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val serverDir = remember(server.id, isInspection) {
         if (isInspection) {
             java.io.File("/preview/servers/${server.id}")
@@ -286,7 +286,7 @@ fun RegionInspectorCard(
         labelColor = MaterialTheme.colorScheme.onSurface
     )
 
-    MineServeCard(modifier = Modifier.fillMaxWidth()) {
+    BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -367,9 +367,9 @@ fun RegionInspectorCard(
                 )
             } else {
                 val topRegions = filtered.take(20)
-                MineServeTableContainer {
+                BlockForgeTableContainer {
                     topRegions.forEachIndexed { index, r ->
-                        MineServeTableRow(showDivider = index < topRegions.lastIndex) {
+                        BlockForgeTableRow(showDivider = index < topRegions.lastIndex) {
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -387,7 +387,7 @@ fun RegionInspectorCard(
                                             fontWeight = FontWeight.SemiBold,
                                             style = MaterialTheme.typography.bodySmall
                                         )
-                                        MineServeTableMonoText(
+                                        BlockForgeTableMonoText(
                                             text = "${r.dimension.displayName} - ${r.chunkCount}/1024 chunks - ${formatWorldFileSize(r.sizeBytes)}",
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -432,7 +432,7 @@ fun RegionInspectorCard(
 
     if (regionToDelete != null) {
         val target = regionToDelete!!
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { regionToDelete = null },
             title = "Delete Region ${target.fileName}?",
             confirmLabel = "Delete",

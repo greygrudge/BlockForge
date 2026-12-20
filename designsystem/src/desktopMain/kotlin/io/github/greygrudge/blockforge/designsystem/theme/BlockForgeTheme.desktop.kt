@@ -13,7 +13,7 @@ actual fun resolvePlatformColorScheme(
     darkTheme: Boolean,
     useDynamicColor: Boolean
 ): ColorScheme {
-    return if (darkTheme) ObsidianDarkColorScheme else SlateLightColorScheme
+    return if (darkTheme) ForgeDarkColorScheme else SlateLightColorScheme
 }
 
 @Composable

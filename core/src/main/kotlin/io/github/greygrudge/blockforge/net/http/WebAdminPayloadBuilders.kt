@@ -3,8 +3,8 @@ package io.github.greygrudge.blockforge.net.http
 import io.github.greygrudge.blockforge.api.UpdateCheckResult
 import io.github.greygrudge.blockforge.model.ChangelogPlatform
 import io.github.greygrudge.blockforge.model.ConsoleMacro
-import io.github.greygrudge.blockforge.model.MineServeAboutData
-import io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerType
 import io.github.greygrudge.blockforge.net.PortConflictCheckResult
@@ -49,13 +49,13 @@ object WebAdminPayloadBuilders {
         versionCode: Int
     ): String {
         val links = buildJsonObject {
-            put("githubRepo", MineServeAboutData.GITHUB_REPO_URL)
-            put("githubIssues", MineServeAboutData.GITHUB_ISSUES_URL)
-            put("githubReleases", MineServeAboutData.GITHUB_RELEASES_URL)
-            put("license", MineServeAboutData.LICENSE_NAME)
+            put("githubRepo", BlockForgeAboutData.GITHUB_REPO_URL)
+            put("githubIssues", BlockForgeAboutData.GITHUB_ISSUES_URL)
+            put("githubReleases", BlockForgeAboutData.GITHUB_RELEASES_URL)
+            put("license", BlockForgeAboutData.LICENSE_NAME)
         }
         val credits = buildJsonArray {
-            MineServeAboutData.getCreditsForPlatform(platform).forEach { credit ->
+            BlockForgeAboutData.getCreditsForPlatform(platform).forEach { credit ->
                 add(
                     buildJsonObject {
                         put("name", credit.name)
@@ -70,7 +70,7 @@ object WebAdminPayloadBuilders {
             }
         }
         val changelog = buildJsonArray {
-            MineServeAboutData.getChangelogForPlatform(platform).forEach { entry ->
+            BlockForgeAboutData.getChangelogForPlatform(platform).forEach { entry ->
                 add(
                     buildJsonObject {
                         put("version", entry.version)
@@ -103,7 +103,7 @@ object WebAdminPayloadBuilders {
         lastSeenVersion: String,
         shouldAutoShow: Boolean
     ): String {
-        val release = MineServeWhatsNewCatalog.getForPlatform(platform)
+        val release = BlockForgeWhatsNewCatalog.getForPlatform(platform)
         val features = buildJsonArray {
             release.features.forEach { feature ->
                 add(
@@ -139,7 +139,7 @@ object WebAdminPayloadBuilders {
             put("status", "UP_TO_DATE")
             put("currentVersion", currentVersion)
             put("latestTag", result.latestTag.ifBlank { "v$currentVersion" })
-            put("htmlUrl", MineServeAboutData.GITHUB_RELEASES_URL)
+            put("htmlUrl", BlockForgeAboutData.GITHUB_RELEASES_URL)
         }
         is UpdateCheckResult.UpdateAvailable -> buildJsonObject {
             put("status", "UPDATE_AVAILABLE")
@@ -154,7 +154,7 @@ object WebAdminPayloadBuilders {
             put("status", "ERROR")
             put("currentVersion", currentVersion)
             put("error", result.message)
-            put("htmlUrl", MineServeAboutData.GITHUB_RELEASES_URL)
+            put("htmlUrl", BlockForgeAboutData.GITHUB_RELEASES_URL)
         }
     }.toString()
 

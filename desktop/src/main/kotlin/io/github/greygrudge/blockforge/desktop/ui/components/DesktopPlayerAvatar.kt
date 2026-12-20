@@ -23,7 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 import io.github.greygrudge.blockforge.model.getPlayerAvatarFallbackUrl
 import io.github.greygrudge.blockforge.model.getPlayerAvatarUrl
 import java.io.ByteArrayInputStream
@@ -113,7 +113,7 @@ fun DesktopPlayerAvatar(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
     val cacheKey = remember(username, uuid) {
         "${username.trim().lowercase(Locale.US)}|${uuid.orEmpty().trim().lowercase(Locale.US)}"
     }

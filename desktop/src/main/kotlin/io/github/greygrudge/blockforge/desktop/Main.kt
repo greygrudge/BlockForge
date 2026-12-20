@@ -21,11 +21,11 @@ import io.github.greygrudge.blockforge.auth.UserRepository
 import io.github.greygrudge.blockforge.core.CoreLog
 import io.github.greygrudge.blockforge.core.Logger
 import io.github.greygrudge.blockforge.designsystem.assets.DesktopBrandAssets
-import io.github.greygrudge.blockforge.designsystem.theme.MineServePalette
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.desktop.ui.DesktopSystemTrayManager
-import io.github.greygrudge.blockforge.desktop.ui.MineServeDesktopApp
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.desktop.ui.BlockForgeDesktopApp
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.ServerStatus
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
@@ -166,10 +166,10 @@ private fun generateInitialPassword(length: Int = 14): String {
 private fun printUsage() {
     println(
         """
-        MineServe ${DesktopPlatform.shortName} (v${MineServeAboutData.APP_VERSION}) - Native Minecraft Server Manager
+        BlockForge ${DesktopPlatform.shortName} (v${BlockForgeAboutData.APP_VERSION}) - Native Minecraft Server Manager
 
         Usage:
-          mineserve [options]
+          blockforge [options]
 
         Options:
           --headless                Run in Web-Only Mode (Web Admin panel only, no desktop window)
@@ -189,7 +189,7 @@ private fun printUsage() {
 private object FallbackAppIconPainter : Painter() {
     override val intrinsicSize = Size(64f, 64f)
     override fun DrawScope.onDraw() {
-        drawRoundRect(color = MineServePalette.EmeraldSeed)
+        drawRoundRect(color = BlockForgePalette.EmeraldSeed)
     }
 }
 
@@ -460,7 +460,7 @@ fun main(args: Array<String>) {
                     Thread({
                         shutdownEngine()
                         exitApplication()
-                    }, "mineserve-quit").start()
+                    }, "blockforge-quit").start()
                 }
             )
             trayRef.set(trayManager)
@@ -482,11 +482,11 @@ fun main(args: Array<String>) {
                     Thread({
                         shutdownEngine()
                         exitApplication()
-                    }, "mineserve-close").start()
+                    }, "blockforge-close").start()
                 }
             },
             visible = isWindowVisible,
-            title = "BlockForge v${MineServeAboutData.APP_VERSION} - ${DesktopPlatform.displayName}",
+            title = "BlockForge v${BlockForgeAboutData.APP_VERSION} - ${DesktopPlatform.displayName}",
             icon = appIconPainter,
             state = windowState
         ) {
@@ -503,7 +503,7 @@ fun main(args: Array<String>) {
                 }
                 onDispose {}
             }
-            MineServeDesktopApp(viewModel = viewModel)
+            BlockForgeDesktopApp(viewModel = viewModel)
         }
     }
 

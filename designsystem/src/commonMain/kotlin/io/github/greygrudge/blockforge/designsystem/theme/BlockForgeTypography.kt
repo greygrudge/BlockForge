@@ -17,7 +17,7 @@ import io.github.greygrudge.blockforge.designsystem.resources.plus_jakarta_sans_
 import io.github.greygrudge.blockforge.designsystem.resources.plus_jakarta_sans_semibold
 import org.jetbrains.compose.resources.Font
 
-val LocalMineServeMonoFontFamily = staticCompositionLocalOf<FontFamily> { FontFamily.Monospace }
+val LocalBlockForgeMonoFontFamily = staticCompositionLocalOf<FontFamily> { FontFamily.Monospace }
 
 @Composable
 fun rememberPlusJakartaSansFontFamily(): FontFamily {
@@ -44,7 +44,7 @@ fun rememberJetBrainsMonoFontFamily(): FontFamily {
  * JetBrains Mono is never used on UI chrome, buttons, drawers, or tab labels.
  */
 @Composable
-fun rememberMineServeTypography(
+fun rememberBlockForgeTypography(
     uiFontFamily: FontFamily = rememberPlusJakartaSansFontFamily()
 ): Typography {
     return remember(uiFontFamily) {

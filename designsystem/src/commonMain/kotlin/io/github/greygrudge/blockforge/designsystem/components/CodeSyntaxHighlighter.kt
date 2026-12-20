@@ -4,16 +4,16 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
-import io.github.greygrudge.blockforge.designsystem.theme.MineServePalette
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
 
 object CodeSyntaxHighlighter {
-    val ColorKey = MineServePalette.SyntaxKey
-    val ColorString = MineServePalette.SyntaxString
-    val ColorNumberBool = MineServePalette.SyntaxNumberBool
-    val ColorComment = MineServePalette.SyntaxComment
-    val ColorHeader = MineServePalette.SyntaxHeader
-    val ColorDelimiter = MineServePalette.SyntaxDelimiter
-    val ColorDefault = MineServePalette.SyntaxDefault
+    val ColorKey = BlockForgePalette.SyntaxKey
+    val ColorString = BlockForgePalette.SyntaxString
+    val ColorNumberBool = BlockForgePalette.SyntaxNumberBool
+    val ColorComment = BlockForgePalette.SyntaxComment
+    val ColorHeader = BlockForgePalette.SyntaxHeader
+    val ColorDelimiter = BlockForgePalette.SyntaxDelimiter
+    val ColorDefault = BlockForgePalette.SyntaxDefault
 
     private val JSON_KEY_REGEX = Regex("\"([^\"]+)\"\\s*:")
     private val JSON_STRING_VAL_REGEX = Regex(":\\s*\"([^\"]*)\"")
@@ -63,12 +63,12 @@ object CodeSyntaxHighlighter {
             append(base)
             matches.forEachIndexed { idx, range ->
                 val bg = if (idx == currentMatchIndex) {
-                    MineServePalette.SyntaxMatchActiveBg
+                    BlockForgePalette.SyntaxMatchActiveBg
                 } else {
-                    MineServePalette.SyntaxMatchBg
+                    BlockForgePalette.SyntaxMatchBg
                 }
                 addStyle(
-                    SpanStyle(background = bg, color = MineServePalette.SyntaxMatchFg),
+                    SpanStyle(background = bg, color = BlockForgePalette.SyntaxMatchFg),
                     range.first,
                     range.last + 1
                 )

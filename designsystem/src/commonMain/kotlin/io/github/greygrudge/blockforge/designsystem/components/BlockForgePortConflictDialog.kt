@@ -21,10 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 @Composable
-fun MineServePortConflictDialog(
+fun BlockForgePortConflictDialog(
     serverName: String,
     currentPort: Int,
     protocolLabel: String,
@@ -35,14 +35,14 @@ fun MineServePortConflictDialog(
     onStartAnyway: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     var portInput by remember(currentPort, suggestedPort) {
         mutableStateOf(suggestedPort.toString())
     }
     val parsedPort = portInput.trim().toIntOrNull()
     val isValidPort = parsedPort != null && parsedPort in 1..65535 && parsedPort != currentPort
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Port $currentPort Already in Use",
         confirmLabel = "Change Port & Start",
@@ -63,7 +63,7 @@ fun MineServePortConflictDialog(
                 color = colorScheme.onSurfaceVariant
             )
 
-            MineServeCompactTextField(
+            BlockForgeCompactTextField(
                 value = portInput,
                 onValueChange = { raw ->
                     portInput = raw.filter { it.isDigit() }.take(5)

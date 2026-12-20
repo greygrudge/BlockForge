@@ -45,33 +45,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeChangelogItem
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeChangelogItem
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.SharedCreditCategory
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DesktopAboutAndCreditsModal(viewModel: DesktopViewModel) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var activeTab by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf(SharedCreditCategory.ALL) }
 
     val platformChangelog = remember {
-        MineServeAboutData.getChangelogForPlatform(io.github.greygrudge.blockforge.desktop.DesktopPlatform.changelogPlatform)
+        BlockForgeAboutData.getChangelogForPlatform(io.github.greygrudge.blockforge.desktop.DesktopPlatform.changelogPlatform)
     }
     val filteredCredits = remember(selectedCategory) {
-        MineServeAboutData.getCreditsForPlatform(io.github.greygrudge.blockforge.desktop.DesktopPlatform.changelogPlatform, selectedCategory)
+        BlockForgeAboutData.getCreditsForPlatform(io.github.greygrudge.blockforge.desktop.DesktopPlatform.changelogPlatform, selectedCategory)
     }
 
     DesktopM3ModalSurface(width = 880.dp, height = 660.dp) {
@@ -90,7 +90,7 @@ internal fun DesktopAboutAndCreditsModal(viewModel: DesktopViewModel) {
                         border = null
                     ) {
                         Text(
-                            text = "v${MineServeAboutData.APP_VERSION}",
+                            text = "v${BlockForgeAboutData.APP_VERSION}",
                             style = MaterialTheme.typography.labelSmall.copy(fontFamily = monoFont),
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
@@ -130,7 +130,7 @@ internal fun DesktopAboutAndCreditsModal(viewModel: DesktopViewModel) {
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        MineServeCard(
+        BlockForgeCard(
             containerColor = colorScheme.surfaceContainer,
             contentPadding = PaddingValues(12.dp),
             modifier = Modifier.fillMaxWidth()
@@ -139,10 +139,10 @@ internal fun DesktopAboutAndCreditsModal(viewModel: DesktopViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                FilledTonalButton(onClick = { viewModel.openUrlInBrowser(MineServeAboutData.GITHUB_REPO_URL) }, shape = ShapeDefaults.Small) {
+                FilledTonalButton(onClick = { viewModel.openUrlInBrowser(BlockForgeAboutData.GITHUB_REPO_URL) }, shape = ShapeDefaults.Small) {
                     Text("GitHub Repo")
                 }
-                FilledTonalButton(onClick = { viewModel.openUrlInBrowser(MineServeAboutData.GITHUB_ISSUES_URL) }, shape = ShapeDefaults.Small) {
+                FilledTonalButton(onClick = { viewModel.openUrlInBrowser(BlockForgeAboutData.GITHUB_ISSUES_URL) }, shape = ShapeDefaults.Small) {
                     Text("Report Issue")
                 }
             }
@@ -190,11 +190,11 @@ internal fun DesktopAboutAndCreditsModal(viewModel: DesktopViewModel) {
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(platformChangelog, key = { it.version }) { release ->
-                        MineServeCard(
+                        BlockForgeCard(
                             containerColor = colorScheme.surfaceContainer,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            MineServeChangelogItem(
+                            BlockForgeChangelogItem(
                                 version = release.version,
                                 date = release.date,
                                 highlights = release.highlights,
@@ -217,10 +217,10 @@ internal fun DesktopAboutAndCreditsModal(viewModel: DesktopViewModel) {
                     }
                 }
 
-                MineServeTableContainer(modifier = Modifier.fillMaxSize()) {
+                BlockForgeTableContainer(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(filteredCredits, key = { it.name }) { credit ->
-                            MineServeTableRow(
+                            BlockForgeTableRow(
                                 showDivider = credit != filteredCredits.last(),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                             ) {

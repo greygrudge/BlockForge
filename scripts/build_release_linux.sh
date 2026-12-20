@@ -96,21 +96,21 @@ restore_host_state() {
 }
 trap restore_host_state EXIT
 
-# 4. Execute build in the F-Droid buildserver container
-FDROID_APP_ID="io.github.greygrudge.blockforge"
-FDROID_BUILD_DIR="/home/vagrant/build/$FDROID_APP_ID"
+# 4. Execute build in the Debian Trixie buildserver container
+BUILD_APP_ID="io.github.greygrudge.blockforge"
+CONTAINER_BUILD_DIR="/home/vagrant/build/$BUILD_APP_ID"
 HOST_UID=$(id -u)
 HOST_GID=$(id -g)
 
 echo "Starting containerized build in Debian Trixie (linux/amd64)..."
-echo "Container Mount Path: $FDROID_BUILD_DIR"
+echo "Container Mount Path: $CONTAINER_BUILD_DIR"
 
 docker run --rm \
     --platform linux/amd64 \
     -e HOST_UID="$HOST_UID" \
     -e HOST_GID="$HOST_GID" \
-    -e FDROID_BUILD_DIR="$FDROID_BUILD_DIR" \
-    -v "$PROJECT_ROOT":"$FDROID_BUILD_DIR" \
+    -e CONTAINER_BUILD_DIR="$CONTAINER_BUILD_DIR" \
+    -v "$PROJECT_ROOT":"$CONTAINER_BUILD_DIR" \
     -v "$HOME/.cache/android-sdk-linux/ndk":/opt/android-sdk/ndk \
     -v "$HOME/.cache/android-sdk-linux/platforms":/opt/android-sdk/platforms \
     -v "$HOME/.cache/android-sdk-linux/build-tools":/opt/android-sdk/build-tools \
@@ -120,18 +120,18 @@ docker run --rm \
     -v "$HOME/.cache/cargo-linux/registry":/root/.cargo/registry \
     -v "$HOME/.cache/cargo-linux/git":/root/.cargo/git \
     $GRADLE_CACHE_MOUNT \
-    -w "$FDROID_BUILD_DIR" \
+    -w "$CONTAINER_BUILD_DIR" \
     "$DOCKER_IMAGE" \
     bash -c '
         set -e
-        TARGET_UID=$(stat -c "%u" "$FDROID_BUILD_DIR" 2>/dev/null || echo "$HOST_UID")
-        TARGET_GID=$(stat -c "%g" "$FDROID_BUILD_DIR" 2>/dev/null || echo "$HOST_GID")
+        TARGET_UID=$(stat -c "%u" "$CONTAINER_BUILD_DIR" 2>/dev/null || echo "$HOST_UID")
+        TARGET_GID=$(stat -c "%g" "$CONTAINER_BUILD_DIR" 2>/dev/null || echo "$HOST_GID")
 
         cleanup_container_state() {
-            rm -rf "$FDROID_BUILD_DIR/app/.cxx" "$FDROID_BUILD_DIR/.cxx" 2>/dev/null || true
+            rm -rf "$CONTAINER_BUILD_DIR/app/.cxx" "$CONTAINER_BUILD_DIR/.cxx" 2>/dev/null || true
             if [ -n "$TARGET_UID" ] && [ "$TARGET_UID" != "0" ]; then
                 echo "Restoring file ownership for host user ($TARGET_UID:$TARGET_GID)..."
-                find "$FDROID_BUILD_DIR" -uid 0 -exec chown -h "${TARGET_UID}:${TARGET_GID}" {} + 2>/dev/null || true
+                find "$CONTAINER_BUILD_DIR" -uid 0 -exec chown -h "${TARGET_UID}:${TARGET_GID}" {} + 2>/dev/null || true
                 for cache_dir in \
                     /opt/android-sdk/ndk \
                     /opt/android-sdk/platforms \

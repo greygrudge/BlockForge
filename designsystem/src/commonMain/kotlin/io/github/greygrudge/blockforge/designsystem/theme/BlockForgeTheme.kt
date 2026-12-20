@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 
 enum class ThemeMode {
-    ObsidianDark,
+    ForgeDark,
     SlateLight,
     System
 }
@@ -27,17 +27,17 @@ expect fun PlatformThemeDecorator(
 
 /**
  * Unified Material Design 3 theme for BlockForge across Android and Desktop.
- * Defaults to ObsidianDark with dynamic colors disabled so the Obsidian & Ore
- * brand palette is preserved out of the box.
+ * Defaults to ForgeDark with dynamic colors disabled so the Slate & Molten Amber
+ * Forge palette is preserved out of the box.
  */
 @Composable
-fun MineServeTheme(
-    themeMode: ThemeMode = ThemeMode.ObsidianDark,
+fun BlockForgeTheme(
+    themeMode: ThemeMode = ThemeMode.ForgeDark,
     useDynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {
-        ThemeMode.ObsidianDark -> true
+        ThemeMode.ForgeDark -> true
         ThemeMode.SlateLight -> false
         ThemeMode.System -> isSystemInDarkTheme()
     }
@@ -46,13 +46,13 @@ fun MineServeTheme(
         darkTheme = darkTheme,
         useDynamicColor = useDynamicColor
     )
-    val extendedColors = if (darkTheme) DarkMineServeExtendedColors else LightMineServeExtendedColors
-    val typography = rememberMineServeTypography()
+    val extendedColors = if (darkTheme) DarkBlockForgeExtendedColors else LightBlockForgeExtendedColors
+    val typography = rememberBlockForgeTypography()
     val monoFontFamily = rememberJetBrainsMonoFontFamily()
 
     CompositionLocalProvider(
-        LocalMineServeColors provides extendedColors,
-        LocalMineServeMonoFontFamily provides monoFontFamily
+        LocalBlockForgeColors provides extendedColors,
+        LocalBlockForgeMonoFontFamily provides monoFontFamily
     ) {
         PlatformThemeDecorator(
             darkTheme = darkTheme,
@@ -61,7 +61,7 @@ fun MineServeTheme(
             MaterialTheme(
                 colorScheme = colorScheme,
                 typography = typography,
-                shapes = MineServeShapes,
+                shapes = BlockForgeShapes,
                 content = content
             )
         }

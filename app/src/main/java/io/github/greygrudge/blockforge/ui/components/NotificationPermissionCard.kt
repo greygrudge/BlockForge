@@ -51,8 +51,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,7 +64,7 @@ fun NotificationPermissionCard(
     val isInspection = LocalInspectionMode.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
 
     var hasPermission by remember {
         mutableStateOf(
@@ -156,7 +156,7 @@ fun NotificationPermissionCard(
         }
     }
 
-    MineServeCard(
+    BlockForgeCard(
         modifier = modifier.fillMaxWidth(),
         shape = ShapeDefaults.Large,
         containerColor = colorScheme.surfaceContainer,

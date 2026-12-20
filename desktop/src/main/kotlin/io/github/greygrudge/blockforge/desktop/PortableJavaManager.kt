@@ -1,6 +1,6 @@
 package io.github.greygrudge.blockforge.desktop
 
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import io.github.greygrudge.blockforge.core.CoreLog
 import io.github.greygrudge.blockforge.util.FileStorageUtils
 import java.io.File
@@ -46,7 +46,7 @@ class PortableJavaManager(
 
     private val installMutex = Mutex()
     private val downloadClient by lazy {
-        MineServeHttpClient.client.newBuilder()
+        BlockForgeHttpClient.client.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(5, TimeUnit.MINUTES)
             .followRedirects(true)
@@ -97,7 +97,7 @@ class PortableJavaManager(
 
                 val ext = if (DesktopPlatform.isWindows) "zip" else "tar.gz"
                 val archiveFile = File(paths.tmpDir, "temurin-jre-$version-$arch.$ext")
-                val req = MineServeHttpClient.newRequestBuilder(url).build()
+                val req = BlockForgeHttpClient.newRequestBuilder(url).build()
                 downloadClient.newCall(req).execute().use { resp ->
                     if (!resp.isSuccessful) {
                         return@withLock Result.failure(IllegalStateException("Adoptium API returned HTTP ${resp.code} for Java $version ($arch)"))

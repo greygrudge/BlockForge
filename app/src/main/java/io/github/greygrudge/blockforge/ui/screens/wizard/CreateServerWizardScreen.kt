@@ -57,7 +57,7 @@ import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.api.FabricApiClient
 import io.github.greygrudge.blockforge.api.MojangApiClient
 import io.github.greygrudge.blockforge.api.PaperApiClient
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerType
 import io.github.greygrudge.blockforge.model.findNextAvailablePort
@@ -399,7 +399,7 @@ fun CreateServerWizardScreen(
 @Composable
 internal fun PreviewMonoChip(text: String) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     Surface(
         shape = ShapeDefaults.Small,
         color = colorScheme.surfaceContainerHigh,
@@ -418,14 +418,14 @@ internal fun PreviewMonoChip(text: String) {
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun CreateServerWizardScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         CreateServerWizardScreen(
             onServerCreated = {},
             onCancel = {},
-            existingServers = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleServers,
+            existingServers = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleServers,
             onDownloadAndCreateServer = { _, _, _, _, _, _, _, _, _ -> null }
         )
     }

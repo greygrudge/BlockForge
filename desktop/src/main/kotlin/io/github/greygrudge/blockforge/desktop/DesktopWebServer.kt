@@ -284,8 +284,8 @@ class DesktopWebServer(
             if (path == "/api/about" && method == "GET") {
                 val payload = io.github.greygrudge.blockforge.net.http.WebAdminPayloadBuilders.buildAboutJson(
                     platform = DesktopPlatform.changelogPlatform,
-                    versionName = io.github.greygrudge.blockforge.model.MineServeAboutData.APP_VERSION,
-                    versionCode = io.github.greygrudge.blockforge.model.MineServeAboutData.VERSION_CODE
+                    versionName = io.github.greygrudge.blockforge.model.BlockForgeAboutData.APP_VERSION,
+                    versionCode = io.github.greygrudge.blockforge.model.BlockForgeAboutData.VERSION_CODE
                 )
                 WebHttpUtils.sendResponse(
                     out,
@@ -297,7 +297,7 @@ class DesktopWebServer(
                 return
             }
             if (path == "/api/updates/check" && method == "GET") {
-                val currentVersion = io.github.greygrudge.blockforge.model.MineServeAboutData.APP_VERSION
+                val currentVersion = io.github.greygrudge.blockforge.model.BlockForgeAboutData.APP_VERSION
                 val checkResult = io.github.greygrudge.blockforge.api.GitHubUpdateChecker().checkLatestRelease(currentVersion)
                 val payload = io.github.greygrudge.blockforge.net.http.WebAdminPayloadBuilders.buildUpdateCheckJson(
                     result = checkResult,

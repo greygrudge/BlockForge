@@ -37,9 +37,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.DimensionType
 
 @Composable
@@ -49,9 +49,9 @@ fun LiveMapPortDialog(
     onSavePort: (Int) -> Unit
 ) {
     var portInputText by remember { mutableStateOf(initialPort.toString()) }
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.map_change_port_title),
         confirmLabel = stringResource(R.string.save),
@@ -88,7 +88,7 @@ fun LiveMapUninstallDialog(
     onDismiss: () -> Unit,
     onConfirmUninstall: () -> Unit
 ) {
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.map_uninstall_dialog_title),
         confirmLabel = stringResource(R.string.players_remove),
@@ -114,14 +114,14 @@ fun LiveMapFullRenderDialog(
     onSendCommand: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     var selectedDimension by remember { mutableStateOf(DimensionType.OVERWORLD) }
     var worldInputText by remember(selectedDimension) {
         mutableStateOf(getRenderWorldIdentifier(selectedDimension))
     }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.map_render_dialog_title),
         confirmLabel = stringResource(R.string.map_render_start_btn),

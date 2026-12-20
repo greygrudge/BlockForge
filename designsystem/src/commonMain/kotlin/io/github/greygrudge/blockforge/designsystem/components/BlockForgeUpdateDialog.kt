@@ -32,13 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 /**
  * Shared Material 3 update prompt dialog used across Android and Desktop.
  */
 @Composable
-fun MineServeUpdateDialog(
+fun BlockForgeUpdateDialog(
     latestTag: String,
     currentVersion: String,
     releaseName: String,
@@ -54,7 +54,7 @@ fun MineServeUpdateDialog(
     noticeContent: (@Composable () -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -129,7 +129,7 @@ fun MineServeUpdateDialog(
                 }
 
                 if (releaseNotes.isNotBlank()) {
-                    MineServeCard(
+                    BlockForgeCard(
                         shape = ShapeDefaults.Medium,
                         containerColor = colorScheme.surfaceContainer,
                         contentPadding = PaddingValues(12.dp),

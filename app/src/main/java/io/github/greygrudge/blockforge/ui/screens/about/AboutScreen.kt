@@ -47,13 +47,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.assets.MineServeBrandAssets
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.assets.BlockForgeBrandAssets
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -63,13 +63,13 @@ fun AboutScreen(
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val githubIssuesUrl = stringResource(R.string.about_github_issues_url)
     val githubRepoUrl = stringResource(R.string.about_github_repo_url)
 
-    io.github.greygrudge.blockforge.ui.components.MineServeSubScreenScaffold(
+    io.github.greygrudge.blockforge.ui.components.BlockForgeSubScreenScaffold(
         title = stringResource(R.string.about_page_title),
         onBack = onBack,
         modifier = modifier
@@ -83,14 +83,14 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing)
         ) {
             // App Branding Header Card
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Image(
-                        painter = MineServeBrandAssets.brandIconPainter(),
+                        painter = BlockForgeBrandAssets.brandIconPainter(),
                         contentDescription = null,
                         modifier = Modifier
                             .size(72.dp)
@@ -143,7 +143,7 @@ fun AboutScreen(
             }
 
             // Feedback & Bug Reports Card
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -213,7 +213,7 @@ fun AboutScreen(
                 "Android OS" to "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
                 "Device Hardware" to "${Build.MANUFACTURER} ${Build.MODEL}"
             )
-            MineServeTableContainer(
+            BlockForgeTableContainer(
                 header = {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -236,14 +236,14 @@ fun AboutScreen(
                 }
             ) {
                 metadataRows.forEachIndexed { index, (label, value) ->
-                    MineServeTableRow(showDivider = index < metadataRows.lastIndex) {
+                    BlockForgeTableRow(showDivider = index < metadataRows.lastIndex) {
                         Text(
                             text = label,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f)
                         )
-                        MineServeTableMonoText(
+                        BlockForgeTableMonoText(
                             text = value,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -259,10 +259,10 @@ fun AboutScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun AboutScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         AboutScreen(onBack = {})
     }
 }

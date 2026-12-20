@@ -53,8 +53,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.ChunkPruneOptions
 import io.github.greygrudge.blockforge.model.ChunkPruneResult
 import io.github.greygrudge.blockforge.model.DimensionType
@@ -96,7 +96,7 @@ fun WorldTab(
     val context = LocalContext.current
     val isInspection = androidx.compose.ui.platform.LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var worldSummary by remember { mutableStateOf(initialWorldSummary) }
     var isLoadingSummary by remember { mutableStateOf(initialWorldSummary == null) }
@@ -189,7 +189,7 @@ fun WorldTab(
     ) {
         val supportsLiveMap = server.type != ServerType.VANILLA && (server.type.supportsPlugins || server.type.supportsMods)
         if (supportsLiveMap) {
-            MineServeCard(
+            BlockForgeCard(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -243,7 +243,7 @@ fun WorldTab(
         }
 
         // Section 1: World Footprint & Overview
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -348,7 +348,7 @@ fun WorldTab(
         }
 
         // Section 2: World Import & Export Card
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -430,7 +430,7 @@ fun WorldTab(
         }
 
         // Section 3: Chunk Pruner & Storage Optimizer
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -665,20 +665,20 @@ fun WorldTab(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun WorldTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         WorldTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
             status = ServerStatus.RUNNING,
-            onGetWorldSummary = { io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleWorldSummary },
+            onGetWorldSummary = { io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleWorldSummary },
             onImportWorld = { _, _, _ -> Result.success("") },
             onExportWorld = { _, _ -> true },
             onResetDimension = { _, _ -> true },
             onPruneChunks = { _, _ -> io.github.greygrudge.blockforge.model.ChunkPruneResult(0, 0, 0, 0, 0L, 0L) },
             onNavigateToLiveMap = {},
-            initialWorldSummary = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleWorldSummary
+            initialWorldSummary = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleWorldSummary
         )
     }
 }

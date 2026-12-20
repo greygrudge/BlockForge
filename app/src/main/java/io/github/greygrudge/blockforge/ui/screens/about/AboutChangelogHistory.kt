@@ -18,18 +18,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeChangelogItem
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeChangelogItem
 import io.github.greygrudge.blockforge.model.ChangelogPlatform
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 
 @Composable
 fun AboutChangelogSection(modifier: Modifier = Modifier) {
     val changelogEntries = remember {
-        MineServeAboutData.getChangelogForPlatform(ChangelogPlatform.ANDROID)
+        BlockForgeAboutData.getChangelogForPlatform(ChangelogPlatform.ANDROID)
     }
 
-    MineServeCard(modifier = modifier.fillMaxWidth()) {
+    BlockForgeCard(modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -50,7 +50,7 @@ fun AboutChangelogSection(modifier: Modifier = Modifier) {
             }
 
             for (entry in changelogEntries) {
-                MineServeChangelogItem(
+                BlockForgeChangelogItem(
                     version = entry.version,
                     date = entry.date,
                     initialExpanded = entry.initialExpanded,

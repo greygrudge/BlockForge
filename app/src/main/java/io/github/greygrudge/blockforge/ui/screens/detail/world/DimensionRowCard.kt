@@ -23,8 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
 import io.github.greygrudge.blockforge.model.DimensionType
 import io.github.greygrudge.blockforge.model.WorldDimensionInfo
 import java.text.DecimalFormat
@@ -49,7 +49,7 @@ fun DimensionRowCard(
         DimensionType.THE_END -> Icons.Rounded.AutoAwesome to MaterialTheme.colorScheme.tertiary
     }
 
-    MineServeCard(
+    BlockForgeCard(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = ShapeDefaults.Medium,
         contentPadding = PaddingValues(12.dp),
@@ -78,7 +78,7 @@ fun DimensionRowCard(
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Bold
                     )
-                    MineServeTableMonoText(
+                    BlockForgeTableMonoText(
                         text = if (dimInfo.exists) {
                             "${formatWorldFileSize(dimInfo.sizeBytes)} - ${dimInfo.regionFilesCount} region files (${dimInfo.totalChunksCount} chunks)"
                         } else {

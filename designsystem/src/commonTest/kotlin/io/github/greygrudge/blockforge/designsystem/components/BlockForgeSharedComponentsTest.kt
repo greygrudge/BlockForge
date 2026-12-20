@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-class MineServeSharedComponentsTest {
+class BlockForgeSharedComponentsTest {
 
     @Test
     fun `generateMacroId produces 8 lowercase hex characters`() {

@@ -42,9 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.ServerType
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -58,7 +58,7 @@ internal fun WizardStepSoftwareAndVersion(
     isLoadingVersions: Boolean
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     var isVersionDropdownExpanded by remember { mutableStateOf(false) }
 
     val serverTypes = remember {
@@ -227,9 +227,9 @@ private fun SoftwareChoiceCard(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
 
-    MineServeCard(
+    BlockForgeCard(
         onClick = onClick,
         modifier = modifier,
         shape = ShapeDefaults.Medium,

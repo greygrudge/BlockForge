@@ -49,10 +49,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.assets.MineServeBrandAssets
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.assets.BlockForgeBrandAssets
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.engine.RootfsManager
 import io.github.greygrudge.blockforge.engine.RootfsSetupState
 import io.github.greygrudge.blockforge.ui.components.ExternalRuntimeConsentDialog
@@ -71,8 +71,8 @@ fun SplashScreen(
 ) {
     val listState = rememberLazyListState()
     val scrollState = rememberScrollState()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val expectedRootfs = remember { RootfsManager.getExpectedRootfsInfo() }
     var showExternalDownloadConsent by remember { mutableStateOf(false) }
     var showImportRootfsGuide by remember { mutableStateOf(false) }
@@ -114,7 +114,7 @@ fun SplashScreen(
                     .verticalScroll(scrollState)
             ) {
                 Image(
-                    painter = MineServeBrandAssets.brandIconPainter(),
+                    painter = BlockForgeBrandAssets.brandIconPainter(),
                     contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier
                         .size(96.dp)
@@ -148,7 +148,7 @@ fun SplashScreen(
                     ) {
                         NotificationPermissionCard()
 
-                        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                             Column {
                                 Text(
                                     text = stringResource(R.string.splash_init_title),
@@ -211,7 +211,7 @@ fun SplashScreen(
                         }
                     }
                 } else if (setupState is RootfsSetupState.Downloading || setupState is RootfsSetupState.Extracting) {
-                    MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                    BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -296,7 +296,7 @@ fun SplashScreen(
                         }
                     }
                 } else if (setupState is RootfsSetupState.Error) {
-                    MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                    BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -442,10 +442,10 @@ fun SplashScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun SplashScreenIdlePreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         SplashScreen(
             isRootfsInstalled = false,
             setupState = io.github.greygrudge.blockforge.engine.RootfsSetupState.Idle,
@@ -455,13 +455,13 @@ private fun SplashScreenIdlePreview() {
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun SplashScreenExtractingPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         SplashScreen(
             isRootfsInstalled = false,
-            setupState = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleRootfsExtractingState,
+            setupState = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleRootfsExtractingState,
             onStartSetup = {},
             onContinueToDashboard = {}
         )

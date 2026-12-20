@@ -23,10 +23,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeUpdateDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeUpdateDialog
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 
 @Composable
 fun DesktopModalOverlay(
@@ -36,9 +36,9 @@ fun DesktopModalOverlay(
     val availableUpdate by viewModel.availableUpdate.collectAsState()
     if (modal == DesktopModal.NONE) {
         availableUpdate?.let { release ->
-            MineServeUpdateDialog(
+            BlockForgeUpdateDialog(
                 latestTag = release.tagName,
-                currentVersion = MineServeAboutData.APP_VERSION,
+                currentVersion = BlockForgeAboutData.APP_VERSION,
                 releaseName = release.name,
                 releaseNotes = release.body,
                 downloadLabel = "Open Release",

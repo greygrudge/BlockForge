@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
 
 class ConsolePreferences(context: Context) {
     companion object {
-        private const val PREFS_NAME = "mineserve_console_prefs"
+        private const val PREFS_NAME = "blockforge_console_prefs"
         private const val KEY_MACROS_JSON = "custom_macros_json"
         private const val KEY_HISTORY_JSON = "command_history_json"
         private const val MAX_HISTORY = 60

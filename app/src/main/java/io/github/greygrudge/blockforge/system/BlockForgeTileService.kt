@@ -7,7 +7,7 @@ import androidx.annotation.RequiresApi
 import io.github.greygrudge.blockforge.model.ServerStatus
 
 @RequiresApi(Build.VERSION_CODES.N)
-class MineServeTileService : TileService() {
+class BlockForgeTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()

@@ -36,7 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
 import androidx.compose.material3.ShapeDefaults
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.ui.theme.EmeraldPrimary
 import io.github.greygrudge.blockforge.ui.theme.GoldYellow
 import io.github.greygrudge.blockforge.ui.theme.RedstoneRed
@@ -116,7 +116,7 @@ fun RamSlider(
     var textValue by remember(allocatedMb) { mutableStateOf(allocatedMb.toString()) }
 
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val steps = ((maxAllocatableMb - 512) / 256).coerceAtLeast(0)
 
     Column(modifier = modifier.fillMaxWidth()) {

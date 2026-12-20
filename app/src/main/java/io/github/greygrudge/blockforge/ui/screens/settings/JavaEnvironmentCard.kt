@@ -22,8 +22,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 data class JavaRuntimeItem(
     val version: Int,
@@ -39,7 +39,7 @@ fun JavaEnvironmentCard(
     javaInstallError: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val runtimes = listOf(
         JavaRuntimeItem(25, R.string.settings_java_25_title, "Supports Minecraft 26.2+"),
         JavaRuntimeItem(21, R.string.settings_java_21_title, "Supports Minecraft 1.20.5 - 1.21.11"),
@@ -47,7 +47,7 @@ fun JavaEnvironmentCard(
         JavaRuntimeItem(8, R.string.settings_java_8_title, "Supports Minecraft 1.12.2 - 1.16.5")
     )
 
-    MineServeSettingsGroup(
+    BlockForgeSettingsGroup(
         title = stringResource(R.string.settings_java_section),
         modifier = modifier
     ) {

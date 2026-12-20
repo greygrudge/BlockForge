@@ -61,10 +61,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.designsystem.components.MetricTelemetryTile
-import io.github.greygrudge.blockforge.designsystem.components.MineServePortConflictDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePortConflictDialog
 import io.github.greygrudge.blockforge.designsystem.components.NetworkAddressChip
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.FirewallCheckResult
 import io.github.greygrudge.blockforge.desktop.DesktopFirewallChecker
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
@@ -91,7 +91,7 @@ fun DesktopServerHeader(
     activeTab: DesktopTab
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
     val tunnelState by viewModel.tunnelState.collectAsState()
     val portForwardState by viewModel.portForwardState.collectAsState()
     val pendingPortConflict by viewModel.pendingPortConflict.collectAsState()
@@ -308,7 +308,7 @@ fun DesktopServerHeader(
                                     Text(
                                         text = "Panel: ${pUrl.removePrefix("https://")}",
                                         style = MaterialTheme.typography.labelMedium,
-                                        fontFamily = LocalMineServeMonoFontFamily.current
+                                        fontFamily = LocalBlockForgeMonoFontFamily.current
                                     )
                                 }
                             }
@@ -679,7 +679,7 @@ fun DesktopServerHeader(
     }
 
     pendingPortConflict?.takeIf { it.serverId == server.id }?.let { conflict ->
-        MineServePortConflictDialog(
+        BlockForgePortConflictDialog(
             serverName = conflict.serverName,
             currentPort = conflict.port,
             protocolLabel = conflict.protocolLabel,

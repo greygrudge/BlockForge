@@ -38,7 +38,7 @@
         </activity>
 
         <service
-            android:name=".service.MineServeForegroundService"
+            android:name=".service.BlockForgeForegroundService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
@@ -47,7 +47,7 @@
         </service>
 
         <service
-            android:name=".system.MineServeTileService"
+            android:name=".system.BlockForgeTileService"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_foreground"
             android:label="BlockForge"
@@ -58,7 +58,7 @@
         </service>
 
         <receiver
-            android:name=".system.MineServeWidgetProvider"
+            android:name=".system.BlockForgeWidgetProvider"
             android:exported="true"
             android:label="BlockForge Server">
             <intent-filter>

@@ -39,10 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.designsystem.components.ConsoleTerminalPane
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeMacroBar
-import io.github.greygrudge.blockforge.designsystem.components.MineServeMacroEditorDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeMacroUiItem
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeMacroBar
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeMacroEditorDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeMacroUiItem
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.ConsoleMacro
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -97,8 +97,8 @@ fun DesktopConsoleTab(
     }
 
     if (showMacroEditor) {
-        MineServeMacroEditorDialog(
-            macros = macros.map { MineServeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
+        BlockForgeMacroEditorDialog(
+            macros = macros.map { BlockForgeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
             onSave = { updated ->
                 viewModel.saveConsoleMacros(
                     updated.map { ConsoleMacro(it.id, it.label, it.command, it.autoExecute) }
@@ -131,7 +131,7 @@ fun DesktopConsoleTab(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MineServeCard(
+            BlockForgeCard(
                 modifier = Modifier.weight(1f).fillMaxHeight()
             ) {
                 if (crashReport != null) {
@@ -282,8 +282,8 @@ fun DesktopConsoleTab(
                     emptyPlaceholder = emptyPlaceholder,
                     commandPlaceholder = "Enter server command (e.g. say Hello, list, op Steve, save-all)...",
                     macroBarContent = {
-                        MineServeMacroBar(
-                            macros = macros.map { MineServeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
+                        BlockForgeMacroBar(
+                            macros = macros.map { BlockForgeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
                             onMacroClick = { clicked ->
                                 macros.firstOrNull { it.id == clicked.id }?.let(::executeMacro)
                             },
@@ -320,7 +320,7 @@ fun DesktopConsoleTab(
                     modifier = Modifier.width(320.dp).fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                    BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -367,7 +367,7 @@ fun DesktopConsoleTab(
                         }
                     }
 
-                    MineServeCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    BlockForgeCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
                         val players = metrics?.onlinePlayers ?: emptyList()
                         Text(
                             text = "Online Players (${players.size})",

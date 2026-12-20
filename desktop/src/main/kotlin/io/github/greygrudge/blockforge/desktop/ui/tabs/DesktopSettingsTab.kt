@@ -59,15 +59,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
 import io.github.greygrudge.blockforge.model.ServerBuildInfo
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
 import io.github.greygrudge.blockforge.desktop.DesktopPortForwardState
 import io.github.greygrudge.blockforge.desktop.DesktopTunnelState
@@ -89,8 +89,8 @@ fun DesktopSettingsTab(
     server: MinecraftServer
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val props = remember(server.id) { viewModel.serverRepository.loadServerProperties(server.id) }
     val hostMem = remember { DesktopHostTelemetry.getMemoryInfo() }
@@ -143,7 +143,7 @@ fun DesktopSettingsTab(
     }
 
     if (showDeleteDialog) {
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { showDeleteDialog = false },
             title = "Delete ${server.name}?",
             confirmLabel = "Delete Server",
@@ -185,7 +185,7 @@ fun DesktopSettingsTab(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         // JVM & Runtime Allocation
-        MineServeSettingsGroup(title = "JVM & Runtime Allocation") {
+        BlockForgeSettingsGroup(title = "JVM & Runtime Allocation") {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -201,7 +201,7 @@ fun DesktopSettingsTab(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text("Allocated Memory", style = MaterialTheme.typography.bodyLarge, color = colorScheme.onSurface)
-                            MineServeTableMonoText(
+                            BlockForgeTableMonoText(
                                 text = "$ramMb MB / $maxRamMb MB max",
                                 color = colorScheme.primary
                             )
@@ -228,7 +228,7 @@ fun DesktopSettingsTab(
                     }
                 }
 
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = jvmArgs,
                     onValueChange = { jvmArgs = it },
                     label = "Custom JVM Flags",
@@ -237,9 +237,9 @@ fun DesktopSettingsTab(
                 )
             }
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(
+            BlockForgePreferenceRow(
                 title = "Auto-Start on Host Boot",
-                subtitle = "Automatically launch this server when MineServe starts",
+                subtitle = "Automatically launch this server when BlockForge starts",
                 checked = autoStart,
                 onCheckedChange = { autoStart = it },
                 icon = Icons.Rounded.PowerSettingsNew
@@ -248,7 +248,7 @@ fun DesktopSettingsTab(
 
         // Public Tunneling & UPnP Port Forwarding (Diamond tertiary accents)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-            MineServeSettingsGroup(
+            BlockForgeSettingsGroup(
                 title = "Public Multiplayer Tunneling",
                 modifier = Modifier.weight(1.25f)
             ) {
@@ -379,14 +379,14 @@ fun DesktopSettingsTab(
 
                     if (provider == TunnelProvider.CUSTOM_BORE) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            MineServeCompactTextField(
+                            BlockForgeCompactTextField(
                                 value = customRelayHost,
                                 onValueChange = { customRelayHost = it },
                                 label = "Custom Bore Host",
                                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                                 modifier = Modifier.weight(1f)
                             )
-                            MineServeCompactTextField(
+                            BlockForgeCompactTextField(
                                 value = customRelayPort,
                                 onValueChange = { customRelayPort = it },
                                 label = "Control Port",
@@ -395,7 +395,7 @@ fun DesktopSettingsTab(
                             )
                         }
                     } else if (provider == TunnelProvider.PLAYIT) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = playitSecret,
                             onValueChange = { playitSecret = it },
                             label = "Playit Secret (optional)",
@@ -407,7 +407,7 @@ fun DesktopSettingsTab(
                     }
                 }
                 HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Auto-Start Tunnel with Server",
                     checked = tunnelAutoStart,
                     onCheckedChange = { tunnelAutoStart = it },
@@ -457,7 +457,7 @@ fun DesktopSettingsTab(
                 }
             }
 
-            MineServeSettingsGroup(
+            BlockForgeSettingsGroup(
                 title = "Router Port Forwarding (UPnP)",
                 modifier = Modifier.weight(0.85f)
             ) {
@@ -511,7 +511,7 @@ fun DesktopSettingsTab(
                     }
                 }
                 HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Auto-Forward Port on Start",
                     checked = pfAutoForward,
                     onCheckedChange = { pfAutoForward = it }
@@ -546,25 +546,25 @@ fun DesktopSettingsTab(
         }
 
         // Visual server.properties
-        MineServeSettingsGroup(title = "server.properties & Gameplay") {
+        BlockForgeSettingsGroup(title = "server.properties & Gameplay") {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = name,
                         onValueChange = { name = it },
                         label = "Server Display Name",
                         modifier = Modifier.weight(1f)
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = motd,
                         onValueChange = { motd = it },
                         label = "MOTD",
                         modifier = Modifier.weight(1.4f)
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = portText,
                         onValueChange = { portText = it },
                         label = "Port",
@@ -574,34 +574,34 @@ fun DesktopSettingsTab(
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = maxPlayersText,
                         onValueChange = { maxPlayersText = it },
                         label = "Max Players",
                         textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                         modifier = Modifier.weight(1f)
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = viewDistText,
                         onValueChange = { viewDistText = it },
                         label = "View Distance",
                         textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                         modifier = Modifier.weight(1f)
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = simDistText,
                         onValueChange = { simDistText = it },
                         label = "Sim Distance",
                         textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                         modifier = Modifier.weight(1f)
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = gamemode,
                         onValueChange = { gamemode = it },
                         label = "Gamemode",
                         modifier = Modifier.weight(1.1f)
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = difficulty,
                         onValueChange = { difficulty = it },
                         label = "Difficulty",
@@ -609,7 +609,7 @@ fun DesktopSettingsTab(
                     )
                 }
 
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = seed,
                     onValueChange = { seed = it },
                     label = "Level Seed (optional)",
@@ -619,15 +619,15 @@ fun DesktopSettingsTab(
             }
 
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(title = "Online Mode (Mojang Auth)", checked = onlineMode, onCheckedChange = { onlineMode = it })
+            BlockForgePreferenceRow(title = "Online Mode (Mojang Auth)", checked = onlineMode, onCheckedChange = { onlineMode = it })
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(title = "Enforce Whitelist", checked = whitelist, onCheckedChange = { whitelist = it })
+            BlockForgePreferenceRow(title = "Enforce Whitelist", checked = whitelist, onCheckedChange = { whitelist = it })
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(title = "PvP Enabled", checked = pvp, onCheckedChange = { pvp = it })
+            BlockForgePreferenceRow(title = "PvP Enabled", checked = pvp, onCheckedChange = { pvp = it })
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(title = "Allow Flight", checked = allowFlight, onCheckedChange = { allowFlight = it })
+            BlockForgePreferenceRow(title = "Allow Flight", checked = allowFlight, onCheckedChange = { allowFlight = it })
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(title = "Enable Command Blocks", checked = commandBlocks, onCheckedChange = { commandBlocks = it })
+            BlockForgePreferenceRow(title = "Enable Command Blocks", checked = commandBlocks, onCheckedChange = { commandBlocks = it })
 
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
@@ -675,7 +675,7 @@ fun DesktopSettingsTab(
 
         // Version Upgrader & Proxy Loopback Binding
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
-            MineServeSettingsGroup(
+            BlockForgeSettingsGroup(
                 title = "In-Place Version & Build Upgrader",
                 modifier = Modifier.weight(1f)
             ) {
@@ -787,7 +787,7 @@ fun DesktopSettingsTab(
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = targetVersion,
                             onValueChange = { targetVersion = it },
                             label = "Target Version (e.g. ${availableVersions.firstOrNull() ?: server.version})",
@@ -834,7 +834,7 @@ fun DesktopSettingsTab(
                 }
             }
 
-            MineServeSettingsGroup(
+            BlockForgeSettingsGroup(
                 title = if (server.type.isProxy) "Proxy Routing" else "Proxy Backend Loopback",
                 modifier = Modifier.weight(1f)
             ) {
@@ -852,7 +852,7 @@ fun DesktopSettingsTab(
                     var aliasInput by remember(server.id) { mutableStateOf("") }
                     var backendMenuOpen by remember { mutableStateOf(false) }
 
-                    MineServePreferenceRow(
+                    BlockForgePreferenceRow(
                         title = "Proxy Online Mode",
                         subtitle = "Authenticate connecting players with Mojang on the proxy",
                         checked = proxyOnlineMode,
@@ -927,7 +927,7 @@ fun DesktopSettingsTab(
                                         }
                                     }
                                 }
-                                MineServeCompactTextField(
+                                BlockForgeCompactTextField(
                                     value = aliasInput,
                                     onValueChange = { aliasInput = it },
                                     label = "Alias",
@@ -979,7 +979,7 @@ fun DesktopSettingsTab(
                         }
                     }
                 } else {
-                    MineServePreferenceRow(
+                    BlockForgePreferenceRow(
                         title = "Bind strictly to 127.0.0.1",
                         subtitle = "Allows only local Velocity/BungeeCord proxies on this host to connect (sets online-mode=false)",
                         checked = loopbackOnly,
@@ -1005,7 +1005,7 @@ fun DesktopSettingsTab(
         }
 
         // Danger Zone
-        MineServeCard(
+        BlockForgeCard(
             containerColor = colorScheme.errorContainer.copy(alpha = 0.35f),
             modifier = Modifier.fillMaxWidth()
         ) {

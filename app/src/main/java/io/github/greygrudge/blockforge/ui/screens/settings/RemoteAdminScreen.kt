@@ -68,12 +68,12 @@ import io.github.greygrudge.blockforge.admin.web.WebAdminState
 import io.github.greygrudge.blockforge.auth.AuditLogEntry
 import io.github.greygrudge.blockforge.auth.PanelUser
 import io.github.greygrudge.blockforge.auth.UserRole
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeQrCode
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeQrCode
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
 import io.github.greygrudge.blockforge.designsystem.components.NetworkAddressChip
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
 import io.github.greygrudge.blockforge.util.QrCodeUtils
@@ -97,8 +97,8 @@ fun RemoteAdminScreen(
 ) {
     val context = LocalContext.current
     val scrollState = rememberScrollState()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var usernameInput by remember(adminConfig.username) { mutableStateOf(adminConfig.username) }
     var passwordInput by remember(adminConfig.password) { mutableStateOf(adminConfig.password) }
@@ -113,7 +113,7 @@ fun RemoteAdminScreen(
         adminState.localUrl?.takeIf { it.isNotBlank() }?.let { QrCodeUtils.encodeMatrix(it) }
     }
 
-    io.github.greygrudge.blockforge.ui.components.MineServeSubScreenScaffold(
+    io.github.greygrudge.blockforge.ui.components.BlockForgeSubScreenScaffold(
         title = "Web Remote Admin",
         onBack = onBack,
         modifier = modifier
@@ -127,7 +127,7 @@ fun RemoteAdminScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             // Master Toggle Card
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -194,7 +194,7 @@ fun RemoteAdminScreen(
 
             // Connection & Access Group
             if (adminConfig.enabled && adminState.localUrl != null) {
-                MineServeSettingsGroup(title = "Local Network Access") {
+                BlockForgeSettingsGroup(title = "Local Network Access") {
                     Column(
                         modifier = Modifier.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -245,7 +245,7 @@ fun RemoteAdminScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                MineServeQrCode(
+                                BlockForgeQrCode(
                                     width = qrMatrix.width,
                                     height = qrMatrix.height,
                                     modules = qrMatrix.modules,
@@ -263,7 +263,7 @@ fun RemoteAdminScreen(
             }
 
             // Security & Authentication Group
-            MineServeSettingsGroup(title = "Security & Admin Credentials") {
+            BlockForgeSettingsGroup(title = "Security & Admin Credentials") {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -389,7 +389,7 @@ fun RemoteAdminScreen(
             )
 
             // Public Internet Exposure Group
-            MineServeSettingsGroup(title = "Public Internet Exposure") {
+            BlockForgeSettingsGroup(title = "Public Internet Exposure") {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -635,18 +635,18 @@ fun RemoteAdminScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun RemoteAdminScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         RemoteAdminScreen(
-            adminState = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleWebAdminState,
-            adminConfig = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleWebAdminConfig,
+            adminState = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleWebAdminState,
+            adminConfig = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleWebAdminConfig,
             onUpdateConfig = {},
             onGeneratePassword = { "generated-pass-123" },
-            servers = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleServers,
-            panelUsers = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.samplePanelUsers,
-            auditEntries = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleAuditEntries,
+            servers = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleServers,
+            panelUsers = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.samplePanelUsers,
+            auditEntries = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleAuditEntries,
             onBack = {}
         )
     }

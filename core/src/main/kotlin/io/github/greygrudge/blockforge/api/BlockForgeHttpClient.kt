@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
  * to enable HTTP/2 connection multiplexing, reduce socket allocations,
  * and conserve memory.
  */
-object MineServeHttpClient {
+object BlockForgeHttpClient {
     const val USER_AGENT = "BlockForge/1.0.0 (https://github.com/greygrudge/BlockForge)"
 
     val client: OkHttpClient = OkHttpClient.Builder()

@@ -39,12 +39,11 @@
     <string name="runtime_import_url_copied_toast">Copied Ubuntu releases URL to clipboard</string>
     <string name="runtime_import_format_note">Use a rootfs .tar.gz archive containing Linux system folders (etc, usr, bin, dpkg), not a .iso or .img disk image.</string>
     <string name="runtime_import_java_note">If OpenJDK 21 is already bundled in your archive, setup finishes offline. Otherwise, BlockForge installs openjdk-21-jre-headless via Ubuntu APT after extraction.</string>
-    <string name="runtime_import_java_note_fdroid">If OpenJDK 21 is already bundled in your archive, setup finishes offline. Otherwise, BlockForge installs openjdk-21-jre-headless via Ubuntu APT after extraction, which downloads OpenJDK packages from official Ubuntu APT repositories.</string>
     <string name="runtime_import_choose_file_btn">Choose File</string>
     <string name="runtime_consent_title">Download External Runtime?</string>
     <string name="runtime_consent_reinstall_title">Reinstall External Runtime?</string>
     <string name="runtime_consent_intro">Continuing will download external executable binaries, including the Ubuntu Linux base userland (ubuntu_base.tar.gz from cdimage.ubuntu.com) and OpenJDK packages from Ubuntu APT repositories.</string>
-    <string name="runtime_consent_fdroid_bypass">These packages are downloaded directly from upstream Ubuntu servers so BlockForge can execute Java-based Minecraft servers without root access.</string>
+    <string name="runtime_consent_external_note">These packages are downloaded directly from upstream Ubuntu servers so BlockForge can execute Java-based Minecraft servers without root access.</string>
     <string name="runtime_consent_alternative">This download is optional. You can decline and instead import a local .tar.gz rootfs archive that you verified yourself.</string>
     <string name="runtime_consent_reinstall_note">Reinstalling refreshes the Ubuntu PRoot container environment while preserving your existing server worlds and files.</string>
     <string name="runtime_consent_decline_btn">Decline</string>

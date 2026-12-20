@@ -44,8 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.engine.CronExpression
 import io.github.greygrudge.blockforge.model.ScheduleFrequency
 import io.github.greygrudge.blockforge.model.ScheduledTask
@@ -61,7 +61,7 @@ fun AddScheduledTaskDialog(
     onDismiss: () -> Unit,
     onAddTask: (ScheduledTask) -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var taskType by remember { mutableStateOf(ScheduledTaskType.WORLD_BACKUP) }
     var taskName by remember { mutableStateOf("Periodic World Backup") }
@@ -268,7 +268,7 @@ fun AddScheduledTaskDialog(
                 verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing)
             ) {
                 // Card 1: Task Details & Command
-                MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             text = "1. Task Action",
@@ -373,7 +373,7 @@ fun AddScheduledTaskDialog(
                 }
 
                 // Card 2: Schedule Timing
-                MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(
                             text = "2. Schedule Timing",

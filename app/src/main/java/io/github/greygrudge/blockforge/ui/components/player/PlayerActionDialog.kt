@@ -41,9 +41,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 import io.github.greygrudge.blockforge.model.PlayerActionTarget
 
 private enum class ActionTab(val labelRes: Int) {
@@ -69,7 +69,7 @@ fun PlayerActionDialog(
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     var actionFeedback by remember { mutableStateOf<String?>(null) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val extColors = LocalMineServeColors.current
+    val extColors = LocalBlockForgeColors.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -107,7 +107,7 @@ fun PlayerActionDialog(
             }
 
             // Player Profile Card
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -132,7 +132,7 @@ fun PlayerActionDialog(
                             overflow = TextOverflow.Ellipsis
                         )
                         target.uuid?.takeIf { it.isNotBlank() }?.let { uuid ->
-                            MineServeTableMonoText(
+                            BlockForgeTableMonoText(
                                 text = uuid,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -51,7 +51,7 @@ data class ModrinthVersionInfo(
 )
 
 class ModrinthApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -137,7 +137,7 @@ class ModrinthApiClient(
             val url = "$BASE_URL/search?query=$encodedQuery&facets=$encodedFacets&limit=25"
 
             Log.d(TAG, "Executing Modrinth search: $url")
-            val req = MineServeHttpClient.newGetRequest(url)
+            val req = BlockForgeHttpClient.newGetRequest(url)
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
                     Log.w(TAG, "Search HTTP error: ${resp.code}")
@@ -183,7 +183,7 @@ class ModrinthApiClient(
     suspend fun getProjectDetails(projectIdOrSlug: String): ModrinthProjectDetails? = withContext(Dispatchers.IO) {
         try {
             val url = "$BASE_URL/project/$projectIdOrSlug"
-            val req = MineServeHttpClient.newGetRequest(url)
+            val req = BlockForgeHttpClient.newGetRequest(url)
             val details = client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext null
                 val body = resp.body.string()
@@ -237,7 +237,7 @@ class ModrinthApiClient(
         // Returns Pair(fileName, downloadUrl)
         try {
             val url = "$BASE_URL/project/$projectIdOrSlug/version"
-            val req = MineServeHttpClient.newGetRequest(url)
+            val req = BlockForgeHttpClient.newGetRequest(url)
             val versionsArray = client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext null
                 val body = resp.body.string()

@@ -38,7 +38,7 @@ Commands:
 
 Configuration:
   Copy scripts/macos-builder.env.example to scripts/.macos-builder.env
-  and set MACOS_HOST (e.g. zachary@mac-studio.local or zachary@192.168.1.50).
+  and set MACOS_HOST (e.g. user@mac-builder.local or user@192.168.1.50).
 EOF
 }
 

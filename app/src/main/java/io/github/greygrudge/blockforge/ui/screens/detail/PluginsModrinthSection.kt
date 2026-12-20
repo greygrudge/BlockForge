@@ -42,9 +42,9 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.api.ModrinthApiClient
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.PluginModEntry
 import kotlinx.coroutines.launch
@@ -68,11 +68,11 @@ internal fun PluginsModrinthSearchSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     // Modrinth Search Card
-    MineServeCard(modifier = Modifier.fillMaxWidth()) {
+    BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -165,7 +165,7 @@ internal fun PluginsModrinthSearchSection(
                                 it.name.contains(result.name, ignoreCase = true)
                         }
 
-                        MineServeCard(
+                        BlockForgeCard(
                             onClick = { onOpenProjectDetails(result) },
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                             contentPadding = PaddingValues(12.dp),

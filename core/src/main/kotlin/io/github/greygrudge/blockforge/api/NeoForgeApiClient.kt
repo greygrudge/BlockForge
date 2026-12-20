@@ -11,7 +11,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 
 class NeoForgeApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -21,7 +21,7 @@ class NeoForgeApiClient(
 
     suspend fun getVersions(): List<String> = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest(BASE_URL)
+            val req = BlockForgeHttpClient.newGetRequest(BASE_URL)
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext defaultFallbackVersions()
                 val body = resp.body.string()

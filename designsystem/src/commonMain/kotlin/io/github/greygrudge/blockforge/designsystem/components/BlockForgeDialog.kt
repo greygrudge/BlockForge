@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
  * surfaceContainerHigh (#242F44 in Dark Mode).
  */
 @Composable
-fun MineServeDialog(
+fun BlockForgeDialog(
     onDismissRequest: () -> Unit,
     title: String,
     confirmLabel: String,

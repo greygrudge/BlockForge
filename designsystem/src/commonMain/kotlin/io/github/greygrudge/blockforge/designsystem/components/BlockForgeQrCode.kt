@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
  * Pure Kotlin Multiplatform QR matrix renderer styled with Material 3 tonal surfaces.
  */
 @Composable
-fun MineServeQrCode(
+fun BlockForgeQrCode(
     width: Int,
     height: Int,
     modules: BooleanArray,

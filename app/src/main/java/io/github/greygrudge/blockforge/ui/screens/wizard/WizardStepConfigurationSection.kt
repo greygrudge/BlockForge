@@ -56,11 +56,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
 import io.github.greygrudge.blockforge.designsystem.components.ServerBadgeState
 import io.github.greygrudge.blockforge.designsystem.components.ServerStatusBadge
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.ServerType
 import io.github.greygrudge.blockforge.model.determineJavaVersion
 import io.github.greygrudge.blockforge.ui.components.RamSlider
@@ -88,8 +88,8 @@ internal fun WizardStepConfigurationAndEula(
     creationError: String?
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val uriHandler = LocalUriHandler.current
     val eulaUrl = stringResource(R.string.minecraft_eula_url)
 
@@ -108,8 +108,8 @@ internal fun WizardStepConfigurationAndEula(
             .padding(bottom = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Live-updating MineServeCard preview at the top
-        MineServeCard(
+        // Live-updating BlockForgeCard preview at the top
+        BlockForgeCard(
             modifier = Modifier.fillMaxWidth(),
             shape = ShapeDefaults.Large,
             containerColor = colorScheme.surfaceContainer,
@@ -273,7 +273,7 @@ internal fun WizardStepConfigurationAndEula(
         )
 
         if (!selectedType.isBedrockNative) {
-            MineServeCard(
+            BlockForgeCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = ShapeDefaults.Large,
                 containerColor = colorScheme.surfaceContainer,
@@ -285,7 +285,7 @@ internal fun WizardStepConfigurationAndEula(
                 )
             }
         } else {
-            MineServeCard(
+            BlockForgeCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = ShapeDefaults.Large,
                 containerColor = colorScheme.surfaceContainer,
@@ -300,7 +300,7 @@ internal fun WizardStepConfigurationAndEula(
         }
 
         // Optional Local Server JAR / Zip Import
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier.fillMaxWidth(),
             shape = ShapeDefaults.Large,
             containerColor = colorScheme.surfaceContainer,

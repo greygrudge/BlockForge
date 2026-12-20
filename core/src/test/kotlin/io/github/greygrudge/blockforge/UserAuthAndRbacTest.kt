@@ -27,7 +27,7 @@ class UserAuthAndRbacTest {
 
     @Test
     fun rbacPermissionsAndServerScopingWorkCorrectly() {
-        val dir = createTempDirectory("mineserve-rbac-test").toFile()
+        val dir = createTempDirectory("blockforge-rbac-test").toFile()
         try {
             val repo = UserRepository(dir)
             val owner = repo.ensureDefaultOwner("admin", "ownerpass1")
@@ -86,13 +86,13 @@ class UserAuthAndRbacTest {
 
     @Test
     fun userRepositoryReloadsExternalPanelUsersChangesFromDisk() {
-        val dir = createTempDirectory("mineserve-reload-test").toFile()
+        val dir = createTempDirectory("blockforge-reload-test").toFile()
         try {
             val runningDaemonRepo = UserRepository(dir)
             runningDaemonRepo.ensureDefaultOwner("admin", "initialPass1")
             assertNotNull(runningDaemonRepo.authenticate("admin", "initialPass1"))
 
-            // Simulate another process (e.g. `mineserve --reset-admin`) updating panel_users.json
+            // Simulate another process (e.g. `blockforge --reset-admin`) updating panel_users.json
             Thread.sleep(20)
             val cliRepo = UserRepository(dir)
             cliRepo.syncPrimaryOwnerCredentials("admin", "resetPass999")

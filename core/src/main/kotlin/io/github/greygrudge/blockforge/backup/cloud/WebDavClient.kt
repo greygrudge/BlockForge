@@ -1,7 +1,7 @@
 package io.github.greygrudge.blockforge.backup.cloud
 
 import io.github.greygrudge.blockforge.core.CoreLog as Log
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Credentials
@@ -34,7 +34,7 @@ class WebDavClient {
                 .addHeader("Depth", "0")
                 .build()
 
-            MineServeHttpClient.client.newCall(request).execute().use { response ->
+            BlockForgeHttpClient.client.newCall(request).execute().use { response ->
                 if (response.isSuccessful || response.code == 207) {
                     Result.success("Connected successfully to Nextcloud / WebDAV server.")
                 } else if (response.code == 401 || response.code == 403) {
@@ -108,7 +108,7 @@ class WebDavClient {
                 .put(requestBody)
                 .build()
 
-            MineServeHttpClient.client.newCall(putRequest).execute().use { response ->
+            BlockForgeHttpClient.client.newCall(putRequest).execute().use { response ->
                 if (response.isSuccessful || response.code == 201 || response.code == 204) {
                     Result.success("Uploaded ${backupFile.name} to WebDAV successfully.")
                 } else {
@@ -129,7 +129,7 @@ class WebDavClient {
                 .method("MKCOL", null)
                 .build()
 
-            MineServeHttpClient.client.newCall(req).execute().use { resp ->
+            BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
                 // HTTP 201 Created or 405 Method Not Allowed (already exists) are expected
                 Log.d(TAG, "MKCOL $directoryUrl returned ${resp.code}")
             }

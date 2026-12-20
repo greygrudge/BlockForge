@@ -42,15 +42,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.engine.CronExpression
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -68,7 +68,7 @@ fun DesktopAutomationTab(
     server: MinecraftServer
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val cfg = server.automationConfig
 
     var idleSleep by remember(server.id) { mutableStateOf(cfg.idleSleepEnabled) }
@@ -98,8 +98,8 @@ fun DesktopAutomationTab(
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         // Smart Idle Sleep & Auto-Wake
-        MineServeSettingsGroup(title = "Smart Idle Sleep & Auto-Wake") {
-            MineServePreferenceRow(
+        BlockForgeSettingsGroup(title = "Smart Idle Sleep & Auto-Wake") {
+            BlockForgePreferenceRow(
                 title = "Enable Idle Auto-Sleep",
                 subtitle = "Automatically stop the server after inactivity to save CPU and RAM",
                 checked = idleSleep,
@@ -107,7 +107,7 @@ fun DesktopAutomationTab(
                 icon = Icons.Rounded.PowerSettingsNew
             )
             HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(
+            BlockForgePreferenceRow(
                 title = "Auto-Wake on Player Ping",
                 subtitle = "Wake the server automatically when a player joins or pings the port",
                 checked = autoWake,
@@ -118,7 +118,7 @@ fun DesktopAutomationTab(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Bottom
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = idleMinutes,
                     onValueChange = { idleMinutes = it },
                     label = "Idle Timeout (minutes)",
@@ -144,7 +144,7 @@ fun DesktopAutomationTab(
         }
 
         // Scheduled Tasks (Interval & Cron)
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -164,7 +164,7 @@ fun DesktopAutomationTab(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = newTaskName,
                     onValueChange = { newTaskName = it },
                     placeholder = "Task Name (optional)",
@@ -210,7 +210,7 @@ fun DesktopAutomationTab(
             ) {
                 when (newFrequency) {
                     ScheduleFrequency.INTERVAL -> {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = newIntervalMin,
                             onValueChange = { newIntervalMin = it },
                             label = "Every (min)",
@@ -222,7 +222,7 @@ fun DesktopAutomationTab(
                     ScheduleFrequency.EVERY_X_DAYS,
                     ScheduleFrequency.WEEKLY_DAYS -> {
                         if (newFrequency == ScheduleFrequency.EVERY_X_DAYS) {
-                            MineServeCompactTextField(
+                            BlockForgeCompactTextField(
                                 value = newDayInterval,
                                 onValueChange = { newDayInterval = it },
                                 label = "Every (days)",
@@ -230,14 +230,14 @@ fun DesktopAutomationTab(
                                 modifier = Modifier.width(120.dp)
                             )
                         }
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = newDailyHour,
                             onValueChange = { newDailyHour = it },
                             label = "Hour (0-23)",
                             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                             modifier = Modifier.width(115.dp)
                         )
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = newDailyMinute,
                             onValueChange = { newDailyMinute = it },
                             label = "Minute (0-59)",
@@ -246,7 +246,7 @@ fun DesktopAutomationTab(
                         )
                     }
                     ScheduleFrequency.CUSTOM_CRON -> {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = newCronExpr,
                             onValueChange = { newCronExpr = it },
                             label = "Cron Expression",
@@ -256,7 +256,7 @@ fun DesktopAutomationTab(
                     }
                 }
                 if (newTaskType == ScheduledTaskType.WORLD_BACKUP || newTaskType == ScheduledTaskType.FULL_BACKUP) {
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = newRetentionCount,
                         onValueChange = { newRetentionCount = it },
                         label = "Keep Backups",
@@ -265,7 +265,7 @@ fun DesktopAutomationTab(
                     )
                 }
                 if (newTaskType == ScheduledTaskType.CUSTOM_COMMAND || newTaskType == ScheduledTaskType.BROADCAST_MESSAGE) {
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = newCommand,
                         onValueChange = { newCommand = it },
                         label = if (newTaskType == ScheduledTaskType.CUSTOM_COMMAND) "Console Command" else "Broadcast Text",
@@ -349,15 +349,15 @@ fun DesktopAutomationTab(
             Spacer(modifier = Modifier.height(14.dp))
 
             if (cfg.scheduledTasks.isEmpty()) {
-                MineServeEmptyState(
+                BlockForgeEmptyState(
                     icon = Icons.Rounded.Schedule,
                     title = "No Scheduled Tasks",
                     supportingText = "Add an automated backup, restart, or command schedule above."
                 )
             } else {
-                MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
+                BlockForgeTableContainer(modifier = Modifier.fillMaxWidth()) {
                     cfg.scheduledTasks.forEachIndexed { idx, task ->
-                        MineServeTableRow(
+                        BlockForgeTableRow(
                             showDivider = idx < cfg.scheduledTasks.lastIndex,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                         ) {
@@ -368,7 +368,7 @@ fun DesktopAutomationTab(
                                     fontWeight = FontWeight.SemiBold,
                                     color = colorScheme.onSurface
                                 )
-                                MineServeTableMonoText(
+                                BlockForgeTableMonoText(
                                     text = "${task.taskType.displayName} - ${task.frequencyDescription}",
                                     color = colorScheme.onSurfaceVariant
                                 )
@@ -406,8 +406,8 @@ fun DesktopAutomationTab(
         }
 
         // Discord Webhook Event Notifications
-        MineServeSettingsGroup(title = "Discord Webhook Notifications") {
-            MineServePreferenceRow(
+        BlockForgeSettingsGroup(title = "Discord Webhook Notifications") {
+            BlockForgePreferenceRow(
                 title = "Enable Webhook Alerts",
                 subtitle = "Send server start, stop, crash, and player events to Discord",
                 checked = discordEnabled,
@@ -419,7 +419,7 @@ fun DesktopAutomationTab(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = discordUrl,
                     onValueChange = { discordUrl = it },
                     label = "Discord Webhook URL",

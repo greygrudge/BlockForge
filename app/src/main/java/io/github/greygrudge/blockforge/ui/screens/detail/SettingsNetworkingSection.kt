@@ -51,11 +51,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.engine.PRootEngine
 import io.github.greygrudge.blockforge.engine.ProxyNetworkManager
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -76,8 +76,8 @@ internal fun SettingsPortForwardingSection(
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val chipColors = FilterChipDefaults.filterChipColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -98,8 +98,8 @@ internal fun SettingsPortForwardingSection(
     val clipboard = LocalClipboard.current
 
     // Router Port Forwarding (UPnP & NAT-PMP)
-    MineServeSettingsGroup(title = "Router Port Forwarding (UPnP / NAT-PMP)") {
-        MineServePreferenceRow(
+    BlockForgeSettingsGroup(title = "Router Port Forwarding (UPnP / NAT-PMP)") {
+        BlockForgePreferenceRow(
             title = "Auto-Forward Port on Server Boot",
             subtitle = "Automatically configure UPnP or NAT-PMP on your local Wi-Fi router for direct WAN play.",
             checked = portForwardAutoForward,
@@ -149,11 +149,11 @@ internal fun SettingsPortForwardingSection(
                                     )
                                 }
                             }
-                            MineServeTableMonoText(
+                            BlockForgeTableMonoText(
                                 text = fState.directAddress,
                                 color = MaterialTheme.colorScheme.primary
                             )
-                            MineServeTableMonoText(
+                            BlockForgeTableMonoText(
                                 text = "${fState.internalIp}:${fState.internalPort} (${fState.protocol}) - ${fState.gatewayName}",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -295,8 +295,8 @@ internal fun SettingsTunnelingSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val chipColors = FilterChipDefaults.filterChipColors(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -312,8 +312,8 @@ internal fun SettingsTunnelingSection(
     var playitSecret by remember(server.tunnelConfig.playitSecret) { mutableStateOf(server.tunnelConfig.playitSecret) }
 
     // Public Multiplayer Tunneling
-    MineServeSettingsGroup(title = stringResource(R.string.settings_tunnel_section_title)) {
-        MineServePreferenceRow(
+    BlockForgeSettingsGroup(title = stringResource(R.string.settings_tunnel_section_title)) {
+        BlockForgePreferenceRow(
             title = stringResource(R.string.settings_tunnel_autostart),
             subtitle = stringResource(R.string.settings_tunnel_section_desc),
             checked = tunnelAutoStart,
@@ -438,7 +438,7 @@ internal fun SettingsProxyNetworkSection(
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     // Proxy Network Orchestration / Internal Loopback Binding
     if (server.type.isProxy) {
@@ -455,7 +455,7 @@ internal fun SettingsProxyNetworkSection(
             mutableStateOf(server.proxyConfig.onlineMode)
         }
 
-        MineServeSettingsGroup(title = "Proxy Network & Linked Servers") {
+        BlockForgeSettingsGroup(title = "Proxy Network & Linked Servers") {
             Column(
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -467,7 +467,7 @@ internal fun SettingsProxyNetworkSection(
                 )
             }
 
-            MineServePreferenceRow(
+            BlockForgePreferenceRow(
                 title = "Proxy Online Mode (Mojang Auth)",
                 checked = proxyOnlineMode,
                 onCheckedChange = { proxyOnlineMode = it },
@@ -486,7 +486,7 @@ internal fun SettingsProxyNetworkSection(
                     val isLinked = routes.any { it.targetServerId == backend.id }
                     val alias = routes.firstOrNull { it.targetServerId == backend.id }?.alias
                         ?: ProxyNetworkManager.sanitizeAlias(backend.name)
-                    MineServePreferenceRow(
+                    BlockForgePreferenceRow(
                         title = backend.name,
                         subtitle = "${backend.type.displayName} | 127.0.0.1:${backend.port} | alias: $alias",
                         checked = isLinked,
@@ -572,8 +572,8 @@ internal fun SettingsProxyNetworkSection(
         }
     } else if (!server.type.isBedrockNative) {
         val isLoopbackBound = props.serverIp.trim() == "127.0.0.1"
-        MineServeSettingsGroup(title = "Proxy Backend") {
-            MineServePreferenceRow(
+        BlockForgeSettingsGroup(title = "Proxy Backend") {
+            BlockForgePreferenceRow(
                 title = "Internal Loopback Binding",
                 subtitle = "Bind server-ip to 127.0.0.1 and set online-mode=false so this server is only reachable through Velocity or BungeeCord.",
                 checked = isLoopbackBound,

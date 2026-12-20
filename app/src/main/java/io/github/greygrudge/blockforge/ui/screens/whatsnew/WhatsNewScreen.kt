@@ -41,18 +41,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeWhatsNewFeatureCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeWhatsNewFeatureCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.ChangelogPlatform
-import io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog
+import io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog
 import io.github.greygrudge.blockforge.model.SharedWhatsNewRelease
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WhatsNewScreen(
-    release: SharedWhatsNewRelease = MineServeWhatsNewCatalog.getForPlatform(ChangelogPlatform.ANDROID),
+    release: SharedWhatsNewRelease = BlockForgeWhatsNewCatalog.getForPlatform(ChangelogPlatform.ANDROID),
     isShowWhatsNewOnUpdateEnabled: Boolean,
     onToggleShowWhatsNewOnUpdate: (Boolean) -> Unit,
     onDismiss: () -> Unit,
@@ -61,7 +61,7 @@ fun WhatsNewScreen(
     BackHandler(onBack = onDismiss)
 
     val neverShowFutureUpdates = !isShowWhatsNewOnUpdateEnabled
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     Scaffold(
         topBar = {
@@ -186,7 +186,7 @@ fun WhatsNewScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing)
         ) {
-            MineServeCard(
+            BlockForgeCard(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -233,7 +233,7 @@ fun WhatsNewScreen(
             }
 
             release.features.forEach { feature ->
-                MineServeWhatsNewFeatureCard(
+                BlockForgeWhatsNewFeatureCard(
                     badge = feature.badge,
                     title = feature.title,
                     summary = feature.summary,
@@ -247,10 +247,10 @@ fun WhatsNewScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun WhatsNewScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         WhatsNewScreen(
             isShowWhatsNewOnUpdateEnabled = true,
             onToggleShowWhatsNewOnUpdate = {},

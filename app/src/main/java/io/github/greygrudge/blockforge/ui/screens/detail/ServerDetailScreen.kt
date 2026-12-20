@@ -58,7 +58,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,8 +65,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.engine.TerminalEmulator
 import io.github.greygrudge.blockforge.model.BackupEntry
 import io.github.greygrudge.blockforge.model.CrashDiagnosticReport
@@ -172,10 +171,8 @@ fun ServerDetailScreen(
 ) {
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
-    @Suppress("DEPRECATION")
-    val clipboard = LocalClipboardManager.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -459,7 +456,6 @@ fun ServerDetailScreen(
                 status = status,
                 localIp = localIp,
                 tunnelState = tunnelState,
-                clipboard = clipboard,
                 onToggleTunnel = onToggleTunnel,
                 onOpenNetworkSettings = {
                     selectedTab = DetailTab.SETTINGS.ordinal
@@ -684,23 +680,23 @@ private fun getLocalIpAddress(): String? {
     return null
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun ServerDetailScreenConsolePreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
-        val emulator = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.rememberSampleTerminalEmulator()
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
+        val emulator = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.rememberSampleTerminalEmulator()
         ServerDetailScreen(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
-            allServers = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleServers,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
+            allServers = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleServers,
             status = io.github.greygrudge.blockforge.model.ServerStatus.RUNNING,
-            metrics = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleRunningMetrics,
+            metrics = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleRunningMetrics,
             emulator = emulator,
             refreshTrigger = 1L,
-            properties = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleProperties,
-            backups = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleBackups,
-            plugins = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.samplePlugins,
+            properties = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleProperties,
+            backups = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleBackups,
+            plugins = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.samplePlugins,
             storageBytes = 482_000_000L,
-            tunnelState = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleTunnelState,
+            tunnelState = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleTunnelState,
             onBack = {},
             onStartServer = {},
             onStopServer = {},
@@ -715,23 +711,23 @@ private fun ServerDetailScreenConsolePreview() {
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun ServerDetailScreenPerformancePreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
-        val emulator = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.rememberSampleTerminalEmulator()
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
+        val emulator = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.rememberSampleTerminalEmulator()
         ServerDetailScreen(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
-            allServers = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleServers,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
+            allServers = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleServers,
             status = io.github.greygrudge.blockforge.model.ServerStatus.RUNNING,
-            metrics = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleRunningMetrics,
+            metrics = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleRunningMetrics,
             emulator = emulator,
             refreshTrigger = 1L,
-            properties = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleProperties,
-            backups = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleBackups,
-            plugins = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.samplePlugins,
+            properties = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleProperties,
+            backups = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleBackups,
+            plugins = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.samplePlugins,
             storageBytes = 482_000_000L,
-            tunnelState = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleTunnelState,
+            tunnelState = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleTunnelState,
             onBack = {},
             onStartServer = {},
             onStopServer = {},

@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 enum class TelemetrySeriesColor {
     Emerald,
@@ -56,7 +56,7 @@ internal fun normalizeTelemetryValue(
  * zero neon glow filters.
  */
 @Composable
-fun MineServeTelemetryChart(
+fun BlockForgeTelemetryChart(
     title: String,
     series: List<TelemetryChartSeries>,
     modifier: Modifier = Modifier,
@@ -67,12 +67,12 @@ fun MineServeTelemetryChart(
     gridLineCount: Int = 4
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val gridColor = colorScheme.outlineVariant.copy(alpha = 0.35f)
     val emeraldColor = colorScheme.primary
     val diamondColor = colorScheme.tertiary
 
-    MineServeCard(
+    BlockForgeCard(
         modifier = modifier.fillMaxWidth(),
         shape = ShapeDefaults.Large,
         containerColor = colorScheme.surfaceContainer,

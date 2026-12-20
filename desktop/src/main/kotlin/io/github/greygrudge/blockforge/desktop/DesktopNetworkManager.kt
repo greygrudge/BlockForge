@@ -1,6 +1,6 @@
 package io.github.greygrudge.blockforge.desktop
 
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import io.github.greygrudge.blockforge.core.CoreLog
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.TunnelProvider
@@ -317,13 +317,13 @@ class DesktopNetworkManager(
         }
         val url = "https://github.com/playit-cloud/playit-agent/releases/download/$PLAYIT_VERSION/$asset"
         CoreLog.i(TAG, "[Playit] Downloading standalone ${DesktopPlatform.shortName} agent ($PLAYIT_VERSION) from $url...")
-        val client = MineServeHttpClient.client.newBuilder()
+        val client = BlockForgeHttpClient.client.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(3, TimeUnit.MINUTES)
             .followRedirects(true)
             .build()
         try {
-            client.newCall(MineServeHttpClient.newRequestBuilder(url).build()).execute().use { resp ->
+            client.newCall(BlockForgeHttpClient.newRequestBuilder(url).build()).execute().use { resp ->
                 if (!resp.isSuccessful) throw IllegalStateException("Failed downloading playit agent (HTTP ${resp.code})")
                 val body = resp.body
                 FileOutputStream(tmp).use { out -> body.byteStream().copyTo(out) }

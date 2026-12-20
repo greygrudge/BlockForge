@@ -10,7 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 
 class ForgeApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -90,7 +90,7 @@ class ForgeApiClient(
             // Test candidate URLs with HEAD request to guarantee a reachable artifact
             for (url in candidates) {
                 try {
-                    val req = MineServeHttpClient.newRequestBuilder(url)
+                    val req = BlockForgeHttpClient.newRequestBuilder(url)
                         .head()
                         .build()
                     client.newCall(req).execute().use { res ->
@@ -112,7 +112,7 @@ class ForgeApiClient(
     private suspend fun fetchPromotions(): Map<String, String> = withContext(Dispatchers.IO) {
         cachedPromotions?.let { return@withContext it }
         try {
-            val req = MineServeHttpClient.newGetRequest(PROMOTIONS_URL)
+            val req = BlockForgeHttpClient.newGetRequest(PROMOTIONS_URL)
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext emptyMap()
                 val body = resp.body.string()

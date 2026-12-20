@@ -3,7 +3,7 @@ package io.github.greygrudge.blockforge.desktop
 import io.github.greygrudge.blockforge.auth.PanelUser
 import io.github.greygrudge.blockforge.auth.Permission
 import io.github.greygrudge.blockforge.auth.UserRepository
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import java.io.File
 import java.io.OutputStream
@@ -51,7 +51,7 @@ internal class DesktopWebCoreHandlers(
             .put("defaultRamMb", mem.defaultRamMb)
             .put("minRamMb", 512)
             .put("ramStepMb", 256)
-            .put("version", MineServeAboutData.APP_VERSION)
+            .put("version", BlockForgeAboutData.APP_VERSION)
             .put("serversDir", paths.serversDir.absolutePath)
             .put("runtimesDir", paths.runtimesDir.absolutePath)
             .put("defaultServersDir", paths.defaultServersDir.absolutePath)
@@ -170,7 +170,7 @@ internal class DesktopWebCoreHandlers(
                     Thread.sleep(120)
                 } catch (_: InterruptedException) { /* Proceed with GUI detach */ }
                 onSwitchToHeadlessNow.invoke()
-            }, "mineserve-switch-headless").start()
+            }, "blockforge-switch-headless").start()
         }
     }
 

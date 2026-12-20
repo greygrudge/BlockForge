@@ -50,13 +50,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.ChangelogPlatform
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.SharedCreditCategory
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
 
@@ -78,7 +78,7 @@ data class SoftwareCredit(
 )
 
 val SOFTWARE_CREDITS: List<SoftwareCredit> =
-    MineServeAboutData.getCreditsForPlatform(ChangelogPlatform.ANDROID).map { c ->
+    BlockForgeAboutData.getCreditsForPlatform(ChangelogPlatform.ANDROID).map { c ->
         val cat = when (c.category) {
             SharedCreditCategory.ALL -> CreditCategory.ALL
             SharedCreditCategory.SERVERS -> CreditCategory.SERVERS
@@ -103,8 +103,8 @@ fun CreditsScreen(
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     var selectedCategory by remember { mutableStateOf(CreditCategory.ALL) }
 
     val filteredCredits = remember(selectedCategory) {
@@ -115,7 +115,7 @@ fun CreditsScreen(
         }
     }
 
-    io.github.greygrudge.blockforge.ui.components.MineServeSubScreenScaffold(
+    io.github.greygrudge.blockforge.ui.components.BlockForgeSubScreenScaffold(
         title = stringResource(R.string.credits_page_title),
         onBack = onBack,
         modifier = modifier
@@ -129,7 +129,7 @@ fun CreditsScreen(
             verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing)
         ) {
             // Contributors & Community Section
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -224,7 +224,7 @@ fun CreditsScreen(
 
             // Software Credits Cards
             filteredCredits.forEach { credit ->
-                MineServeCard(
+                BlockForgeCard(
                     onClick = { uriHandler.openUri(credit.url) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -294,10 +294,10 @@ fun CreditsScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun CreditsScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         CreditsScreen(onBack = {})
     }
 }

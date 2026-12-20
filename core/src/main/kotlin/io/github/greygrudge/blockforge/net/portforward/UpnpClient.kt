@@ -1,7 +1,7 @@
 package io.github.greygrudge.blockforge.net.portforward
 
 import io.github.greygrudge.blockforge.core.CoreLog as Log
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -84,8 +84,8 @@ class UpnpClient {
 
     private suspend fun parseDeviceDescription(locationUrl: String): UpnpGateway? = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest(locationUrl)
-            val xml = MineServeHttpClient.client.newCall(req).execute().use { resp ->
+            val req = BlockForgeHttpClient.newGetRequest(locationUrl)
+            val xml = BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext null
                 resp.body.string()
             }
@@ -221,7 +221,7 @@ class UpnpClient {
                 .post(soapBody.toRequestBody(mediaType))
                 .build()
 
-            MineServeHttpClient.client.newCall(req).execute().use { resp ->
+            BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
                     Log.w(TAG, "SOAP HTTP error ${resp.code} for $action")
                     return@withContext null

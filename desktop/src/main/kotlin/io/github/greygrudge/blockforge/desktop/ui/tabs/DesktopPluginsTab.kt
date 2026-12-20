@@ -59,15 +59,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.api.ModrinthProjectDetails
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeContentValidationDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeContentValidationDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.PluginModEntry
@@ -82,7 +82,7 @@ fun DesktopPluginsTab(
     server: MinecraftServer
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val installed by viewModel.installedPlugins.collectAsState()
     val results by viewModel.modrinthResults.collectAsState()
@@ -118,7 +118,7 @@ fun DesktopPluginsTab(
 
     if (!server.type.supportsPlugins && !server.type.supportsMods) {
         Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-            MineServeEmptyState(
+            BlockForgeEmptyState(
                 icon = Icons.Rounded.Extension,
                 title = "$label Not Supported",
                 supportingText = "${server.type.displayName} does not load external plugins or mods."
@@ -143,7 +143,7 @@ fun DesktopPluginsTab(
     }
 
     pendingContentUpload?.takeIf { it.serverId == server.id }?.let { pending ->
-        MineServeContentValidationDialog(
+        BlockForgeContentValidationDialog(
             fileName = pending.validation.fileName,
             serverLabel = pending.serverLabel,
             isError = pending.validation.hasBlockingError,
@@ -155,7 +155,7 @@ fun DesktopPluginsTab(
     }
 
     pendingDelete?.let { file ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingDelete = null },
             title = "Remove ${file.name.removeSuffix(".disabled")}?",
             confirmLabel = "Delete",
@@ -186,7 +186,7 @@ fun DesktopPluginsTab(
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Left: Installed Plugins / Mods
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
@@ -253,7 +253,7 @@ fun DesktopPluginsTab(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            MineServeCompactTextField(
+            BlockForgeCompactTextField(
                 value = installedFilter,
                 onValueChange = { installedFilter = it },
                 placeholder = "Filter installed $label...",
@@ -281,7 +281,7 @@ fun DesktopPluginsTab(
                     modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     contentAlignment = Alignment.Center
                 ) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.Extension,
                         title = if (installed.isEmpty()) "No $label Installed" else "No Matches",
                         supportingText = if (installed.isEmpty()) {
@@ -293,11 +293,11 @@ fun DesktopPluginsTab(
                     )
                 }
             } else {
-                MineServeTableContainer(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                BlockForgeTableContainer(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(filteredInstalled, key = { it.name }) { file ->
                             val enabled = !file.name.endsWith(".disabled")
-                            MineServeTableRow(
+                            BlockForgeTableRow(
                                 showDivider = file != filteredInstalled.last(),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                             ) {
@@ -310,7 +310,7 @@ fun DesktopPluginsTab(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = "${FileStorageUtils.formatBytes(file.length())} - ${if (enabled) "Enabled" else "Disabled"}",
                                         color = colorScheme.onSurfaceVariant
                                     )
@@ -343,7 +343,7 @@ fun DesktopPluginsTab(
         }
 
         // Right: Modrinth Marketplace Browser
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
@@ -367,7 +367,7 @@ fun DesktopPluginsTab(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = "Search Modrinth plugins & mods...",
@@ -404,7 +404,7 @@ fun DesktopPluginsTab(
                     modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                     contentAlignment = Alignment.Center
                 ) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.Search,
                         title = "Search Modrinth",
                         supportingText = "Enter a plugin or mod name above to browse compatible versions for ${server.type.displayName} ${server.version}.",
@@ -417,7 +417,7 @@ fun DesktopPluginsTab(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(results, key = { it.id }) { item ->
-                        MineServeCard(
+                        BlockForgeCard(
                             onClick = { selectedProject = item },
                             containerColor = colorScheme.surfaceContainerHigh,
                             shape = ShapeDefaults.Medium,

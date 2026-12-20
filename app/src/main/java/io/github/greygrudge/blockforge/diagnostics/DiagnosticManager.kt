@@ -10,7 +10,7 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.core.content.FileProvider
 import io.github.greygrudge.blockforge.BuildConfig
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import io.github.greygrudge.blockforge.engine.JavaRuntimeManager
 import io.github.greygrudge.blockforge.engine.PRootEngine
 import kotlinx.coroutines.Dispatchers

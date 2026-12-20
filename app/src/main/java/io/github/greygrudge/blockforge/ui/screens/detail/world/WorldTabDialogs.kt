@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.ChunkPruneResult
 import io.github.greygrudge.blockforge.model.DimensionType
 
@@ -37,7 +37,7 @@ fun DimensionResetDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = { if (!isResetting) onDismiss() },
         title = if (targetDim == DimensionType.NETHER) {
             stringResource(R.string.world_reset_nether_title)
@@ -106,9 +106,9 @@ fun WorldImportDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = { if (!isImporting) onDismiss() },
         title = stringResource(R.string.world_import_title),
         confirmLabel = if (isImporting) "Importing..." else "Import World",
@@ -190,9 +190,9 @@ fun ChunkPruneDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = { if (!isPruning) onDismiss() },
         title = stringResource(R.string.world_pruner_confirm_title),
         confirmLabel = if (isPruning) "Optimizing..." else "Start Optimization",
@@ -247,7 +247,7 @@ fun ChunkPruneResultDialog(
     result: ChunkPruneResult,
     onDismiss: () -> Unit
 ) {
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.world_pruner_success_title),
         confirmLabel = "Done",

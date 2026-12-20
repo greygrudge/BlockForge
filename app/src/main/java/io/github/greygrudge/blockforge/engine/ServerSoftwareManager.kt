@@ -3,7 +3,7 @@ package io.github.greygrudge.blockforge.engine
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import io.github.greygrudge.blockforge.api.ModrinthApiClient
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerBuildInfo
@@ -13,7 +13,7 @@ import io.github.greygrudge.blockforge.model.determineJavaVersion
 import io.github.greygrudge.blockforge.model.sortedMinecraftVersionsDescending
 import io.github.greygrudge.blockforge.repository.BackupRepository
 import io.github.greygrudge.blockforge.repository.ServerRepository
-import io.github.greygrudge.blockforge.service.MineServeForegroundService
+import io.github.greygrudge.blockforge.service.BlockForgeForegroundService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -41,7 +41,7 @@ class ServerSoftwareManager(
     }
 
     private val downloadClient by lazy {
-        MineServeHttpClient.client.newBuilder()
+        BlockForgeHttpClient.client.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(5, TimeUnit.MINUTES)
             .build()
@@ -102,7 +102,7 @@ class ServerSoftwareManager(
                 .header("Accept", "*/*")
                 .header("Accept-Language", "en-US,en;q=0.9")
         } else {
-            MineServeHttpClient.newRequestBuilder(fileUrl)
+            BlockForgeHttpClient.newRequestBuilder(fileUrl)
         }
         if (existingBytes > 0L) {
             reqBuilder.header("Range", "bytes=$existingBytes-")
@@ -158,9 +158,9 @@ class ServerSoftwareManager(
     ) {
         val destJar = File(serverDir, server.jarFileName)
         context?.let {
-            MineServeForegroundService.isRootfsSetupActive = true
-            MineServeForegroundService.rootfsSetupStatusText = "Provisioning ${server.name}..."
-            MineServeForegroundService.start(it)
+            BlockForgeForegroundService.isRootfsSetupActive = true
+            BlockForgeForegroundService.rootfsSetupStatusText = "Provisioning ${server.name}..."
+            BlockForgeForegroundService.start(it)
         }
         try {
             if (localFileUri != null && context != null) {
@@ -198,7 +198,7 @@ class ServerSoftwareManager(
                 downloadFileWithProgress(jarUrl, targetFile) { bytesRead, totalBytes ->
                     val percent = if (totalBytes > 0) 30 + ((bytesRead * 60) / totalBytes).toInt() else 50
                     val msg = "Downloading (${bytesRead / (1024 * 1024)} MB)..."
-                    MineServeForegroundService.rootfsSetupStatusText = "$msg ($percent%)"
+                    BlockForgeForegroundService.rootfsSetupStatusText = "$msg ($percent%)"
                     onProgress(msg, percent)
                 }
                 if (isZip) {
@@ -210,8 +210,8 @@ class ServerSoftwareManager(
                 destJar.writeBytes(ByteArray(1024))
             }
         } finally {
-            MineServeForegroundService.isRootfsSetupActive = false
-            MineServeForegroundService.rootfsSetupStatusText = null
+            BlockForgeForegroundService.isRootfsSetupActive = false
+            BlockForgeForegroundService.rootfsSetupStatusText = null
         }
 
         // If Geyser cross-play requested, download Geyser plugin

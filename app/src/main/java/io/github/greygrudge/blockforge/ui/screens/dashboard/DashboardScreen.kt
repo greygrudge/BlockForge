@@ -54,8 +54,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.assets.MineServeBrandAssets
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
+import io.github.greygrudge.blockforge.designsystem.assets.BlockForgeBrandAssets
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerMetrics
 import io.github.greygrudge.blockforge.model.ServerStatus
@@ -116,7 +116,7 @@ fun DashboardScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Image(
-                            painter = MineServeBrandAssets.brandIconPainter(),
+                            painter = BlockForgeBrandAssets.brandIconPainter(),
                             contentDescription = null,
                             modifier = Modifier
                                 .size(32.dp)
@@ -327,16 +327,16 @@ fun DashboardScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun DashboardScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         DashboardScreen(
-            servers = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleServers,
-            serverStatuses = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleStatuses,
-            serverMetrics = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleMetricsMap,
-            serverStorageMap = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleStorageBytesMap,
-            tunnelStates = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleTunnelStates,
+            servers = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleServers,
+            serverStatuses = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleStatuses,
+            serverMetrics = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleMetricsMap,
+            serverStorageMap = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleStorageBytesMap,
+            tunnelStates = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleTunnelStates,
             onServerClick = {},
             onStartServer = {},
             onStopServer = {},
@@ -351,10 +351,10 @@ private fun DashboardScreenPreview() {
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun DashboardScreenEmptyPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         DashboardScreen(
             servers = emptyList(),
             serverStatuses = emptyMap(),

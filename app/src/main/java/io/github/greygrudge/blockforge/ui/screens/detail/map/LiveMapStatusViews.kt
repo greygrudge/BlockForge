@@ -31,9 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
 import io.github.greygrudge.blockforge.model.DimensionType
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
 
@@ -50,13 +50,13 @@ fun SquaremapInstallView(
         verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        MineServeEmptyState(
+        BlockForgeEmptyState(
             icon = Icons.Rounded.Map,
             title = stringResource(R.string.map_no_plugin_title),
             supportingText = stringResource(R.string.map_no_plugin_desc)
         )
 
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -107,7 +107,7 @@ fun SquaremapInstallView(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Box(modifier = Modifier.padding(10.dp)) {
-                        MineServeTableMonoText(
+                        BlockForgeTableMonoText(
                             text = "Default HTTP Port: 8081 - 2D Interactive Leaflet",
                             color = MaterialTheme.colorScheme.tertiary
                         )
@@ -157,7 +157,7 @@ fun ServerStoppedMapView(
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
-        MineServeEmptyState(
+        BlockForgeEmptyState(
             icon = Icons.Rounded.Map,
             title = "$pluginName is Installed",
             supportingText = stringResource(R.string.map_offline_notice),

@@ -15,7 +15,7 @@ import io.github.greygrudge.blockforge.net.portforward.PortForwardState
 import io.github.greygrudge.blockforge.repository.BackupRepository
 import io.github.greygrudge.blockforge.repository.PluginRepository
 import io.github.greygrudge.blockforge.repository.ServerRepository
-import io.github.greygrudge.blockforge.service.MineServeForegroundService
+import io.github.greygrudge.blockforge.service.BlockForgeForegroundService
 import io.github.greygrudge.blockforge.tunnel.TunnelManager
 import io.github.greygrudge.blockforge.tunnel.TunnelState
 import kotlinx.coroutines.CoroutineScope
@@ -160,14 +160,14 @@ class WebAdminManager private constructor(
             activeSessionsCount = security.getActiveSessionsCount()
         )
 
-        MineServeForegroundService.isWebAdminActive = true
-        MineServeForegroundService.start(context)
+        BlockForgeForegroundService.isWebAdminActive = true
+        BlockForgeForegroundService.start(context)
         setupExposure(cfg)
     }
 
     fun stop() {
         Log.i(TAG, "Stopping Web Remote Admin...")
-        MineServeForegroundService.isWebAdminActive = false
+        BlockForgeForegroundService.isWebAdminActive = false
         server?.stop()
         server = null
 
@@ -200,7 +200,7 @@ class WebAdminManager private constructor(
                     val pfState = portForwardManager.forwardCustomPort(
                         mappingId = TUNNEL_ID,
                         port = cfg.port,
-                        description = "MineServe-WebAdmin",
+                        description = "BlockForge-WebAdmin",
                         protocolConfig = PortForwardProtocol.TCP
                     )
                     when (pfState) {

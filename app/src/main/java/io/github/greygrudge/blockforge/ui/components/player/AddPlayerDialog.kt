@@ -19,8 +19,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 @Composable
 fun AddWhitelistDialog(
@@ -29,7 +29,7 @@ fun AddWhitelistDialog(
 ) {
     var username by remember { mutableStateOf("") }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.players_add_to_whitelist),
         confirmLabel = stringResource(R.string.players_dialog_add_btn),
@@ -61,7 +61,7 @@ fun AddOpDialog(
     var username by remember { mutableStateOf("") }
     var levelSlider by remember { mutableFloatStateOf(4f) }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.players_add_operator),
         confirmLabel = stringResource(R.string.players_dialog_add_btn),
@@ -108,7 +108,7 @@ fun BanPlayerDialog(
     var username by remember { mutableStateOf(initialUsername) }
     var reason by remember { mutableStateOf("") }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.players_ban_player),
         confirmLabel = stringResource(R.string.players_ban),
@@ -150,9 +150,9 @@ fun BanIpDialog(
 ) {
     var ip by remember { mutableStateOf("") }
     var reason by remember { mutableStateOf("") }
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = stringResource(R.string.players_ban_ip),
         confirmLabel = stringResource(R.string.players_ban),

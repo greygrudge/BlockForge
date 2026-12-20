@@ -12,7 +12,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 
 class MojangApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -22,7 +22,7 @@ class MojangApiClient(
 
     suspend fun getReleaseVersions(): List<String> = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest(MANIFEST_URL)
+            val req = BlockForgeHttpClient.newGetRequest(MANIFEST_URL)
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext emptyList()
                 val body = resp.body.string()
@@ -44,7 +44,7 @@ class MojangApiClient(
 
     suspend fun getServerJarDownloadUrl(version: String): String? = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest(MANIFEST_URL)
+            val req = BlockForgeHttpClient.newGetRequest(MANIFEST_URL)
             val versionUrl = client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
                 val body = resp.body.string()
@@ -60,7 +60,7 @@ class MojangApiClient(
             }
 
             if (!versionUrl.isNullOrBlank()) {
-                val detailReq = MineServeHttpClient.newGetRequest(versionUrl)
+                val detailReq = BlockForgeHttpClient.newGetRequest(versionUrl)
                 val officialUrl = client.newCall(detailReq).execute().use { detailResp ->
                     if (!detailResp.isSuccessful) return@use null
                     val detailBody = detailResp.body.string()

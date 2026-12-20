@@ -25,9 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 import io.github.greygrudge.blockforge.model.ScheduledTask
 import io.github.greygrudge.blockforge.model.ScheduledTaskType
 import java.text.SimpleDateFormat
@@ -41,7 +41,7 @@ fun ScheduledTaskCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val extColors = LocalMineServeColors.current
+    val extColors = LocalBlockForgeColors.current
 
     val (containerColor, contentColor, icon) = when (task.taskType) {
         ScheduledTaskType.WORLD_BACKUP, ScheduledTaskType.FULL_BACKUP -> Triple(
@@ -66,7 +66,7 @@ fun ScheduledTaskCard(
         )
     }
 
-    MineServeCard(
+    BlockForgeCard(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = ShapeDefaults.Medium,
         contentPadding = PaddingValues(12.dp),
@@ -109,7 +109,7 @@ fun ScheduledTaskCard(
                 )
                 if (task.lastRunTimestamp > 0L) {
                     val dateStr = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(task.lastRunTimestamp))
-                    MineServeTableMonoText(
+                    BlockForgeTableMonoText(
                         text = "Last executed: $dateStr",
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

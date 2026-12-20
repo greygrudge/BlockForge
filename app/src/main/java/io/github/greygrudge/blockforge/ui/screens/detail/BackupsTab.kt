@@ -72,16 +72,16 @@ import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.backup.cloud.CloudBackupConfig
 import io.github.greygrudge.blockforge.backup.cloud.CloudBackupManager
 import io.github.greygrudge.blockforge.backup.cloud.CloudProviderType
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.BackupEntry
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
@@ -109,8 +109,8 @@ fun BackupsTab(
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     LaunchedEffect(server?.id) {
         onRefreshBackups()
@@ -173,7 +173,7 @@ fun BackupsTab(
 
     if (backupToRestore != null) {
         val target = backupToRestore!!
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { backupToRestore = null },
             title = "Restore World Backup?",
             confirmLabel = "Restore World",
@@ -204,7 +204,7 @@ fun BackupsTab(
 
     if (backupToDelete != null) {
         val target = backupToDelete!!
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { backupToDelete = null },
             title = stringResource(R.string.backups_delete_dialog_title),
             confirmLabel = stringResource(R.string.backups_delete),
@@ -259,7 +259,7 @@ fun BackupsTab(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            MineServeTableMonoText(
+            BlockForgeTableMonoText(
                 text = "${backups.size} snapshot(s)",
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -349,8 +349,8 @@ fun BackupsTab(
         }
 
         // Section: Cloud Backup Sync
-        MineServeSettingsGroup(title = "Cloud Backup Sync") {
-            MineServePreferenceRow(
+        BlockForgeSettingsGroup(title = "Cloud Backup Sync") {
+            BlockForgePreferenceRow(
                 title = "Enable Cloud Backup Sync",
                 subtitle = "Sync world backups off-device using Nextcloud, ownCloud, WebDAV, or an Android storage folder.",
                 checked = cloudConfig.enabled,
@@ -365,7 +365,7 @@ fun BackupsTab(
             )
 
             if (cloudConfig.enabled) {
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Auto-Sync on Backup Creation",
                     subtitle = "Upload automatically when a new world snapshot is zipped",
                     checked = cloudConfig.autoSyncOnBackup,
@@ -563,14 +563,14 @@ fun BackupsTab(
 
         // Local Backups List
         if (backups.isEmpty()) {
-            MineServeEmptyState(
+            BlockForgeEmptyState(
                 icon = Icons.Rounded.Backup,
                 title = "No Backups Yet",
                 supportingText = "Create a world backup snapshot above before updating plugins, modifying world configs, or making major changes."
             )
         } else {
             val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy - HH:mm:ss", Locale.getDefault()) }
-            MineServeTableContainer {
+            BlockForgeTableContainer {
                 backups.forEachIndexed { index, b ->
                     val isRestoringThis = restoringBackupId == b.id
                     val isExportingThis = exportingBackupId == b.id
@@ -578,7 +578,7 @@ fun BackupsTab(
                     val isSyncingThis = syncingBackupId == b.id
                     val formattedDate = dateFormat.format(Date(b.timestamp))
 
-                    MineServeTableRow(showDivider = index < backups.lastIndex) {
+                    BlockForgeTableRow(showDivider = index < backups.lastIndex) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -598,7 +598,7 @@ fun BackupsTab(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = formattedDate,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -763,13 +763,13 @@ fun BackupsTab(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun BackupsTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         BackupsTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
-            backups = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleBackups
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
+            backups = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleBackups
         )
     }
 }

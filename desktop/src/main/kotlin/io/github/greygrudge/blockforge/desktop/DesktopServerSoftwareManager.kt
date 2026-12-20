@@ -1,6 +1,6 @@
 package io.github.greygrudge.blockforge.desktop
 
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import io.github.greygrudge.blockforge.core.CoreLog
 import io.github.greygrudge.blockforge.engine.ServerSoftwareCatalog
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -23,7 +23,7 @@ class DesktopServerSoftwareManager(
     }
 
     private val downloadClient by lazy {
-        MineServeHttpClient.client.newBuilder()
+        BlockForgeHttpClient.client.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(5, TimeUnit.MINUTES)
             .followRedirects(true)
@@ -51,7 +51,7 @@ class DesktopServerSoftwareManager(
         onProgress: (Int) -> Unit = {}
     ): Boolean = withContext(Dispatchers.IO) {
         destFile.parentFile?.mkdirs()
-        val req = MineServeHttpClient.newRequestBuilder(url).build()
+        val req = BlockForgeHttpClient.newRequestBuilder(url).build()
         downloadClient.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) {
                 throw IllegalStateException("Download failed with HTTP ${resp.code} from $url")

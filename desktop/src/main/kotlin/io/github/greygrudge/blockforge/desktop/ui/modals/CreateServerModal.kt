@@ -56,10 +56,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
@@ -71,7 +71,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun CreateServerModal(viewModel: DesktopViewModel) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val hostMem = remember { DesktopHostTelemetry.getMemoryInfo() }
     val maxRam = (hostMem.totalMb.toInt() - 1024).coerceAtLeast(2048)
@@ -256,7 +256,7 @@ internal fun CreateServerModal(viewModel: DesktopViewModel) {
                 onExpandedChange = { versionDropdownExpanded = !versionDropdownExpanded },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = version,
                     onValueChange = {},
                     readOnly = true,
@@ -314,7 +314,7 @@ internal fun CreateServerModal(viewModel: DesktopViewModel) {
             }
         } else {
             val requiredJava = determineJavaVersion(version, type)
-            MineServeCard(
+            BlockForgeCard(
                 containerColor = colorScheme.surfaceContainer,
                 shape = ShapeDefaults.Medium,
                 contentPadding = PaddingValues(12.dp),
@@ -331,7 +331,7 @@ internal fun CreateServerModal(viewModel: DesktopViewModel) {
                         fontWeight = FontWeight.SemiBold,
                         color = colorScheme.onSurface
                     )
-                    MineServeTableMonoText(
+                    BlockForgeTableMonoText(
                         text = if (type.isBedrockNative) "Bedrock Native" else "Java $requiredJava",
                         color = colorScheme.primary
                     )
@@ -341,13 +341,13 @@ internal fun CreateServerModal(viewModel: DesktopViewModel) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = name,
                     onValueChange = { name = it },
                     label = "Server Name",
                     modifier = Modifier.weight(1.4f)
                 )
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = portText,
                     onValueChange = { portText = it.filter { ch -> ch.isDigit() }.take(5) },
                     label = "Port",
@@ -358,7 +358,7 @@ internal fun CreateServerModal(viewModel: DesktopViewModel) {
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            MineServeCompactTextField(
+            BlockForgeCompactTextField(
                 value = motd,
                 onValueChange = { motd = it },
                 label = "MOTD",
@@ -367,7 +367,7 @@ internal fun CreateServerModal(viewModel: DesktopViewModel) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            MineServeCard(
+            BlockForgeCard(
                 containerColor = colorScheme.surfaceContainer,
                 shape = ShapeDefaults.Medium,
                 contentPadding = PaddingValues(12.dp),
@@ -379,7 +379,7 @@ internal fun CreateServerModal(viewModel: DesktopViewModel) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text("RAM Allocation", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                        MineServeTableMonoText(text = "$ramMb MB / $maxRam MB max", color = colorScheme.primary)
+                        BlockForgeTableMonoText(text = "$ramMb MB / $maxRam MB max", color = colorScheme.primary)
                     }
                     Slider(
                         value = ramMb.toFloat(),

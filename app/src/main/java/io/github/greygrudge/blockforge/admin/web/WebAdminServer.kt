@@ -589,7 +589,7 @@ class WebAdminServer(
         // What's New Feature Guide (Synced with Android UpdatePreferences)
         if (path == "/api/whats-new" && (method == "GET" || method == "POST")) {
             val updatePrefs = io.github.greygrudge.blockforge.repository.UpdatePreferences(context)
-            val majorVersion = io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog.CURRENT_MAJOR_VERSION
+            val majorVersion = io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog.CURRENT_MAJOR_VERSION
             if (method == "POST") {
                 val j = runCatching { JSONObject(body) }.getOrDefault(JSONObject())
                 if (j.optBoolean("markSeen", false)) {

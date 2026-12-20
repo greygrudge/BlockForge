@@ -36,10 +36,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.FileEntry
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -59,8 +59,8 @@ fun FileListItem(
     modifier: Modifier = Modifier
 ) {
     var showMenu by remember { mutableStateOf(false) }
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val icon: ImageVector = when {
         entry.isDirectory -> Icons.Rounded.Folder
@@ -86,7 +86,7 @@ fun FileListItem(
         if (entry.lastModified > 0) dateFormat.format(Date(entry.lastModified)) else ""
     }
 
-    MineServeTableRow(
+    BlockForgeTableRow(
         modifier = modifier,
         showDivider = showDivider,
         onClick = { if (entry.isDirectory) onOpenFolder() else onOpenFile() }
@@ -117,7 +117,7 @@ fun FileListItem(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    MineServeTableMonoText(
+                    BlockForgeTableMonoText(
                         text = entry.formattedSize,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -127,7 +127,7 @@ fun FileListItem(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.outline
                         )
-                        MineServeTableMonoText(
+                        BlockForgeTableMonoText(
                             text = formattedDate,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

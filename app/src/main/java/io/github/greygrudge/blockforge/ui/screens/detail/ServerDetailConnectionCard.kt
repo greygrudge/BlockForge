@@ -1,6 +1,9 @@
 package io.github.greygrudge.blockforge.ui.screens.detail
 
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
@@ -29,13 +32,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.tunnel.TunnelState
@@ -47,19 +49,22 @@ internal fun ServerDetailConnectionCard(
     status: ServerStatus,
     localIp: String,
     tunnelState: TunnelState,
-    clipboard: androidx.compose.ui.platform.ClipboardManager,
     onToggleTunnel: () -> Unit,
     onOpenNetworkSettings: () -> Unit,
     onCopyFeedback: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val copyToClipboard: (String) -> Unit = { text ->
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        cm?.setPrimaryClip(ClipData.newPlainText("BlockForge", text))
+    }
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     // Connection Card: Stacked LAN IP and Remote Tunnel rows
     val lanAddress = "$localIp:${server.port}"
-    MineServeCard(
+    BlockForgeCard(
         contentPadding = PaddingValues(0.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -70,7 +75,7 @@ internal fun ServerDetailConnectionCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        clipboard.setText(AnnotatedString(lanAddress))
+                        copyToClipboard(lanAddress)
                         onCopyFeedback("Copied $lanAddress")
                     }
                     .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -118,7 +123,7 @@ internal fun ServerDetailConnectionCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                clipboard.setText(AnnotatedString(tunnelState.fullAddress))
+                                copyToClipboard(tunnelState.fullAddress)
                                 onCopyFeedback("Copied ${tunnelState.fullAddress}")
                             }
                             .padding(horizontal = 14.dp, vertical = 9.dp),
@@ -230,7 +235,7 @@ internal fun ServerDetailConnectionCard(
                         )
                         IconButton(
                             onClick = {
-                                clipboard.setText(AnnotatedString(tunnelState.errorMessage))
+                                copyToClipboard(tunnelState.errorMessage)
                                 onCopyFeedback("Copied tunnel error")
                             },
                             modifier = Modifier.size(32.dp)

@@ -6,7 +6,7 @@ import java.security.SecureRandom
 
 class WebAdminPreferences(context: Context) {
     companion object {
-        private const val PREFS_NAME = "mineserve_web_admin_prefs"
+        private const val PREFS_NAME = "blockforge_web_admin_prefs"
         private const val KEY_ENABLED = "web_admin_enabled"
         private const val KEY_PORT = "web_admin_port"
         private const val KEY_USERNAME = "web_admin_username"

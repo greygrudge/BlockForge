@@ -21,14 +21,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 /**
  * Single borderless surfaceContainer wrapper (16dp radius) for tables, file explorers,
  * backups, player rosters, and audit logs.
  */
 @Composable
-fun MineServeTableContainer(
+fun BlockForgeTableContainer(
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
@@ -60,7 +60,7 @@ fun MineServeTableContainer(
  * Table row separated strictly by an optional 1dp outlineVariant (40% alpha) horizontal divider.
  */
 @Composable
-fun MineServeTableRow(
+fun BlockForgeTableRow(
     modifier: Modifier = Modifier,
     showDivider: Boolean = true,
     onClick: (() -> Unit)? = null,
@@ -93,16 +93,16 @@ fun MineServeTableRow(
 
 /**
  * Tabular JetBrains Mono text helper for filenames, paths, byte sizes, timestamps,
- * UUIDs, and IP addresses inside MineServeTableRow.
+ * UUIDs, and IP addresses inside BlockForgeTableRow.
  */
 @Composable
-fun MineServeTableMonoText(
+fun BlockForgeTableMonoText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
     maxLines: Int = 1
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall.copy(

@@ -56,11 +56,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.CrashDiagnosticReport
 import io.github.greygrudge.blockforge.model.FileEntry
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -100,8 +100,8 @@ fun FilesTab(
     val context = LocalContext.current
     val isInspection = androidx.compose.ui.platform.LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     // Navigation & Path state
     var currentPath by remember { mutableStateOf("") }
@@ -284,7 +284,7 @@ fun FilesTab(
     }
 
     if (isUnzipping) {
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = {},
             title = "Extracting Archive",
             confirmLabel = "Please Wait",
@@ -572,7 +572,7 @@ fun FilesTab(
         }
 
         // File List Card
-        MineServeCard(
+        BlockForgeCard(
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -592,7 +592,7 @@ fun FilesTab(
                             .padding(24.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        MineServeEmptyState(
+                        BlockForgeEmptyState(
                             icon = Icons.Rounded.FolderOff,
                             title = if (isSearchActive) "No matching files found" else "This directory is empty",
                             supportingText = if (isSearchActive) "Try a different filename or path." else "Create a file, folder, or import an archive."
@@ -688,12 +688,12 @@ fun FilesTab(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun FilesTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         FilesTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
             onListDirectory = { emptyList() },
             onCreateFile = { _, _, _ -> true },
             onCreateDirectory = { _, _ -> true },
@@ -707,7 +707,7 @@ private fun FilesTabPreview() {
             onSearchFiles = { emptyList() },
             onAnalyzeCrash = { null },
             onApplyQuickFix = { true },
-            initialFiles = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleFiles
+            initialFiles = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleFiles
         )
     }
 }

@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeWarningBanner
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeWarningBanner
 
 @Composable
 fun TunnelSecurityWarningCard(
@@ -23,7 +23,7 @@ fun TunnelSecurityWarningCard(
     prefKey: String = "tunnel_security_warning_dismissed"
 ) {
     val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences("mineserve_ui_prefs", Context.MODE_PRIVATE) }
+    val prefs = remember { context.getSharedPreferences("blockforge_ui_prefs", Context.MODE_PRIVATE) }
     var isDismissed by remember { mutableStateOf(prefs.getBoolean(prefKey, false)) }
 
     AnimatedVisibility(
@@ -32,7 +32,7 @@ fun TunnelSecurityWarningCard(
         exit = fadeOut() + shrinkVertically(),
         modifier = modifier
     ) {
-        MineServeWarningBanner(
+        BlockForgeWarningBanner(
             message = stringResource(R.string.tunnel_security_warning),
             onDismiss = {
                 isDismissed = true

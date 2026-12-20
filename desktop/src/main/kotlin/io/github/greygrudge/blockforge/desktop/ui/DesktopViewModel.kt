@@ -24,7 +24,7 @@ import io.github.greygrudge.blockforge.model.ConsoleMacro
 import io.github.greygrudge.blockforge.model.DimensionType
 import io.github.greygrudge.blockforge.model.FileEntry
 import io.github.greygrudge.blockforge.model.InhabitedTimeThreshold
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.PluginModEntry
 import io.github.greygrudge.blockforge.model.ServerPlayerLists
@@ -342,11 +342,14 @@ class DesktopViewModel(
             if (uiSettingsFile.exists()) {
                 val obj = JSONObject(uiSettingsFile.readText())
                 val raw = obj.optString("themeMode", "")
-                ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.ObsidianDark
+                when (raw) {
+                    "ObsidianDark", "ForgeDark" -> ThemeMode.ForgeDark
+                    else -> ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.ForgeDark
+                }
             } else {
-                ThemeMode.ObsidianDark
+                ThemeMode.ForgeDark
             }
-        }.getOrDefault(ThemeMode.ObsidianDark)
+        }.getOrDefault(ThemeMode.ForgeDark)
     }
 
     fun setThemeMode(mode: ThemeMode) {
@@ -418,7 +421,7 @@ class DesktopViewModel(
     private fun triggerAutoUpdateCheck() {
         scope.launch {
             delay(1500)
-            val result = GitHubUpdateChecker().checkLatestRelease(MineServeAboutData.APP_VERSION)
+            val result = GitHubUpdateChecker().checkLatestRelease(BlockForgeAboutData.APP_VERSION)
             if (result is UpdateCheckResult.UpdateAvailable &&
                 result.release.tagName != DesktopDiagnosticsManager.getIgnoredUpdateTag(paths)
             ) {

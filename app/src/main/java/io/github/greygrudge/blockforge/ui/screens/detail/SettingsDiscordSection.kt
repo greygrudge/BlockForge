@@ -33,9 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.DiscordWebhookConfig
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.net.discord.DiscordWebhookClient
@@ -48,7 +48,7 @@ internal fun SettingsDiscordWebhookSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     // Discord Webhook & Event Bridge
     var webhookEnabled by remember(server.id, server.discordWebhookConfig) {
@@ -92,8 +92,8 @@ internal fun SettingsDiscordWebhookSection(
         includePlayerSkins = includeSkins
     )
 
-    MineServeSettingsGroup(title = "Discord Webhook Bridge") {
-        MineServePreferenceRow(
+    BlockForgeSettingsGroup(title = "Discord Webhook Bridge") {
+        BlockForgePreferenceRow(
             title = "Enable Discord Bridge",
             subtitle = "Broadcast server lifecycle, player join/leave, and backup events to a Discord channel.",
             checked = webhookEnabled,
@@ -122,31 +122,31 @@ internal fun SettingsDiscordWebhookSection(
         AnimatedVisibility(visible = webhookEnabled) {
             Column {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-                MineServePreferenceRow("Server Online", checked = notifyStart, onCheckedChange = {
+                BlockForgePreferenceRow("Server Online", checked = notifyStart, onCheckedChange = {
                     notifyStart = it
                     onSaveServer(server.copy(discordWebhookConfig = buildDiscordConfig()))
                 })
-                MineServePreferenceRow("Server Offline", checked = notifyStop, onCheckedChange = {
+                BlockForgePreferenceRow("Server Offline", checked = notifyStop, onCheckedChange = {
                     notifyStop = it
                     onSaveServer(server.copy(discordWebhookConfig = buildDiscordConfig()))
                 })
-                MineServePreferenceRow("Crash / Unexpected Exit", checked = notifyCrash, onCheckedChange = {
+                BlockForgePreferenceRow("Crash / Unexpected Exit", checked = notifyCrash, onCheckedChange = {
                     notifyCrash = it
                     onSaveServer(server.copy(discordWebhookConfig = buildDiscordConfig()))
                 })
-                MineServePreferenceRow("Player Join", checked = notifyJoin, onCheckedChange = {
+                BlockForgePreferenceRow("Player Join", checked = notifyJoin, onCheckedChange = {
                     notifyJoin = it
                     onSaveServer(server.copy(discordWebhookConfig = buildDiscordConfig()))
                 })
-                MineServePreferenceRow("Player Leave", checked = notifyLeave, onCheckedChange = {
+                BlockForgePreferenceRow("Player Leave", checked = notifyLeave, onCheckedChange = {
                     notifyLeave = it
                     onSaveServer(server.copy(discordWebhookConfig = buildDiscordConfig()))
                 })
-                MineServePreferenceRow("Backup Completed", checked = notifyBackup, onCheckedChange = {
+                BlockForgePreferenceRow("Backup Completed", checked = notifyBackup, onCheckedChange = {
                     notifyBackup = it
                     onSaveServer(server.copy(discordWebhookConfig = buildDiscordConfig()))
                 })
-                MineServePreferenceRow("Include Player Avatar Skins", checked = includeSkins, onCheckedChange = {
+                BlockForgePreferenceRow("Include Player Avatar Skins", checked = includeSkins, onCheckedChange = {
                     includeSkins = it
                     onSaveServer(server.copy(discordWebhookConfig = buildDiscordConfig()))
                 })

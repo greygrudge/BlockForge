@@ -1,7 +1,7 @@
 package io.github.greygrudge.blockforge.designsystem
 
 import io.github.greygrudge.blockforge.designsystem.components.CodeSyntaxHighlighter
-import io.github.greygrudge.blockforge.designsystem.theme.MineServePalette
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -24,21 +24,21 @@ class CodeSyntaxHighlighterTest {
         val yaml = "# comment\nport: 25565\nenabled: true\n"
         val yamlRes = CodeSyntaxHighlighter.highlight(yaml, "yml")
         assertEquals(yaml, yamlRes.text)
-        assertTrue(yamlRes.spanStyles.any { it.item.color == MineServePalette.SyntaxKey })
-        assertTrue(yamlRes.spanStyles.any { it.item.color == MineServePalette.SyntaxNumberBool })
-        assertTrue(yamlRes.spanStyles.any { it.item.color == MineServePalette.SyntaxComment })
+        assertTrue(yamlRes.spanStyles.any { it.item.color == BlockForgePalette.SyntaxKey })
+        assertTrue(yamlRes.spanStyles.any { it.item.color == BlockForgePalette.SyntaxNumberBool })
+        assertTrue(yamlRes.spanStyles.any { it.item.color == BlockForgePalette.SyntaxComment })
 
-        val json = """{"name": "MineServe", "port": 25565, "ok": true}"""
+        val json = """{"name": "BlockForge", "port": 25565, "ok": true}"""
         val jsonRes = CodeSyntaxHighlighter.highlight(json, "json")
         assertEquals(json, jsonRes.text)
-        assertTrue(jsonRes.spanStyles.any { it.item.color == MineServePalette.SyntaxKey })
-        assertTrue(jsonRes.spanStyles.any { it.item.color == MineServePalette.SyntaxString })
+        assertTrue(jsonRes.spanStyles.any { it.item.color == BlockForgePalette.SyntaxKey })
+        assertTrue(jsonRes.spanStyles.any { it.item.color == BlockForgePalette.SyntaxString })
 
         val props = "motd=Welcome\nonline-mode=true"
         assertTrue(CodeSyntaxHighlighter.highlight(props, "properties").spanStyles.isNotEmpty())
 
         val toml = "[servers]\nlobby = \"127.0.0.1:25566\""
-        assertTrue(CodeSyntaxHighlighter.highlight(toml, "toml").spanStyles.any { it.item.color == MineServePalette.SyntaxHeader })
+        assertTrue(CodeSyntaxHighlighter.highlight(toml, "toml").spanStyles.any { it.item.color == BlockForgePalette.SyntaxHeader })
     }
 
     @Test
@@ -50,8 +50,8 @@ class CodeSyntaxHighlighterTest {
         assertEquals(listOf(0..3, 17..20), matches)
 
         val highlighted = CodeSyntaxHighlighter.highlightWithSearch(text, "properties", "port", currentMatchIndex = 1)
-        assertTrue(highlighted.spanStyles.any { it.item.background == MineServePalette.SyntaxMatchBg })
-        assertTrue(highlighted.spanStyles.any { it.item.background == MineServePalette.SyntaxMatchActiveBg })
+        assertTrue(highlighted.spanStyles.any { it.item.background == BlockForgePalette.SyntaxMatchBg })
+        assertTrue(highlighted.spanStyles.any { it.item.background == BlockForgePalette.SyntaxMatchActiveBg })
 
         val singleReplaced = CodeSyntaxHighlighter.replaceMatch(text, matches.first(), "server-port")
         assertTrue(singleReplaced.startsWith("server-port=25565"))

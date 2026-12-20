@@ -180,7 +180,7 @@ internal class WebAdminApiHandlers(
             version = version,
             port = port,
             ramMb = ramMb,
-            motd = "Imported MineServe Server",
+            motd = "Imported BlockForge Server",
             jarFileName = if (type == ServerType.BEDROCK_BDS) "bedrock_server" else "server.jar",
             eulaAccepted = true
         )

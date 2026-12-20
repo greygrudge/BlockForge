@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 
 class UpdatePreferences(context: Context) {
     companion object {
-        private const val PREFS_NAME = "mineserve_update_prefs"
+        private const val PREFS_NAME = "blockforge_update_prefs"
         private const val KEY_CHECK_GITHUB_UPDATES = "check_github_updates"
         private const val KEY_IGNORED_VERSION = "ignored_version"
         private const val KEY_LAST_CHECK_TIME = "last_check_time"

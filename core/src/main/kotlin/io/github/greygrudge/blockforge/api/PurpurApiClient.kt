@@ -12,7 +12,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 
 class PurpurApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -22,7 +22,7 @@ class PurpurApiClient(
 
     suspend fun getVersions(): List<String> = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest(BASE_URL)
+            val req = BlockForgeHttpClient.newGetRequest(BASE_URL)
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext DEFAULT_MINECRAFT_FALLBACK_VERSIONS
                 val body = resp.body.string()
@@ -45,7 +45,7 @@ class PurpurApiClient(
 
     suspend fun getLatestBuildInfo(version: String): Pair<String, String>? = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest("$BASE_URL/$version")
+            val req = BlockForgeHttpClient.newGetRequest("$BASE_URL/$version")
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext Pair("latest", getDownloadUrl(version))
                 val body = resp.body.string()

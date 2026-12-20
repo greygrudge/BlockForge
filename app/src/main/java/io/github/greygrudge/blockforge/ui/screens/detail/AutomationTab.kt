@@ -41,11 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerAutomationConfig
 import io.github.greygrudge.blockforge.model.ServerStatus
@@ -66,8 +66,8 @@ fun AutomationTab(
 ) {
     val automation = server.automationConfig
     var showAddTaskDialog by remember { mutableStateOf(false) }
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     Column(
         modifier = modifier
@@ -77,7 +77,7 @@ fun AutomationTab(
         verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing)
     ) {
         // Smart Idle Sleep & Auto-Wake on Ping Card
-        MineServeCard(
+        BlockForgeCard(
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -116,7 +116,7 @@ fun AutomationTab(
                     }
                 }
 
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Auto-Shutdown when Idle",
                     subtitle = "Stops the server after N minutes of 0 connected players to save battery and prevent heat.",
                     checked = automation.idleSleepEnabled,
@@ -159,7 +159,7 @@ fun AutomationTab(
                     }
                 }
 
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Auto-Wake on Ping",
                     subtitle = "Keeps a lightweight standby listener on port ${server.port} and starts the server when a player joins.",
                     checked = automation.autoWakeOnPing,
@@ -241,7 +241,7 @@ fun AutomationTab(
         }
 
         // Scheduled Tasks (Cron / Timer Engine) Card
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -299,7 +299,7 @@ fun AutomationTab(
                 }
 
                 if (automation.scheduledTasks.isEmpty()) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.Timer,
                         title = "No Scheduled Tasks Yet",
                         supportingText = "Create scheduled world backups every 6 hours, automated nightly restarts at 4:00 AM, or repeating announcements.",
@@ -356,12 +356,12 @@ fun AutomationTab(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun AutomationTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         AutomationTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
             status = ServerStatus.RUNNING,
             isStandbyActive = false,
             onSaveAutomationConfig = {},

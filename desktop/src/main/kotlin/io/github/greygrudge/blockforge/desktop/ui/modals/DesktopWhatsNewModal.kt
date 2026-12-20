@@ -31,19 +31,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeWhatsNewFeatureCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeWhatsNewFeatureCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopDiagnosticsManager
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
-import io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog
+import io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog
 
 @Composable
 internal fun DesktopWhatsNewModal(viewModel: DesktopViewModel) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    val release = remember { MineServeWhatsNewCatalog.getForPlatform(io.github.greygrudge.blockforge.desktop.DesktopPlatform.changelogPlatform) }
+    val release = remember { BlockForgeWhatsNewCatalog.getForPlatform(io.github.greygrudge.blockforge.desktop.DesktopPlatform.changelogPlatform) }
     val showOnUpdate by viewModel.showWhatsNewOnUpdate.collectAsState()
 
     DesktopM3ModalSurface(width = 820.dp, height = 640.dp) {
@@ -91,7 +91,7 @@ internal fun DesktopWhatsNewModal(viewModel: DesktopViewModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(release.features, key = { it.title }) { feature ->
-                MineServeWhatsNewFeatureCard(
+                BlockForgeWhatsNewFeatureCard(
                     badge = feature.badge,
                     title = feature.title,
                     summary = feature.summary,

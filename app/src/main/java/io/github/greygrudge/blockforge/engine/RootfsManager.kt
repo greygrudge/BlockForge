@@ -5,8 +5,8 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
-import io.github.greygrudge.blockforge.service.MineServeForegroundService
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
+import io.github.greygrudge.blockforge.service.BlockForgeForegroundService
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -249,9 +249,9 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
         }
     }
 
-    private val prefs = context.getSharedPreferences("mineserve_rootfs_prefs", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences("blockforge_rootfs_prefs", Context.MODE_PRIVATE)
     private val downloadClient by lazy {
-        MineServeHttpClient.client.newBuilder()
+        BlockForgeHttpClient.client.newBuilder()
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(5, TimeUnit.MINUTES)
             .build()
@@ -290,9 +290,9 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
         forceReinstall: Boolean = false,
         onSuccess: suspend () -> Unit = {}
     ) {
-        MineServeForegroundService.isRootfsSetupActive = true
-        MineServeForegroundService.rootfsSetupStatusText = "Preparing Ubuntu runtime..."
-        MineServeForegroundService.start(context)
+        BlockForgeForegroundService.isRootfsSetupActive = true
+        BlockForgeForegroundService.rootfsSetupStatusText = "Preparing Ubuntu runtime..."
+        BlockForgeForegroundService.start(context)
         try {
             if (!forceReinstall && isBaseRootfsExtracted()) {
                 val setupLogs = mutableListOf(
@@ -305,7 +305,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                     logs = setupLogs.toList(),
                     stageTitle = "Installing OpenJDK 21"
                 )
-                MineServeForegroundService.rootfsSetupStatusText = "Installing OpenJDK 21 (25%)..."
+                BlockForgeForegroundService.rootfsSetupStatusText = "Installing OpenJDK 21 (25%)..."
                 withContext(Dispatchers.IO) {
                     configureSystemFiles(isInitialSetup = false)
                 }
@@ -317,12 +317,12 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
             setupRootfs().collect { state ->
                 when (state) {
                     is RootfsSetupState.Downloading -> {
-                        MineServeForegroundService.rootfsSetupStatusText = "Downloading Ubuntu runtime (${state.progressPercent}%)"
+                        BlockForgeForegroundService.rootfsSetupStatusText = "Downloading Ubuntu runtime (${state.progressPercent}%)"
                         _setupState.value = state
                     }
                     is RootfsSetupState.Extracting -> {
                         val prefix = state.stageTitle ?: "Setting up runtime"
-                        MineServeForegroundService.rootfsSetupStatusText = "$prefix (${state.progressPercent}%)"
+                        BlockForgeForegroundService.rootfsSetupStatusText = "$prefix (${state.progressPercent}%)"
                         _setupState.value = state
                     }
                     is RootfsSetupState.Success -> {
@@ -339,8 +339,8 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                 }
             }
         } finally {
-            MineServeForegroundService.isRootfsSetupActive = false
-            MineServeForegroundService.rootfsSetupStatusText = null
+            BlockForgeForegroundService.isRootfsSetupActive = false
+            BlockForgeForegroundService.rootfsSetupStatusText = null
         }
     }
 
@@ -349,9 +349,9 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
         javaRuntimeManager: JavaRuntimeManager,
         onSuccess: suspend () -> Unit = {}
     ) {
-        MineServeForegroundService.isRootfsSetupActive = true
-        MineServeForegroundService.rootfsSetupStatusText = "Importing local rootfs archive..."
-        MineServeForegroundService.start(context)
+        BlockForgeForegroundService.isRootfsSetupActive = true
+        BlockForgeForegroundService.rootfsSetupStatusText = "Importing local rootfs archive..."
+        BlockForgeForegroundService.start(context)
         _isInstalled.value = false
         val logList = mutableListOf("Importing local Ubuntu rootfs archive...")
         try {
@@ -392,7 +392,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                 rootfsDir.mkdirs()
                 extractTarGzInJava(archiveFile, rootfsDir) { status, pct ->
                     val mapped = (10 + (pct * 0.13f)).toInt().coerceIn(10, 23)
-                    MineServeForegroundService.rootfsSetupStatusText = "Extracting Ubuntu runtime ($mapped%)"
+                    BlockForgeForegroundService.rootfsSetupStatusText = "Extracting Ubuntu runtime ($mapped%)"
                     _setupState.value = RootfsSetupState.Extracting(
                         message = status,
                         progressPercent = mapped,
@@ -417,8 +417,8 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
             _isInstalled.value = isInstalled()
             _setupState.value = RootfsSetupState.Error(e.localizedMessage ?: "Failed to import local rootfs archive", logList.toList())
         } finally {
-            MineServeForegroundService.isRootfsSetupActive = false
-            MineServeForegroundService.rootfsSetupStatusText = null
+            BlockForgeForegroundService.isRootfsSetupActive = false
+            BlockForgeForegroundService.rootfsSetupStatusText = null
         }
     }
 
@@ -443,7 +443,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
             logs = setupLogs.toList(),
             stageTitle = "Installing OpenJDK 21"
         )
-        MineServeForegroundService.rootfsSetupStatusText = "Installing OpenJDK 21 (25%)"
+        BlockForgeForegroundService.rootfsSetupStatusText = "Installing OpenJDK 21 (25%)"
 
         var javaSucceeded = false
         var javaErrorMsg: String? = null
@@ -453,7 +453,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                 is JavaInstallState.Progress -> {
                     appendSetupLog(javaState.message)
                     val snapshot = progressTracker.onLine(javaState.message)
-                    MineServeForegroundService.rootfsSetupStatusText =
+                    BlockForgeForegroundService.rootfsSetupStatusText =
                         "Installing OpenJDK 21 (${snapshot.percent}%): ${snapshot.statusMessage}"
                     _setupState.value = RootfsSetupState.Extracting(
                         message = snapshot.statusMessage,
@@ -598,7 +598,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                         emitLog("Connecting to Ubuntu mirror: $downloadUrl...")
                     }
 
-                    val reqBuilder = MineServeHttpClient.newRequestBuilder(downloadUrl)
+                    val reqBuilder = BlockForgeHttpClient.newRequestBuilder(downloadUrl)
                     if (existingBytes > 0L) {
                         reqBuilder.header("Range", "bytes=$existingBytes-")
                     }
@@ -725,7 +725,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
             // Hosts
             val hosts = File(etcDir, "hosts")
             if (!hosts.exists() || hosts.length() == 0L) {
-                hosts.writeText("127.0.0.1 localhost mineserve\n::1 localhost ip6-localhost ip6-loopback\n")
+                hosts.writeText("127.0.0.1 localhost blockforge\n::1 localhost ip6-localhost ip6-loopback\n")
             }
 
             // Timezone configuration (sync with host device local timezone)
@@ -742,7 +742,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                 } catch (e: Exception) { Log.w(TAG, "Failed to sync localtime", e) }
             }
 
-            // User & Group configuration for mineserve unprivileged user (UID/GID 1000) and _apt user
+            // User & Group configuration for blockforge unprivileged user (UID/GID 1000) and _apt user
             val passwdFile = File(etcDir, "passwd")
             if (passwdFile.exists()) {
                 val lines = passwdFile.readLines().toMutableList()
@@ -752,10 +752,9 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                 if (lines.none { it.startsWith("_apt:") }) {
                     lines.add("_apt:x:42:65534::/nonexistent:/usr/sbin/nologin")
                 }
-                if (lines.none { it.startsWith("mineserve:") }) {
-                    val has1000 = lines.any { it.contains(":1000:1000:") }
-                    if (has1000) {
-                        val index = lines.indexOfFirst { it.contains(":1000:1000:") }
+                if (lines.none { it.startsWith("blockforge:") }) {
+                    val index = lines.indexOfFirst { it.contains(":1000:1000:") || it.startsWith("mineserve:") }
+                    if (index >= 0) {
                         lines[index] = "blockforge:x:1000:1000:BlockForge Server User:/home/blockforge:/bin/bash"
                     } else {
                         lines.add("blockforge:x:1000:1000:BlockForge Server User:/home/blockforge:/bin/bash")
@@ -775,29 +774,33 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                 if (lines.none { it.startsWith("nogroup:") }) {
                     lines.add("nogroup:x:65534:")
                 }
-                if (lines.none { it.startsWith("mineserve:") }) {
-                    val has1000 = lines.any { it.contains(":1000:") }
-                    if (has1000) {
-                        val index = lines.indexOfFirst { it.contains(":1000:") }
-                        lines[index] = "mineserve:x:1000:"
+                if (lines.none { it.startsWith("blockforge:") }) {
+                    val index = lines.indexOfFirst { it.contains(":1000:") || it.startsWith("mineserve:") }
+                    if (index >= 0) {
+                        lines[index] = "blockforge:x:1000:"
                     } else {
-                        lines.add("mineserve:x:1000:")
+                        lines.add("blockforge:x:1000:")
                     }
                 }
                 groupFile.writeText(lines.joinToString("\n") + "\n")
             } else {
-                groupFile.writeText("root:x:0:\nnogroup:x:65534:\nmineserve:x:1000:\n")
+                groupFile.writeText("root:x:0:\nnogroup:x:65534:\nblockforge:x:1000:\n")
             }
 
             val shadowFile = File(etcDir, "shadow")
             if (shadowFile.exists()) {
                 val lines = shadowFile.readLines().toMutableList()
-                if (lines.none { it.startsWith("mineserve:") }) {
-                    lines.add("mineserve:*:19000:0:99999:7:::")
+                val legacyIndex = lines.indexOfFirst { it.startsWith("mineserve:") }
+                if (lines.none { it.startsWith("blockforge:") }) {
+                    if (legacyIndex >= 0) {
+                        lines[legacyIndex] = "blockforge:*:19000:0:99999:7:::"
+                    } else {
+                        lines.add("blockforge:*:19000:0:99999:7:::")
+                    }
                     shadowFile.writeText(lines.joinToString("\n") + "\n")
                 }
             } else {
-                shadowFile.writeText("root:*:19000:0:99999:7:::\nmineserve:*:19000:0:99999:7:::\n")
+                shadowFile.writeText("root:*:19000:0:99999:7:::\nblockforge:*:19000:0:99999:7:::\n")
             }
 
             if (isInitialSetup) {
@@ -817,10 +820,10 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
             }
 
             // Create and permit /home/blockforge
-            val homeMineserve = File(rootfsDir, "home/blockforge").apply { if (!exists()) mkdirs() }
-            homeMineserve.setReadable(true, false)
-            homeMineserve.setWritable(true, false)
-            homeMineserve.setExecutable(true, false)
+            val homeBlockForge = File(rootfsDir, "home/blockforge").apply { if (!exists()) mkdirs() }
+            homeBlockForge.setReadable(true, false)
+            homeBlockForge.setWritable(true, false)
+            homeBlockForge.setExecutable(true, false)
 
             // Temp directories with open permissions
             val tmpDir = File(rootfsDir, "tmp").apply { if (!exists()) mkdirs() }
@@ -841,7 +844,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
 
             // APT sandboxing for PRoot
             val aptConfigDir = File(etcDir, "apt/apt.conf.d").apply { if (!exists()) mkdirs() }
-            val aptConfig = File(aptConfigDir, "99mineserve")
+            val aptConfig = File(aptConfigDir, "99blockforge")
             aptConfig.writeText(
                 "APT::Sandbox::User \"root\";\n" +
                 "Dpkg::Use-Pty \"0\";\n" +
@@ -855,7 +858,7 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
 
             // DPKG configuration
             val dpkgConfigDir = File(etcDir, "dpkg/dpkg.cfg.d").apply { if (!exists()) mkdirs() }
-            val dpkgConfig = File(dpkgConfigDir, "00-mineserve")
+            val dpkgConfig = File(dpkgConfigDir, "00-blockforge")
             dpkgConfig.writeText("force-unsafe-io\nforce-overwrite\nforce-confold\nforce-confdef\n")
 
             // Policy-rc.d to prevent service start failures during apt-get in PRoot

@@ -2,7 +2,7 @@ package io.github.greygrudge.blockforge.net.discord
 
 import io.github.greygrudge.blockforge.core.CoreLog as Log
 import io.github.greygrudge.blockforge.model.DiscordWebhookConfig
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
@@ -172,7 +172,7 @@ object DiscordWebhookClient {
             val request = Request.Builder()
                 .url(webhookUrl)
                 .post(body)
-                .header("User-Agent", "BlockForge-Webhook/${MineServeAboutData.APP_VERSION}")
+                .header("User-Agent", "BlockForge-Webhook/${BlockForgeAboutData.APP_VERSION}")
                 .build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {

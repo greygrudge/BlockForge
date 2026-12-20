@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
  * Compact single-line Material 3 input field whose height matches adjacent 40dp action buttons.
  */
 @Composable
-fun MineServeCompactTextField(
+fun BlockForgeCompactTextField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,

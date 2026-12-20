@@ -11,14 +11,14 @@ data class TerminalTheme(
     val ansiColors: List<Color>
 ) {
     companion object {
-        val OBSIDIAN = TerminalTheme(
-            name = "Obsidian Dark",
-            defaultFg = Color(0xFFE2E8F0),
-            defaultBg = Color(0xFF0F172A),
-            cursorColor = Color(0xFF10B981), // Emerald accent
-            selectionColor = Color(0x6610B981),
+        val FORGE = TerminalTheme(
+            name = "Forge Dark",
+            defaultFg = Color(0xFFE6EAF2),
+            defaultBg = Color(0xFF07090C),
+            cursorColor = Color(0xFFFBBF24), // Molten amber accent
+            selectionColor = Color(0x66F59E0B),
             ansiColors = listOf(
-                Color(0xFF0F172A), // 0: Black
+                Color(0xFF0C0F14), // 0: Black
                 Color(0xFFEF4444), // 1: Red
                 Color(0xFF10B981), // 2: Green
                 Color(0xFFF59E0B), // 3: Yellow
@@ -182,7 +182,7 @@ class TerminalEmulator(
     var scrollBottom = rows - 1
         private set
 
-    var theme: TerminalTheme = TerminalTheme.OBSIDIAN
+    var theme: TerminalTheme = TerminalTheme.FORGE
         private set
 
     private var currentFg: Color = theme.defaultFg

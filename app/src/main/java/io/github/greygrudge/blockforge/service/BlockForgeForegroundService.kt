@@ -22,7 +22,7 @@ import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.engine.JavaRuntimeManager
 import io.github.greygrudge.blockforge.engine.PRootEngine
 import io.github.greygrudge.blockforge.engine.ServerProcessManager
-import io.github.greygrudge.blockforge.system.MineServeWidgetProvider
+import io.github.greygrudge.blockforge.system.BlockForgeWidgetProvider
 import io.github.greygrudge.blockforge.system.SafeguardPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -34,11 +34,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-class MineServeForegroundService : Service() {
+class BlockForgeForegroundService : Service() {
 
     companion object {
         private const val TAG = "BlockForgeFGS"
-        const val CHANNEL_ID = "mineserve_engine_channel"
+        const val CHANNEL_ID = "blockforge_engine_channel"
         const val NOTIFICATION_ID = 2026
 
         const val ACTION_START = "io.github.greygrudge.blockforge.action.START_SERVICE"
@@ -61,7 +61,7 @@ class MineServeForegroundService : Service() {
         var isWebAdminActive: Boolean = false
 
         fun start(context: Context) {
-            val intent = Intent(context, MineServeForegroundService::class.java).apply {
+            val intent = Intent(context, BlockForgeForegroundService::class.java).apply {
                 action = ACTION_START
             }
             try {
@@ -76,7 +76,7 @@ class MineServeForegroundService : Service() {
         }
 
         fun stop(context: Context) {
-            val intent = Intent(context, MineServeForegroundService::class.java).apply {
+            val intent = Intent(context, BlockForgeForegroundService::class.java).apply {
                 action = ACTION_STOP_SERVICE
             }
             try {
@@ -202,7 +202,7 @@ class MineServeForegroundService : Service() {
                 }
                 val info = rootfsSetupStatusText ?: processManager.getActiveSummaryText()
                 updateNotification(info)
-                MineServeWidgetProvider.updateAllWidgets(applicationContext)
+                BlockForgeWidgetProvider.updateAllWidgets(applicationContext)
                 if (runningCount > 0) {
                     checkBatteryAndThermalSafeguards()
                 }
@@ -229,7 +229,7 @@ class MineServeForegroundService : Service() {
         if (config.batteryAutoStopEnabled && !isCharging && batteryPct in 0..config.minBatteryPercent) {
             Log.w(TAG, "Low battery safeguard triggered ($batteryPct% <= ${config.minBatteryPercent}%). Stopping servers.")
             processManager.stopAllServers()
-            MineServeWidgetProvider.updateAllWidgets(applicationContext)
+            BlockForgeWidgetProvider.updateAllWidgets(applicationContext)
             postSafeguardAlertNotification(
                 title = "Low Battery Safeguard",
                 message = "Servers stopped at $batteryPct% battery (threshold: ${config.minBatteryPercent}%)."
@@ -240,7 +240,7 @@ class MineServeForegroundService : Service() {
         if (config.thermalAutoStopEnabled && tempC >= config.maxBatteryTempC) {
             Log.w(TAG, "Thermal safeguard triggered (${tempC}C >= ${config.maxBatteryTempC}C). Stopping servers.")
             processManager.stopAllServers()
-            MineServeWidgetProvider.updateAllWidgets(applicationContext)
+            BlockForgeWidgetProvider.updateAllWidgets(applicationContext)
             postSafeguardAlertNotification(
                 title = "Thermal Safeguard",
                 message = "Servers stopped at ${"%.1f".format(tempC)}°C (threshold: ${config.maxBatteryTempC}°C)."
@@ -288,7 +288,7 @@ class MineServeForegroundService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val stopAllIntent = Intent(this, MineServeForegroundService::class.java).apply {
+        val stopAllIntent = Intent(this, BlockForgeForegroundService::class.java).apply {
             action = ACTION_STOP_ALL_SERVERS
         }
         val stopAllPendingIntent = PendingIntent.getService(
@@ -329,7 +329,7 @@ class MineServeForegroundService : Service() {
 
     private fun stopForegroundAndSelf() {
         _isServiceRunning.value = false
-        MineServeWidgetProvider.updateAllWidgets(applicationContext)
+        BlockForgeWidgetProvider.updateAllWidgets(applicationContext)
         monitorJob?.cancel()
         serviceJob.cancel()
         releaseLocks()

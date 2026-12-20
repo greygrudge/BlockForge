@@ -7,7 +7,7 @@ import io.github.greygrudge.blockforge.engine.ServerProcessManager
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.repository.ServerRepository
-import io.github.greygrudge.blockforge.service.MineServeForegroundService
+import io.github.greygrudge.blockforge.service.BlockForgeForegroundService
 import kotlinx.coroutines.runBlocking
 
 data class PrimaryServerSnapshot(
@@ -62,9 +62,9 @@ object SystemIntegrationHelper {
         if (snapshot.status == ServerStatus.RUNNING || snapshot.status == ServerStatus.STARTING) {
             processManager.stopServer(server.id)
         } else {
-            MineServeForegroundService.start(appCtx)
+            BlockForgeForegroundService.start(appCtx)
             processManager.startServer(server, repo.getServerDirectory(server.id))
         }
-        MineServeWidgetProvider.updateAllWidgets(appCtx)
+        BlockForgeWidgetProvider.updateAllWidgets(appCtx)
     }
 }

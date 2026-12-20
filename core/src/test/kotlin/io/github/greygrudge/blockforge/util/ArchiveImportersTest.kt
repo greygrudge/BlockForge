@@ -25,7 +25,7 @@ class ArchiveImportersTest {
 
     @Test
     fun `WorldArchiveImporter unwraps nested world folder, replaces stale files, and extracts sibling nether`() {
-        val tempRoot = Files.createTempDirectory("mineserve-world-import-test").toFile()
+        val tempRoot = Files.createTempDirectory("blockforge-world-import-test").toFile()
         try {
             val serverDir = File(tempRoot, "server").apply { mkdirs() }
             val oldWorldDir = File(serverDir, "world").apply { mkdirs() }
@@ -61,7 +61,7 @@ class ArchiveImportersTest {
 
     @Test
     fun `WorldArchiveImporter rejects resource pack and enforces edition checks`() {
-        val tempRoot = Files.createTempDirectory("mineserve-world-validate-test").toFile()
+        val tempRoot = Files.createTempDirectory("blockforge-world-validate-test").toFile()
         try {
             val serverDir = File(tempRoot, "server").apply { mkdirs() }
 
@@ -99,7 +99,7 @@ class ArchiveImportersTest {
 
     @Test
     fun `ServerArchiveImporter unwraps wrapper folder even with placeholder files and detects loader`() {
-        val tempRoot = Files.createTempDirectory("mineserve-server-import-test").toFile()
+        val tempRoot = Files.createTempDirectory("blockforge-server-import-test").toFile()
         try {
             val serverDir = File(tempRoot, "srv1").apply { mkdirs() }
             File(serverDir, "eula.txt").writeText("eula=false\n")
@@ -137,7 +137,7 @@ class ArchiveImportersTest {
 
     @Test
     fun `ServerArchiveImporter rejects world-only or resource-pack zips and detects NeoForge args`() {
-        val tempRoot = Files.createTempDirectory("mineserve-server-validate-test").toFile()
+        val tempRoot = Files.createTempDirectory("blockforge-server-validate-test").toFile()
         try {
             val serverDir = File(tempRoot, "srv2").apply { mkdirs() }
 

@@ -33,7 +33,7 @@ class PreFlightPortCheckerTest {
     }
 
     @Test
-    fun `detects running and standby MineServe server conflicts while ignoring stopped peers`() {
+    fun `detects running and standby BlockForge server conflicts while ignoring stopped peers`() {
         val alpha = server("s1", "Alpha", ServerType.PAPER, 25565)
         val beta = server("s2", "Beta", ServerType.FABRIC, 25565)
         val gamma = server("s3", "Gamma", ServerType.PURPUR, 25566)
@@ -54,7 +54,7 @@ class PreFlightPortCheckerTest {
             portAvailableProbe = { _, _ -> true }
         )
         assertTrue(runningPeer.hasConflict)
-        assertEquals(PortConflictKind.MINESERVE_SERVER, runningPeer.kind)
+        assertEquals(PortConflictKind.BLOCKFORGE_SERVER, runningPeer.kind)
         assertEquals("Beta", runningPeer.conflictingServerName)
         assertEquals(25567, runningPeer.suggestedPort)
 
@@ -65,7 +65,7 @@ class PreFlightPortCheckerTest {
             portAvailableProbe = { _, _ -> true }
         )
         assertTrue(standbyPeer.hasConflict)
-        assertEquals(PortConflictKind.MINESERVE_SERVER, standbyPeer.kind)
+        assertEquals(PortConflictKind.BLOCKFORGE_SERVER, standbyPeer.kind)
     }
 
     @Test

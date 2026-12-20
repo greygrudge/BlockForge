@@ -11,7 +11,7 @@ import io.github.greygrudge.blockforge.MainActivity
 import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.model.ServerStatus
 
-class MineServeWidgetProvider : AppWidgetProvider() {
+class BlockForgeWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_TOGGLE_SERVER = "io.github.greygrudge.blockforge.widget.TOGGLE_PRIMARY"
@@ -19,7 +19,7 @@ class MineServeWidgetProvider : AppWidgetProvider() {
         fun updateAllWidgets(context: Context) {
             val appCtx = context.applicationContext
             val manager = AppWidgetManager.getInstance(appCtx)
-            val ids = manager.getAppWidgetIds(ComponentName(appCtx, MineServeWidgetProvider::class.java))
+            val ids = manager.getAppWidgetIds(ComponentName(appCtx, BlockForgeWidgetProvider::class.java))
             if (ids.isEmpty()) return
             val snapshot = SystemIntegrationHelper.getPrimaryServerSnapshot(appCtx)
             for (id in ids) {
@@ -75,7 +75,7 @@ class MineServeWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_root, openPending)
 
-            val toggleIntent = Intent(context, MineServeWidgetProvider::class.java).apply {
+            val toggleIntent = Intent(context, BlockForgeWidgetProvider::class.java).apply {
                 action = ACTION_TOGGLE_SERVER
             }
             val togglePending = PendingIntent.getBroadcast(

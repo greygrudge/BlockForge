@@ -9,40 +9,40 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
 import io.github.greygrudge.blockforge.designsystem.components.ServerBadgeState
 import io.github.greygrudge.blockforge.designsystem.components.ServerStatusBadge
-import io.github.greygrudge.blockforge.designsystem.theme.MineServePalette
-import io.github.greygrudge.blockforge.designsystem.theme.MineServeTheme
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgeTheme
 import io.github.greygrudge.blockforge.designsystem.theme.ThemeMode
 import io.github.greygrudge.blockforge.model.ServerStatus
 
 /**
- * Compatibility facade aliasing the centralized MineServePalette tokens
+ * Compatibility facade aliasing the centralized BlockForgePalette tokens
  * so existing desktop screens transition cleanly without raw hex literals.
  */
 object DesktopColors {
-    val Slate950 = MineServePalette.DarkSurface
-    val Slate900 = MineServePalette.DarkSurfaceContainerLow
-    val Slate800 = MineServePalette.DarkSecondaryContainer
-    val Slate700 = MineServePalette.DarkOutlineVariant
-    val Slate400 = MineServePalette.DarkOnSurfaceVariant
-    val Slate300 = MineServePalette.DarkOnSurface
-    val ObsidianCard = MineServePalette.DarkSurfaceContainer
-    val ObsidianCardBorder = MineServePalette.DarkOutlineVariant
-    val EmeraldPrimary = MineServePalette.EmeraldSeed
-    val EmeraldDark = MineServePalette.DarkPrimaryContainer
-    val EmeraldLight = MineServePalette.DarkPrimary
-    val RedstonePrimary = MineServePalette.DarkError
-    val RedstoneLight = MineServePalette.DarkOnErrorContainer
-    val AmberWarning = MineServePalette.DarkWarning
-    val AmberLight = MineServePalette.DarkOnWarningContainer
+    val Slate950 = BlockForgePalette.DarkSurface
+    val Slate900 = BlockForgePalette.DarkSurfaceContainerLow
+    val Slate800 = BlockForgePalette.DarkSecondaryContainer
+    val Slate700 = BlockForgePalette.DarkOutlineVariant
+    val Slate400 = BlockForgePalette.DarkOnSurfaceVariant
+    val Slate300 = BlockForgePalette.DarkOnSurface
+    val ObsidianCard = BlockForgePalette.DarkSurfaceContainer
+    val ObsidianCardBorder = BlockForgePalette.DarkOutlineVariant
+    val EmeraldPrimary = BlockForgePalette.EmeraldSeed
+    val EmeraldDark = BlockForgePalette.DarkPrimaryContainer
+    val EmeraldLight = BlockForgePalette.DarkPrimary
+    val RedstonePrimary = BlockForgePalette.DarkError
+    val RedstoneLight = BlockForgePalette.DarkOnErrorContainer
+    val AmberWarning = BlockForgePalette.DarkWarning
+    val AmberLight = BlockForgePalette.DarkOnWarningContainer
 }
 
 @Composable
-fun MineServeDesktopTheme(
+fun BlockForgeDesktopTheme(
     uiScale: Float = 1.0f,
-    themeMode: ThemeMode = ThemeMode.ObsidianDark,
+    themeMode: ThemeMode = ThemeMode.ForgeDark,
     content: @Composable () -> Unit
 ) {
     val baseDensity = LocalDensity.current
@@ -51,7 +51,7 @@ fun MineServeDesktopTheme(
         fontScale = baseDensity.fontScale
     )
     CompositionLocalProvider(LocalDensity provides scaledDensity) {
-        MineServeTheme(
+        BlockForgeTheme(
             themeMode = themeMode,
             useDynamicColor = false,
             content = content
@@ -65,7 +65,7 @@ fun DesktopPanelCard(
     @Suppress("UNUSED_PARAMETER") borderColor: Color = DesktopColors.ObsidianCardBorder,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    MineServeCard(
+    BlockForgeCard(
         modifier = modifier,
         contentPadding = PaddingValues(16.dp),
         content = content

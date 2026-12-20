@@ -38,7 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
 import io.github.greygrudge.blockforge.desktop.ui.modals.DesktopModalOverlay
 import io.github.greygrudge.blockforge.desktop.ui.tabs.DesktopAutomationTab
 import io.github.greygrudge.blockforge.desktop.ui.tabs.DesktopBackupsTab
@@ -53,7 +53,7 @@ import io.github.greygrudge.blockforge.desktop.ui.tabs.DesktopWorldTab
 import io.github.greygrudge.blockforge.model.ServerStatus
 
 @Composable
-fun MineServeDesktopApp(viewModel: DesktopViewModel) {
+fun BlockForgeDesktopApp(viewModel: DesktopViewModel) {
     val servers by viewModel.serverRepository.servers.collectAsState()
     val selectedId by viewModel.selectedServerId.collectAsState()
     val statuses by viewModel.processManager.serverStatuses.collectAsState()
@@ -70,7 +70,7 @@ fun MineServeDesktopApp(viewModel: DesktopViewModel) {
 
     val selectedServer = servers.firstOrNull { it.id == selectedId } ?: servers.firstOrNull()
 
-    MineServeDesktopTheme(uiScale = uiScale, themeMode = themeMode) {
+    BlockForgeDesktopTheme(uiScale = uiScale, themeMode = themeMode) {
         val colorScheme = MaterialTheme.colorScheme
         Box(
             modifier = Modifier
@@ -104,7 +104,7 @@ fun MineServeDesktopApp(viewModel: DesktopViewModel) {
                                 verticalArrangement = Arrangement.spacedBy(16.dp),
                                 modifier = Modifier.widthIn(max = 520.dp)
                             ) {
-                                MineServeEmptyState(
+                                BlockForgeEmptyState(
                                     icon = Icons.Rounded.Dns,
                                     title = "Welcome to BlockForge for ${io.github.greygrudge.blockforge.desktop.DesktopPlatform.shortName}",
                                     supportingText = "Create a new Paper, Fabric, NeoForge, Forge, Purpur, Vanilla, Bedrock, or Proxy server, or import an existing server .zip archive."

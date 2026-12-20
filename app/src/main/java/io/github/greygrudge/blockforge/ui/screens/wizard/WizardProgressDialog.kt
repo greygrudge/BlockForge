@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
 
 @Composable
 fun WizardProgressCard(
@@ -24,7 +24,7 @@ fun WizardProgressCard(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    MineServeCard(
+    BlockForgeCard(
         modifier = modifier.fillMaxWidth(),
         shape = ShapeDefaults.Large,
         containerColor = colorScheme.surfaceContainer,

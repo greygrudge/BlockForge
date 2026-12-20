@@ -3,7 +3,7 @@ package io.github.greygrudge.blockforge.designsystem.components
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import io.github.greygrudge.blockforge.designsystem.theme.MineServePalette
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -14,7 +14,7 @@ class MinecraftConsoleFormatterTest {
     fun parsesMinecraftSectionColorsAndReset() {
         val formatted = MinecraftConsoleFormatter.format("\u00A7a[INFO] \u00A7lReady\u00A7r normal")
         assertEquals("[INFO] Ready normal", formatted.text)
-        assertTrue(formatted.spanStyles.any { it.item.color == MineServePalette.McGreen })
+        assertTrue(formatted.spanStyles.any { it.item.color == BlockForgePalette.McGreen })
         assertTrue(formatted.spanStyles.any { it.item.fontWeight == FontWeight.Bold })
     }
 
@@ -29,7 +29,7 @@ class MinecraftConsoleFormatterTest {
     fun parsesAnsiSgrCodesAndItalic() {
         val formatted = MinecraftConsoleFormatter.format("\u001B[91mERROR\u001B[0m \u001B[3mwarn\u001B[0m")
         assertEquals("ERROR warn", formatted.text)
-        assertTrue(formatted.spanStyles.any { it.item.color == MineServePalette.McRed })
+        assertTrue(formatted.spanStyles.any { it.item.color == BlockForgePalette.McRed })
         assertTrue(formatted.spanStyles.any { it.item.fontStyle == FontStyle.Italic })
     }
 

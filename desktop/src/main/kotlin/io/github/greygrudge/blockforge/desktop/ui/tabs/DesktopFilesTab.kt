@@ -57,15 +57,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.FileEntry
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -80,8 +80,8 @@ fun DesktopFilesTab(
     server: MinecraftServer
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val scope = rememberCoroutineScope()
 
     val currentPath by viewModel.currentFilePath.collectAsState()
@@ -95,7 +95,7 @@ fun DesktopFilesTab(
     var pendingDelete by remember { mutableStateOf<FileEntry?>(null) }
 
     pendingDelete?.let { target ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingDelete = null },
             title = "Delete ${target.name}?",
             confirmLabel = "Delete",
@@ -121,7 +121,7 @@ fun DesktopFilesTab(
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Left: File Browser
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight()
@@ -239,7 +239,7 @@ fun DesktopFilesTab(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = newItemName,
                     onValueChange = { newItemName = it },
                     placeholder = "New file or folder name...",
@@ -284,7 +284,7 @@ fun DesktopFilesTab(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = renameText,
                         onValueChange = { renameText = it },
                         placeholder = "Rename $renameTarget...",
@@ -317,14 +317,14 @@ fun DesktopFilesTab(
 
             if (entries.isEmpty()) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.FolderOpen,
                         title = "Empty Directory",
                         supportingText = "Create a file or folder above, or upload an existing configuration file."
                     )
                 }
             } else {
-                MineServeTableContainer(
+                BlockForgeTableContainer(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
@@ -333,7 +333,7 @@ fun DesktopFilesTab(
                         items(entries, key = { it.relativePath }) { entry ->
                             val (entryIcon, entryTint) = resolveFileIconAndTint(entry)
                             val isSelected = editingPath == entry.relativePath
-                            MineServeTableRow(
+                            BlockForgeTableRow(
                                 showDivider = entry != entries.last(),
                                 onClick = {
                                     if (entry.isDirectory) {
@@ -366,7 +366,7 @@ fun DesktopFilesTab(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = if (entry.isDirectory) "Directory" else FileStorageUtils.formatBytes(entry.sizeBytes),
                                         color = colorScheme.onSurfaceVariant
                                     )
@@ -429,7 +429,7 @@ fun DesktopFilesTab(
         }
 
         // Right: Integrated #070A12 JetBrains Mono Config / Code Editor
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier
                 .weight(1.2f)
                 .fillMaxHeight()
@@ -455,7 +455,7 @@ fun DesktopFilesTab(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.EditNote,
                         title = "No File Selected",
                         supportingText = "Select any .properties, .yml, .json, .toml, or .txt file on the left to inspect and edit it."
@@ -478,7 +478,7 @@ fun DesktopFilesTab(
 @Composable
 private fun resolveFileIconAndTint(entry: FileEntry): Pair<ImageVector, Color> {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
     if (entry.isDirectory) {
         return Icons.Rounded.Folder to colorScheme.primary
     }

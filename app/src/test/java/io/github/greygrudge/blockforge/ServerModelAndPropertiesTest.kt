@@ -15,7 +15,7 @@ class ServerModelAndPropertiesTest {
     @Test
     fun testServerPropertiesSerializationAndParsing() {
         val original = ServerProperties(
-            motd = "Zachary's Custom Server",
+            motd = "BlockForge Custom Server",
             serverPort = 25566,
             maxPlayers = 50,
             gamemode = "survival",
@@ -32,7 +32,7 @@ class ServerModelAndPropertiesTest {
         val propertiesFileContent = original.toPropertiesFileContent()
         val parsed = ServerProperties.parse(propertiesFileContent)
 
-        assertEquals("Zachary's Custom Server", parsed.motd)
+        assertEquals("BlockForge Custom Server", parsed.motd)
         assertEquals(25566, parsed.serverPort)
         assertEquals(50, parsed.maxPlayers)
         assertEquals("survival", parsed.gamemode)

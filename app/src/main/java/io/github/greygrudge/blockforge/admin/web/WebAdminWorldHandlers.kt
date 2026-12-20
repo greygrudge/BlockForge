@@ -132,7 +132,7 @@ internal class WebAdminWorldHandlers(
         }
         val serverDir = serverRepository.getServerDirectory(serverId)
         val props = serverRepository.loadServerProperties(serverId)
-        val tempFile = File.createTempFile("mineserve_world_${server.id}_", ".zip")
+        val tempFile = File.createTempFile("blockforge_world_${server.id}_", ".zip")
         val success = tempFile.outputStream().use { out ->
             WorldManager.exportWorld(serverDir, out, props.levelName)
         }
@@ -260,7 +260,7 @@ internal class WebAdminWorldHandlers(
         WebMapPluginType.setSquaremapPort(serverDir, isMod, port)
     }
 
-    // --- MineServe Cloud, Safeguards, Diagnostics & Cloud Backups (v1.7.0) ---
+    // --- Safeguards, Diagnostics & WebDAV Backups ---
 
 
     suspend fun handleListRegions(serverId: String): WebApiResult {

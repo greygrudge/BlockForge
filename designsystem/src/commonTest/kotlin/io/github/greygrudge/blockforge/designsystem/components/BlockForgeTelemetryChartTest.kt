@@ -3,7 +3,7 @@ package io.github.greygrudge.blockforge.designsystem.components
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class MineServeTelemetryChartTest {
+class BlockForgeTelemetryChartTest {
 
     @Test
     fun normalizesAndClampsTelemetryValues() {

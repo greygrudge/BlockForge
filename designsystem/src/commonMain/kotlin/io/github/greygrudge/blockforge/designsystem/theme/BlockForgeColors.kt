@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
  * Single source of truth for all BlockForge "Slate & Molten Amber" Material Design 3 color tokens.
  * Raw hex literals are isolated to this file per DESIGN_SYSTEM.md.
  */
-object MineServePalette {
+object BlockForgePalette {
     // Dark Surface Ladder (zero 1px card borders; separated via tonal stepping)
     val DarkSurfaceContainerLowest = Color(0xFF07090C) // Console terminal viewport only
     val DarkSurface = Color(0xFF0C0F14)                // Deep Charcoal/Slate main canvas
@@ -129,68 +129,68 @@ object MineServePalette {
     val SyntaxMatchFg = Color(0xFF07090C)
 }
 
-val ObsidianDarkColorScheme: ColorScheme = darkColorScheme(
-    primary = MineServePalette.DarkPrimary,
-    onPrimary = MineServePalette.DarkOnPrimary,
-    primaryContainer = MineServePalette.DarkPrimaryContainer,
-    onPrimaryContainer = MineServePalette.DarkOnPrimaryContainer,
-    secondary = MineServePalette.DarkSecondary,
-    onSecondary = MineServePalette.DarkOnSecondary,
-    secondaryContainer = MineServePalette.DarkSecondaryContainer,
-    onSecondaryContainer = MineServePalette.DarkOnSecondaryContainer,
-    tertiary = MineServePalette.DarkTertiary,
-    onTertiary = MineServePalette.DarkOnTertiary,
-    tertiaryContainer = MineServePalette.DarkTertiaryContainer,
-    onTertiaryContainer = MineServePalette.DarkOnTertiaryContainer,
-    background = MineServePalette.DarkSurface,
-    onBackground = MineServePalette.DarkOnSurface,
-    surface = MineServePalette.DarkSurface,
-    onSurface = MineServePalette.DarkOnSurface,
-    surfaceVariant = MineServePalette.DarkSurfaceContainer,
-    onSurfaceVariant = MineServePalette.DarkOnSurfaceVariant,
-    surfaceContainerLowest = MineServePalette.DarkSurfaceContainerLowest,
-    surfaceContainerLow = MineServePalette.DarkSurfaceContainerLow,
-    surfaceContainer = MineServePalette.DarkSurfaceContainer,
-    surfaceContainerHigh = MineServePalette.DarkSurfaceContainerHigh,
-    surfaceContainerHighest = MineServePalette.DarkSurfaceContainerHighest,
-    outline = MineServePalette.DarkOutline,
-    outlineVariant = MineServePalette.DarkOutlineVariant,
-    error = MineServePalette.DarkError,
-    onError = MineServePalette.DarkOnError,
-    errorContainer = MineServePalette.DarkErrorContainer,
-    onErrorContainer = MineServePalette.DarkOnErrorContainer
+val ForgeDarkColorScheme: ColorScheme = darkColorScheme(
+    primary = BlockForgePalette.DarkPrimary,
+    onPrimary = BlockForgePalette.DarkOnPrimary,
+    primaryContainer = BlockForgePalette.DarkPrimaryContainer,
+    onPrimaryContainer = BlockForgePalette.DarkOnPrimaryContainer,
+    secondary = BlockForgePalette.DarkSecondary,
+    onSecondary = BlockForgePalette.DarkOnSecondary,
+    secondaryContainer = BlockForgePalette.DarkSecondaryContainer,
+    onSecondaryContainer = BlockForgePalette.DarkOnSecondaryContainer,
+    tertiary = BlockForgePalette.DarkTertiary,
+    onTertiary = BlockForgePalette.DarkOnTertiary,
+    tertiaryContainer = BlockForgePalette.DarkTertiaryContainer,
+    onTertiaryContainer = BlockForgePalette.DarkOnTertiaryContainer,
+    background = BlockForgePalette.DarkSurface,
+    onBackground = BlockForgePalette.DarkOnSurface,
+    surface = BlockForgePalette.DarkSurface,
+    onSurface = BlockForgePalette.DarkOnSurface,
+    surfaceVariant = BlockForgePalette.DarkSurfaceContainer,
+    onSurfaceVariant = BlockForgePalette.DarkOnSurfaceVariant,
+    surfaceContainerLowest = BlockForgePalette.DarkSurfaceContainerLowest,
+    surfaceContainerLow = BlockForgePalette.DarkSurfaceContainerLow,
+    surfaceContainer = BlockForgePalette.DarkSurfaceContainer,
+    surfaceContainerHigh = BlockForgePalette.DarkSurfaceContainerHigh,
+    surfaceContainerHighest = BlockForgePalette.DarkSurfaceContainerHighest,
+    outline = BlockForgePalette.DarkOutline,
+    outlineVariant = BlockForgePalette.DarkOutlineVariant,
+    error = BlockForgePalette.DarkError,
+    onError = BlockForgePalette.DarkOnError,
+    errorContainer = BlockForgePalette.DarkErrorContainer,
+    onErrorContainer = BlockForgePalette.DarkOnErrorContainer
 )
 
 val SlateLightColorScheme: ColorScheme = lightColorScheme(
-    primary = MineServePalette.LightPrimary,
-    onPrimary = MineServePalette.LightOnPrimary,
-    primaryContainer = MineServePalette.LightPrimaryContainer,
-    onPrimaryContainer = MineServePalette.LightOnPrimaryContainer,
-    secondary = MineServePalette.LightSecondary,
-    onSecondary = MineServePalette.LightOnSecondary,
-    secondaryContainer = MineServePalette.LightSecondaryContainer,
-    onSecondaryContainer = MineServePalette.LightOnSecondaryContainer,
-    tertiary = MineServePalette.LightTertiary,
-    onTertiary = MineServePalette.LightOnTertiary,
-    tertiaryContainer = MineServePalette.LightTertiaryContainer,
-    onTertiaryContainer = MineServePalette.LightOnTertiaryContainer,
-    background = MineServePalette.LightSurface,
-    onBackground = MineServePalette.LightOnSurface,
-    surface = MineServePalette.LightSurface,
-    onSurface = MineServePalette.LightOnSurface,
-    surfaceVariant = MineServePalette.LightSurfaceContainer,
-    onSurfaceVariant = MineServePalette.LightOnSurfaceVariant,
-    surfaceContainerLowest = MineServePalette.LightSurfaceContainerLowest,
-    surfaceContainerLow = MineServePalette.LightSurfaceContainerLow,
-    surfaceContainer = MineServePalette.LightSurfaceContainer,
-    surfaceContainerHigh = MineServePalette.LightSurfaceContainerHigh,
-    surfaceContainerHighest = MineServePalette.LightSurfaceContainerHighest,
-    outline = MineServePalette.LightOutline,
-    outlineVariant = MineServePalette.LightOutlineVariant,
-    error = MineServePalette.LightError,
-    onError = MineServePalette.LightOnError,
-    errorContainer = MineServePalette.LightErrorContainer,
-    onErrorContainer = MineServePalette.LightOnErrorContainer
+    primary = BlockForgePalette.LightPrimary,
+    onPrimary = BlockForgePalette.LightOnPrimary,
+    primaryContainer = BlockForgePalette.LightPrimaryContainer,
+    onPrimaryContainer = BlockForgePalette.LightOnPrimaryContainer,
+    secondary = BlockForgePalette.LightSecondary,
+    onSecondary = BlockForgePalette.LightOnSecondary,
+    secondaryContainer = BlockForgePalette.LightSecondaryContainer,
+    onSecondaryContainer = BlockForgePalette.LightOnSecondaryContainer,
+    tertiary = BlockForgePalette.LightTertiary,
+    onTertiary = BlockForgePalette.LightOnTertiary,
+    tertiaryContainer = BlockForgePalette.LightTertiaryContainer,
+    onTertiaryContainer = BlockForgePalette.LightOnTertiaryContainer,
+    background = BlockForgePalette.LightSurface,
+    onBackground = BlockForgePalette.LightOnSurface,
+    surface = BlockForgePalette.LightSurface,
+    onSurface = BlockForgePalette.LightOnSurface,
+    surfaceVariant = BlockForgePalette.LightSurfaceContainer,
+    onSurfaceVariant = BlockForgePalette.LightOnSurfaceVariant,
+    surfaceContainerLowest = BlockForgePalette.LightSurfaceContainerLowest,
+    surfaceContainerLow = BlockForgePalette.LightSurfaceContainerLow,
+    surfaceContainer = BlockForgePalette.LightSurfaceContainer,
+    surfaceContainerHigh = BlockForgePalette.LightSurfaceContainerHigh,
+    surfaceContainerHighest = BlockForgePalette.LightSurfaceContainerHighest,
+    outline = BlockForgePalette.LightOutline,
+    outlineVariant = BlockForgePalette.LightOutlineVariant,
+    error = BlockForgePalette.LightError,
+    onError = BlockForgePalette.LightOnError,
+    errorContainer = BlockForgePalette.LightErrorContainer,
+    onErrorContainer = BlockForgePalette.LightOnErrorContainer
 )
 
 /**
@@ -198,7 +198,7 @@ val SlateLightColorScheme: ColorScheme = lightColorScheme(
  * Online Emerald indicators, and Console terminal surface.
  */
 @Immutable
-data class MineServeExtendedColors(
+data class BlockForgeExtendedColors(
     val warning: Color,
     val onWarning: Color,
     val warningContainer: Color,
@@ -212,32 +212,32 @@ data class MineServeExtendedColors(
     val terminalOnSurface: Color
 )
 
-val DarkMineServeExtendedColors = MineServeExtendedColors(
-    warning = MineServePalette.DarkWarning,
-    onWarning = MineServePalette.DarkOnWarning,
-    warningContainer = MineServePalette.DarkWarningContainer,
-    onWarningContainer = MineServePalette.DarkOnWarningContainer,
-    warningSeed = MineServePalette.GoldSeed,
-    onlineEmerald = MineServePalette.EmeraldSeed,
-    onlineEmeraldHighlight = MineServePalette.DarkTertiary,
-    onlineContainer = MineServePalette.DarkTertiaryContainer,
-    onOnlineContainer = MineServePalette.DarkOnTertiaryContainer,
-    terminalSurface = MineServePalette.DarkSurfaceContainerLowest,
-    terminalOnSurface = MineServePalette.DarkOnSurface
+val DarkBlockForgeExtendedColors = BlockForgeExtendedColors(
+    warning = BlockForgePalette.DarkWarning,
+    onWarning = BlockForgePalette.DarkOnWarning,
+    warningContainer = BlockForgePalette.DarkWarningContainer,
+    onWarningContainer = BlockForgePalette.DarkOnWarningContainer,
+    warningSeed = BlockForgePalette.GoldSeed,
+    onlineEmerald = BlockForgePalette.EmeraldSeed,
+    onlineEmeraldHighlight = BlockForgePalette.DarkTertiary,
+    onlineContainer = BlockForgePalette.DarkTertiaryContainer,
+    onOnlineContainer = BlockForgePalette.DarkOnTertiaryContainer,
+    terminalSurface = BlockForgePalette.DarkSurfaceContainerLowest,
+    terminalOnSurface = BlockForgePalette.DarkOnSurface
 )
 
-val LightMineServeExtendedColors = MineServeExtendedColors(
-    warning = MineServePalette.LightWarning,
-    onWarning = MineServePalette.LightOnWarning,
-    warningContainer = MineServePalette.LightWarningContainer,
-    onWarningContainer = MineServePalette.LightOnWarningContainer,
-    warningSeed = MineServePalette.GoldSeed,
-    onlineEmerald = MineServePalette.EmeraldSeed,
-    onlineEmeraldHighlight = MineServePalette.LightTertiary,
-    onlineContainer = MineServePalette.LightTertiaryContainer,
-    onOnlineContainer = MineServePalette.LightOnTertiaryContainer,
-    terminalSurface = MineServePalette.DarkSurfaceContainerLowest,
-    terminalOnSurface = MineServePalette.DarkOnSurface
+val LightBlockForgeExtendedColors = BlockForgeExtendedColors(
+    warning = BlockForgePalette.LightWarning,
+    onWarning = BlockForgePalette.LightOnWarning,
+    warningContainer = BlockForgePalette.LightWarningContainer,
+    onWarningContainer = BlockForgePalette.LightOnWarningContainer,
+    warningSeed = BlockForgePalette.GoldSeed,
+    onlineEmerald = BlockForgePalette.EmeraldSeed,
+    onlineEmeraldHighlight = BlockForgePalette.LightTertiary,
+    onlineContainer = BlockForgePalette.LightTertiaryContainer,
+    onOnlineContainer = BlockForgePalette.LightOnTertiaryContainer,
+    terminalSurface = BlockForgePalette.DarkSurfaceContainerLowest,
+    terminalOnSurface = BlockForgePalette.DarkOnSurface
 )
 
-val LocalMineServeColors = staticCompositionLocalOf { DarkMineServeExtendedColors }
+val LocalBlockForgeColors = staticCompositionLocalOf { DarkBlockForgeExtendedColors }

@@ -30,9 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
 import io.github.greygrudge.blockforge.ui.components.ExternalRuntimeConsentDialog
 import java.util.Locale
 
@@ -44,7 +44,7 @@ fun ContainerRuntimeCard(
 ) {
     var showConfirmReinstall by remember { mutableStateOf(false) }
 
-    MineServeSettingsGroup(
+    BlockForgeSettingsGroup(
         title = stringResource(R.string.settings_runtime_section),
         modifier = modifier
     ) {
@@ -82,7 +82,7 @@ fun ContainerRuntimeCard(
                         } else {
                             "$storageUsedMb MB"
                         }
-                        MineServeTableMonoText(
+                        BlockForgeTableMonoText(
                             text = "${stringResource(R.string.settings_rootfs_storage_label)}: $formattedStorage",
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

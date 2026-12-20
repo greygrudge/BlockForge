@@ -56,16 +56,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.backup.cloud.CloudProviderType
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -82,7 +82,7 @@ fun DesktopBackupsTab(
     server: MinecraftServer
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val localBackups by viewModel.localBackups.collectAsState()
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
     val backupsDir = remember(server.id) { viewModel.serverRepository.getBackupsDirectory(server.id) }
@@ -99,7 +99,7 @@ fun DesktopBackupsTab(
     var webDavRemotePath by remember(server.id) { mutableStateOf(server.cloudBackupConfig.webDavRemotePath) }
 
     pendingRestore?.let { fileName ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingRestore = null },
             title = "Restore Backup?",
             confirmLabel = "Restore",
@@ -118,7 +118,7 @@ fun DesktopBackupsTab(
     }
 
     pendingDelete?.let { fileName ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingDelete = null },
             title = "Delete Backup?",
             confirmLabel = "Delete",
@@ -144,7 +144,7 @@ fun DesktopBackupsTab(
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Left: Local Snapshots
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier
                 .weight(1.25f)
                 .fillMaxHeight()
@@ -192,17 +192,17 @@ fun DesktopBackupsTab(
 
             if (localBackups.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.Archive,
                         title = "No Local Backups",
                         supportingText = "Create a World Backup or Full Server snapshot above."
                     )
                 }
             } else {
-                MineServeTableContainer(modifier = Modifier.fillMaxSize()) {
+                BlockForgeTableContainer(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(localBackups, key = { it.fileName }) { b ->
-                            MineServeTableRow(
+                            BlockForgeTableRow(
                                 showDivider = b != localBackups.last(),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                             ) {
@@ -222,7 +222,7 @@ fun DesktopBackupsTab(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = "${if (b.isWorldOnly) "World" else "Full"} - ${FileStorageUtils.formatBytes(b.sizeBytes)} - ${dateFormat.format(Date(b.timestamp))}",
                                         color = colorScheme.onSurfaceVariant
                                     )
@@ -281,8 +281,8 @@ fun DesktopBackupsTab(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MineServeSettingsGroup(title = "Off-Device Backup Sync") {
-                MineServePreferenceRow(
+            BlockForgeSettingsGroup(title = "Off-Device Backup Sync") {
+                BlockForgePreferenceRow(
                     title = "Auto-Sync Backups",
                     subtitle = "Upload new local backups automatically using ${cloudProvider.displayName}",
                     checked = cloudSyncEnabled,
@@ -318,7 +318,7 @@ fun DesktopBackupsTab(
                         }
                     }
                     if (cloudProvider == CloudProviderType.WEBDAV) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = webDavUrl,
                             onValueChange = { webDavUrl = it },
                             label = "WebDAV Endpoint URL",
@@ -326,13 +326,13 @@ fun DesktopBackupsTab(
                             modifier = Modifier.fillMaxWidth()
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            MineServeCompactTextField(
+                            BlockForgeCompactTextField(
                                 value = webDavUser,
                                 onValueChange = { webDavUser = it },
                                 label = "Username",
                                 modifier = Modifier.weight(1f)
                             )
-                            MineServeCompactTextField(
+                            BlockForgeCompactTextField(
                                 value = webDavPass,
                                 onValueChange = { webDavPass = it },
                                 label = "Password",
@@ -340,7 +340,7 @@ fun DesktopBackupsTab(
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = webDavRemotePath,
                             onValueChange = { webDavRemotePath = it },
                             label = "Remote Folder Path",

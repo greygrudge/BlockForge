@@ -12,7 +12,7 @@ import org.jetbrains.compose.resources.painterResource
  * Replacing the designer files in composeResources updates Android, Desktop,
  * Linux packages, and WebUI in one commit.
  */
-object MineServeBrandAssets {
+object BlockForgeBrandAssets {
     val BrandIcon512: DrawableResource = Res.drawable.brand_icon_512
     const val BRAND_LOGO_SVG_PATH: String = "files/brand_logo.svg"
 

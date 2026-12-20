@@ -34,10 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.CrashDiagnosticReport
 import io.github.greygrudge.blockforge.model.CrashSeverity
 import io.github.greygrudge.blockforge.model.QuickFixAction
@@ -50,8 +50,8 @@ fun CrashDiagnosticSheet(
     onDismiss: () -> Unit,
     onApplyQuickFix: (QuickFixAction) -> Unit
 ) {
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -97,7 +97,7 @@ fun CrashDiagnosticSheet(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    MineServeTableMonoText(
+                    BlockForgeTableMonoText(
                         text = "Source: ${report.sourceFile}",
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -105,7 +105,7 @@ fun CrashDiagnosticSheet(
             }
 
             // Summary & Explanation
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         text = report.summary,

@@ -39,7 +39,7 @@ import io.github.greygrudge.blockforge.repository.ServerRepository
 import io.github.greygrudge.blockforge.repository.ThemePreferences
 import io.github.greygrudge.blockforge.repository.UpdatePreferences
 import io.github.greygrudge.blockforge.designsystem.theme.ThemeMode
-import io.github.greygrudge.blockforge.service.MineServeForegroundService
+import io.github.greygrudge.blockforge.service.BlockForgeForegroundService
 import io.github.greygrudge.blockforge.tunnel.TunnelManager
 import io.github.greygrudge.blockforge.tunnel.TunnelState
 import io.github.greygrudge.blockforge.util.ContentUploadValidator
@@ -164,7 +164,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         // Connect background foreground service callbacks
-        MineServeForegroundService.onStopAllServersRequested = {
+        BlockForgeForegroundService.onStopAllServersRequested = {
             for ((id, status) in processManager.serverStatuses.value) {
                 if (status == ServerStatus.RUNNING || status == ServerStatus.STARTING) {
                     processManager.stopServer(id)
@@ -172,7 +172,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-        MineServeForegroundService.activeServerInfoProvider = {
+        BlockForgeForegroundService.activeServerInfoProvider = {
             val count = processManager.getAnyRunningServerCount()
             if (count > 0) "$count Minecraft server(s) running" else "Server engine idle"
         }
@@ -279,7 +279,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val freshServer = servers.value.firstOrNull { it.id == server.id } ?: server
         Log.d(TAG, "startServer: requested start for server ${freshServer.name} (${freshServer.id})")
         val serverDir = serverRepository.getServerDirectory(freshServer.id)
-        MineServeForegroundService.start(getApplication())
+        BlockForgeForegroundService.start(getApplication())
         processManager.startServer(freshServer, serverDir)
     }
 
@@ -896,14 +896,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun shouldAutoShowWhatsNew(): Boolean {
         val currentMajor = UpdatePreferences.extractMajorReleaseKey(BuildConfig.VERSION_NAME)
-        val targetMajor = io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog.CURRENT_MAJOR_VERSION
+        val targetMajor = io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog.CURRENT_MAJOR_VERSION
             .ifBlank { currentMajor }
         return updatePreferences.shouldAutoShowWhatsNew(targetMajor)
     }
 
     fun markWhatsNewSeen() {
         val currentMajor = UpdatePreferences.extractMajorReleaseKey(BuildConfig.VERSION_NAME)
-        val targetMajor = io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog.CURRENT_MAJOR_VERSION
+        val targetMajor = io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog.CURRENT_MAJOR_VERSION
             .ifBlank { currentMajor }
         updatePreferences.lastSeenWhatsNewVersion = targetMajor
     }

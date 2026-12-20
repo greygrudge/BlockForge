@@ -31,11 +31,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MineServeRichText(
+fun BlockForgeRichText(
     rawText: String,
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -44,7 +44,7 @@ fun MineServeRichText(
 ) {
     val blocks = remember(rawText, maxBlocks) { parseRichText(rawText, maxBlocks) }
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     Column(
         modifier = modifier.fillMaxWidth(),

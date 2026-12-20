@@ -21,7 +21,7 @@ data class SharedWhatsNewRelease(
  * Single source of truth for the "What's New" major release feature guide across
  * Android, Linux Desktop, and the Web Remote Admin UI.
  */
-object MineServeWhatsNewCatalog {
+object BlockForgeWhatsNewCatalog {
     const val CURRENT_MAJOR_VERSION = "1.0"
     const val CURRENT_DISPLAY_VERSION = "v1.0"
 

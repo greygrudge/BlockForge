@@ -55,13 +55,13 @@ import io.github.greygrudge.blockforge.auth.AuditLogCsvExporter
 import io.github.greygrudge.blockforge.auth.AuditLogEntry
 import io.github.greygrudge.blockforge.auth.PanelUser
 import io.github.greygrudge.blockforge.auth.UserRole
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -80,8 +80,8 @@ fun PanelUsersCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var editingUser by remember { mutableStateOf<PanelUser?>(null) }
@@ -110,7 +110,7 @@ fun PanelUsersCard(
 
     val serverNameById = remember(servers) { servers.associate { it.id to it.name } }
 
-    MineServeCard(modifier = modifier.fillMaxWidth()) {
+    BlockForgeCard(modifier = modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -156,7 +156,7 @@ fun PanelUsersCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            MineServeTableContainer {
+            BlockForgeTableContainer {
                 users.forEachIndexed { index, user ->
                     val (roleContainer, roleContent) = when (user.role) {
                         UserRole.OWNER -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
@@ -171,7 +171,7 @@ fun PanelUsersCard(
                         if (names.isEmpty()) "No servers assigned" else "Scoped: ${names.joinToString(", ")}"
                     }
 
-                    MineServeTableRow(showDivider = index < users.lastIndex) {
+                    BlockForgeTableRow(showDivider = index < users.lastIndex) {
                         Column(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -292,7 +292,7 @@ fun PanelUsersCard(
                         )
                         FilledTonalButton(
                             onClick = {
-                                csvExportLauncher.launch("mineserve-audit-log-${System.currentTimeMillis()}.csv")
+                                csvExportLauncher.launch("blockforge-audit-log-${System.currentTimeMillis()}.csv")
                             },
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -305,9 +305,9 @@ fun PanelUsersCard(
                             Text("Export CSV", style = MaterialTheme.typography.labelMedium)
                         }
                     }
-                    MineServeTableContainer {
+                    BlockForgeTableContainer {
                         entries.forEachIndexed { index, entry ->
-                            MineServeTableRow(showDivider = index < entries.lastIndex) {
+                            BlockForgeTableRow(showDivider = index < entries.lastIndex) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -323,7 +323,7 @@ fun PanelUsersCard(
                                             fontWeight = FontWeight.SemiBold,
                                             style = MaterialTheme.typography.bodySmall
                                         )
-                                        MineServeTableMonoText(
+                                        BlockForgeTableMonoText(
                                             text = fmt.format(Date(entry.timestamp)),
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -396,7 +396,7 @@ fun PanelUsersCard(
     }
 
     deletingUser?.let { target ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { deletingUser = null },
             title = "Delete '${target.username}'?",
             confirmLabel = "Delete",
@@ -448,7 +448,7 @@ private fun UserEditorDialog(
         UserRole.VIEWER -> "Read-only console, live performance metrics, and Live Map."
     }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = if (existingUser != null) "Edit User: ${existingUser.username}" else "Add Panel User",
         confirmLabel = if (isEditing) "Save" else "Create",

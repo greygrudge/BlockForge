@@ -14,10 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 @Composable
-fun MineServeContentValidationDialog(
+fun BlockForgeContentValidationDialog(
     fileName: String,
     serverLabel: String,
     isError: Boolean,
@@ -27,9 +27,9 @@ fun MineServeContentValidationDialog(
     onConfirmOverride: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = if (isError) "Incompatible File Detected" else "Content Upload Warning",
         confirmLabel = if (allowOverride) "Upload Anyway" else "OK",

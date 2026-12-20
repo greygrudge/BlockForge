@@ -12,7 +12,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 
 class PaperApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -22,7 +22,7 @@ class PaperApiClient(
 
     suspend fun getProjectVersions(project: String = "paper"): List<String> = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project")
+            val req = BlockForgeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project")
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext DEFAULT_MINECRAFT_FALLBACK_VERSIONS
                 val body = resp.body.string()
@@ -61,7 +61,7 @@ class PaperApiClient(
 
     suspend fun getLatestBuildInfo(project: String = "paper", version: String): Pair<String, String>? = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project/versions/$version")
+            val req = BlockForgeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project/versions/$version")
             client.newCall(req).execute().use { resp ->
                 if (resp.isSuccessful) {
                     val body = resp.body.string()
@@ -72,7 +72,7 @@ class PaperApiClient(
                             ?: buildsArray?.lastOrNull()?.jsonPrimitive?.content?.toIntOrNull()
 
                         if (latestBuild != null) {
-                            val buildReq = MineServeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project/versions/$version/builds/$latestBuild")
+                            val buildReq = BlockForgeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project/versions/$version/builds/$latestBuild")
                             client.newCall(buildReq).execute().use { buildResp ->
                                 if (buildResp.isSuccessful) {
                                     val buildBody = buildResp.body.string()

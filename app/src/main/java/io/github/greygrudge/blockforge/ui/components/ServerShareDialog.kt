@@ -1,5 +1,8 @@
 package io.github.greygrudge.blockforge.ui.components
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -47,13 +50,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeQrCode
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeQrCode
 import io.github.greygrudge.blockforge.designsystem.components.NetworkAddressChip
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerType
 import io.github.greygrudge.blockforge.model.TunnelProvider
@@ -75,9 +76,8 @@ fun ServerShareDialog(
     }
 ) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
     val isCrossPlay = server.type == ServerType.BEDROCK_GEYSER
     val isBedrockOnly = server.type == ServerType.BEDROCK_BDS
     val supportsBedrock = isBedrockOnly || isCrossPlay || localBedrockPort > 0
@@ -199,7 +199,7 @@ fun ServerShareDialog(
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 if (qrMatrix != null) {
-                                    MineServeQrCode(
+                                    BlockForgeQrCode(
                                         width = qrMatrix.width,
                                         height = qrMatrix.height,
                                         modules = qrMatrix.modules,
@@ -377,7 +377,8 @@ fun ServerShareDialog(
                                 }
                                 FilledTonalButton(
                                     onClick = {
-                                        clipboard.setText(AnnotatedString(tunnelState.errorMessage))
+                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                        cm?.setPrimaryClip(ClipData.newPlainText("BlockForge", tunnelState.errorMessage))
                                         Toast.makeText(context, "Copied tunnel error", Toast.LENGTH_SHORT).show()
                                     },
                                     shape = ShapeDefaults.Medium,
@@ -441,7 +442,7 @@ fun ServerShareDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         if (qrMatrix != null) {
-                            MineServeQrCode(
+                            BlockForgeQrCode(
                                 width = qrMatrix.width,
                                 height = qrMatrix.height,
                                 modules = qrMatrix.modules,

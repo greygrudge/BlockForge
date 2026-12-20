@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
  * secondaryContainer squircle (16dp), title, supporting text, and optional tonal CTA.
  */
 @Composable
-fun MineServeEmptyState(
+fun BlockForgeEmptyState(
     icon: ImageVector,
     title: String,
     supportingText: String,
@@ -37,7 +37,7 @@ fun MineServeEmptyState(
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    MineServeCard(
+    BlockForgeCard(
         modifier = modifier.fillMaxWidth(),
         shape = ShapeDefaults.Large,
         containerColor = colorScheme.surfaceContainer,

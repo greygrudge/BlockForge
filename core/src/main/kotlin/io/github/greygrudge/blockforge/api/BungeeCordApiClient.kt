@@ -12,7 +12,7 @@ import okhttp3.OkHttpClient
  * Fetches latest BungeeCord build metadata and download URL from md-5 Jenkins CI.
  */
 class BungeeCordApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -26,7 +26,7 @@ class BungeeCordApiClient(
 
     suspend fun getLatestBuildInfo(): Pair<String, String> = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest(JENKINS_API_URL)
+            val req = BlockForgeHttpClient.newGetRequest(JENKINS_API_URL)
             client.newCall(req).execute().use { resp ->
                 if (resp.isSuccessful) {
                     val body = resp.body.string()

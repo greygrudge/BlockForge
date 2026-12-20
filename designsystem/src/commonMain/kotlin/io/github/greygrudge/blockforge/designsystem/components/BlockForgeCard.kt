@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
  * (`surfaceContainer`, #1B2333 in Dark Mode) with zero 1px border strokes.
  */
 @Composable
-fun MineServeCard(
+fun BlockForgeCard(
     modifier: Modifier = Modifier,
     shape: Shape = ShapeDefaults.Large,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
@@ -41,7 +41,7 @@ fun MineServeCard(
 }
 
 @Composable
-fun MineServeCard(
+fun BlockForgeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,

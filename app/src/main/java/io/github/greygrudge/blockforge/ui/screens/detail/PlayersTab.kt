@@ -43,8 +43,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.PlayerActionTarget
 import io.github.greygrudge.blockforge.model.PlayerManagementTab
@@ -83,7 +83,7 @@ fun PlayersTab(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val scope = rememberCoroutineScope()
 
     var selectedSection by remember { mutableStateOf(PlayerManagementTab.ONLINE) }
@@ -296,7 +296,7 @@ fun PlayersTab(
             modifier = Modifier.padding(horizontal = 4.dp)
         )
 
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier.fillMaxWidth(),
             shape = ShapeDefaults.Large,
             containerColor = colorScheme.surfaceContainer,
@@ -500,16 +500,16 @@ fun PlayersTab(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun PlayersTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         PlayersTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
             status = ServerStatus.RUNNING,
-            metrics = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleRunningMetrics,
+            metrics = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleRunningMetrics,
             onSendCommand = {},
-            initialPlayerLists = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.samplePlayerLists
+            initialPlayerLists = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.samplePlayerLists
         )
     }
 }

@@ -3,7 +3,7 @@ package io.github.greygrudge.blockforge.modpack
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import io.github.greygrudge.blockforge.util.ServerModFilter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -136,8 +136,8 @@ class ModpackInstaller {
                 var downloaded = false
                 for (downloadUrl in fileEntry.downloads) {
                     try {
-                        val req = MineServeHttpClient.newGetRequest(downloadUrl)
-                        MineServeHttpClient.client.newCall(req).execute().use { resp ->
+                        val req = BlockForgeHttpClient.newGetRequest(downloadUrl)
+                        BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
                             if (resp.isSuccessful) {
                                 val body = resp.body
                                 body.byteStream().use { input ->

@@ -41,15 +41,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.desktop.ui.components.DesktopPlayerAvatar
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -91,8 +91,8 @@ fun DesktopPlayersTab(
     metrics: ServerMetrics?
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var searchQuery by remember { mutableStateOf("") }
     var targetPlayer by remember { mutableStateOf("") }
@@ -124,7 +124,7 @@ fun DesktopPlayersTab(
     }
 
     pendingAction?.let { action ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingAction = null },
             title = action.actionTitle,
             confirmLabel = "Confirm",
@@ -200,7 +200,7 @@ fun DesktopPlayersTab(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Quick Player Command Bar
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = "Player Administration & Access Control",
                 style = MaterialTheme.typography.titleMedium,
@@ -214,7 +214,7 @@ fun DesktopPlayersTab(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 itemVerticalAlignment = Alignment.CenterVertically
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = targetPlayer,
                     onValueChange = { targetPlayer = it },
                     placeholder = "Username or IP...",
@@ -262,7 +262,7 @@ fun DesktopPlayersTab(
         }
 
         // Search + Filter Chips + Roster Table
-        MineServeCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -284,7 +284,7 @@ fun DesktopPlayersTab(
                         )
                     }
                 }
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = "Search roster...",
@@ -297,7 +297,7 @@ fun DesktopPlayersTab(
 
             if (rows.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.People,
                         title = "No ${activeFilter.label} Players",
                         supportingText = if (searchQuery.isNotBlank()) {
@@ -308,10 +308,10 @@ fun DesktopPlayersTab(
                     )
                 }
             } else {
-                MineServeTableContainer(modifier = Modifier.fillMaxSize()) {
+                BlockForgeTableContainer(modifier = Modifier.fillMaxSize()) {
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                         rows.forEachIndexed { idx, row ->
-                            MineServeTableRow(
+                            BlockForgeTableRow(
                                 showDivider = idx < rows.lastIndex,
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                             ) {
@@ -350,7 +350,7 @@ fun DesktopPlayersTab(
                                             }
                                         }
                                     }
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = row.subtitle,
                                         color = colorScheme.onSurfaceVariant
                                     )

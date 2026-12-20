@@ -59,11 +59,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.assets.MineServeBrandAssets
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.assets.BlockForgeBrandAssets
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
-import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerStatus
 import java.util.Locale
@@ -78,8 +78,8 @@ fun DesktopSidebar(
     collapsed: Boolean
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val drawerWidth = if (collapsed) 72.dp else 280.dp
 
     Surface(
@@ -104,7 +104,7 @@ fun DesktopSidebar(
                     modifier = Modifier.weight(1f, fill = !collapsed)
                 ) {
                     Image(
-                        painter = MineServeBrandAssets.brandIconPainter(),
+                        painter = BlockForgeBrandAssets.brandIconPainter(),
                         contentDescription = "BlockForge",
                         modifier = Modifier
                             .size(34.dp)
@@ -131,7 +131,7 @@ fun DesktopSidebar(
                                     border = null
                                 ) {
                                     Text(
-                                        text = "v${MineServeAboutData.APP_VERSION}",
+                                        text = "v${BlockForgeAboutData.APP_VERSION}",
                                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = monoFont),
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )

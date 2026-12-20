@@ -8,7 +8,7 @@ import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.model.ServerType
 import io.github.greygrudge.blockforge.net.discord.DiscordWebhookClient
 import io.github.greygrudge.blockforge.net.portforward.PortForwardManager
-import io.github.greygrudge.blockforge.service.MineServeForegroundService
+import io.github.greygrudge.blockforge.service.BlockForgeForegroundService
 import io.github.greygrudge.blockforge.tunnel.TunnelManager
 import java.io.File
 import java.io.IOException
@@ -459,9 +459,9 @@ class ServerProcessManager private constructor(
                     tmpDir = pRootEngine.tmpDir,
                     workingDir = "/servers/${server.id}"
                 ),
-                loginUser = "mineserve"
+                loginUser = "blockforge"
             )
-            val envMap = pRootEngine.getEnvironmentVariables("mineserve")
+            val envMap = pRootEngine.getEnvironmentVariables("blockforge")
             val envArray = envMap.map { "${it.key}=${it.value}" }.toTypedArray()
             val outPid = IntArray(1)
 
@@ -650,8 +650,8 @@ class ServerProcessManager private constructor(
 
         // Stop foreground service if no active servers remain
         val remaining = statusMap.count { it.value == ServerStatus.RUNNING || it.value == ServerStatus.STARTING }
-        if (remaining == 0 && !MineServeForegroundService.isWebAdminActive) {
-            MineServeForegroundService.stop(context)
+        if (remaining == 0 && !BlockForgeForegroundService.isWebAdminActive) {
+            BlockForgeForegroundService.stop(context)
         }
 
         // Allow OS to release any file locks on server directory
@@ -825,11 +825,11 @@ class ServerProcessManager private constructor(
         }
 
         if (status == ServerStatus.RUNNING || status == ServerStatus.STARTING || status == ServerStatus.STANDBY) {
-            MineServeForegroundService.start(context)
+            BlockForgeForegroundService.start(context)
         } else if (status == ServerStatus.STOPPED || status == ServerStatus.ERROR) {
             val remaining = current.count { it.value == ServerStatus.RUNNING || it.value == ServerStatus.STARTING || it.value == ServerStatus.STANDBY }
-            if (remaining == 0 && StandbyPingManager.instance.getStandbyCount() == 0 && !MineServeForegroundService.isWebAdminActive) {
-                MineServeForegroundService.stop(context)
+            if (remaining == 0 && StandbyPingManager.instance.getStandbyCount() == 0 && !BlockForgeForegroundService.isWebAdminActive) {
+                BlockForgeForegroundService.stop(context)
             }
         }
     }

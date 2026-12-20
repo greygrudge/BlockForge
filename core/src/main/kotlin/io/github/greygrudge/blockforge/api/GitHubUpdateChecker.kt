@@ -11,7 +11,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 
 class GitHubUpdateChecker(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -21,7 +21,7 @@ class GitHubUpdateChecker(
 
     suspend fun checkLatestRelease(currentVersionName: String): UpdateCheckResult = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newRequestBuilder(RELEASES_API_URL)
+            val req = BlockForgeHttpClient.newRequestBuilder(RELEASES_API_URL)
                 .header("Accept", "application/vnd.github.v3+json")
                 .build()
 

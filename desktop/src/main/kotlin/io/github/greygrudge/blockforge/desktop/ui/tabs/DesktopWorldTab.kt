@@ -45,15 +45,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopRegionFileEntry
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.DimensionType
@@ -71,7 +71,7 @@ fun DesktopWorldTab(
     server: MinecraftServer
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val scope = rememberCoroutineScope()
 
     val dims by viewModel.worldDimensions.collectAsState()
@@ -87,7 +87,7 @@ fun DesktopWorldTab(
     var pendingDeleteRegion by remember { mutableStateOf<DesktopRegionFileEntry?>(null) }
 
     pendingResetDim?.let { dim ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingResetDim = null },
             title = "Reset ${dim.displayName}?",
             confirmLabel = "Reset Dimension",
@@ -107,7 +107,7 @@ fun DesktopWorldTab(
     }
 
     pendingPruneThreshold?.let { threshold ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingPruneThreshold = null },
             title = "Prune Chunks (${threshold.label})?",
             confirmLabel = "Prune Chunks",
@@ -127,7 +127,7 @@ fun DesktopWorldTab(
     }
 
     pendingDeleteRegion?.let { reg ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingDeleteRegion = null },
             title = "Delete ${reg.fileName}?",
             confirmLabel = "Delete Region",
@@ -159,7 +159,7 @@ fun DesktopWorldTab(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             dims.forEach { d ->
-                MineServeCard(modifier = Modifier.weight(1f)) {
+                BlockForgeCard(modifier = Modifier.weight(1f)) {
                     Text(
                         text = d.dimension.displayName,
                         style = MaterialTheme.typography.titleMedium,
@@ -173,7 +173,7 @@ fun DesktopWorldTab(
                         fontWeight = FontWeight.Bold,
                         color = colorScheme.primary
                     )
-                    MineServeTableMonoText(
+                    BlockForgeTableMonoText(
                         text = "${d.regionCount} region files - ~${d.estimatedChunks} chunks",
                         color = colorScheme.onSurfaceVariant
                     )
@@ -203,7 +203,7 @@ fun DesktopWorldTab(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MineServeCard(
+            BlockForgeCard(
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.weight(1f)
             ) {
@@ -282,13 +282,13 @@ fun DesktopWorldTab(
                     }
                 }
                 HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Allow Nether",
                     checked = allowNether,
                     onCheckedChange = { allowNether = it }
                 )
                 HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Spawn Monsters",
                     checked = spawnMonsters,
                     onCheckedChange = { spawnMonsters = it }
@@ -322,7 +322,7 @@ fun DesktopWorldTab(
                 modifier = Modifier.weight(1.1f),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "World Import & Export (.zip / .mcworld)",
                         style = MaterialTheme.typography.titleMedium,
@@ -376,7 +376,7 @@ fun DesktopWorldTab(
                     }
                 }
 
-                MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = "World Chunk Pruner & Optimizer",
                         style = MaterialTheme.typography.titleMedium,
@@ -412,7 +412,7 @@ fun DesktopWorldTab(
         }
 
         // Chunk Pre-Generator (Full Width)
-        MineServeSettingsGroup(
+        BlockForgeSettingsGroup(
             title = "Chunk Pre-Generator",
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -551,15 +551,15 @@ fun DesktopWorldTab(
             }
 
             if (regions.isEmpty()) {
-                MineServeEmptyState(
+                BlockForgeEmptyState(
                     icon = Icons.Rounded.Public,
                     title = "No Region Files Yet",
                     supportingText = "Start the server to generate Anvil .mca world regions."
                 )
             } else {
-                MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
+                BlockForgeTableContainer(modifier = Modifier.fillMaxWidth()) {
                     regions.take(100).forEachIndexed { idx, reg ->
-                        MineServeTableRow(
+                        BlockForgeTableRow(
                             showDivider = idx < regions.take(100).lastIndex,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                         ) {
@@ -570,7 +570,7 @@ fun DesktopWorldTab(
                                     fontWeight = FontWeight.SemiBold,
                                     color = colorScheme.onSurface
                                 )
-                                MineServeTableMonoText(
+                                BlockForgeTableMonoText(
                                     text = "${reg.dimension.displayName} - ~${reg.estimatedChunks}/1024 chunks - ${FileStorageUtils.formatBytes(reg.sizeBytes)}",
                                     color = colorScheme.onSurfaceVariant
                                 )

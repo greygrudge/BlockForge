@@ -29,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.FileEntry
 
 @Composable
@@ -40,9 +40,9 @@ fun CreateFileDialog(
     onConfirm: (String) -> Unit
 ) {
     var newFileName by remember { mutableStateOf("") }
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Create New File",
         confirmLabel = "Create",
@@ -78,9 +78,9 @@ fun CreateFolderDialog(
     onConfirm: (String) -> Unit
 ) {
     var newFolderName by remember { mutableStateOf("") }
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Create New Folder",
         confirmLabel = "Create",
@@ -117,9 +117,9 @@ fun RenameFileDialog(
     onConfirm: (String) -> Unit
 ) {
     var renameTargetName by remember { mutableStateOf(target.name) }
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Rename ${if (target.isDirectory) "Folder" else "File"}",
         confirmLabel = "Rename",
@@ -149,7 +149,7 @@ fun DeleteFileDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Delete ${target.name}?",
         confirmLabel = "Delete",
@@ -176,7 +176,7 @@ fun UnzipArchiveDialog(
     onDismiss: () -> Unit,
     onConfirm: (destinationPath: String, deleteZipAfter: Boolean) -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val parentDir = remember(target.relativePath) {
         if (target.relativePath.contains('/')) {
             target.relativePath.substringBeforeLast('/')
@@ -203,7 +203,7 @@ fun UnzipArchiveDialog(
         if (resolvedDestination.isBlank()) "/" else "/$resolvedDestination/"
     }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Extract Archive",
         confirmLabel = "Extract",
@@ -242,7 +242,7 @@ fun UnzipArchiveDialog(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        MineServeTableMonoText(
+                        BlockForgeTableMonoText(
                             text = target.formattedSize,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

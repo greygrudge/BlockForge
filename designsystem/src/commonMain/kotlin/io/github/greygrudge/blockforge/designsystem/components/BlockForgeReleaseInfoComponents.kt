@@ -51,8 +51,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 fun resolveWhatsNewIcon(iconKey: String): ImageVector = when (iconKey) {
     "palette" -> Icons.Rounded.Palette
@@ -69,7 +69,7 @@ fun resolveWhatsNewIcon(iconKey: String): ImageVector = when (iconKey) {
  * Collapsible Material 3 changelog release section shared between Android and Desktop About views.
  */
 @Composable
-fun MineServeChangelogItem(
+fun BlockForgeChangelogItem(
     version: String,
     date: String,
     highlights: List<String>,
@@ -77,7 +77,7 @@ fun MineServeChangelogItem(
     initialExpanded: Boolean = false
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     var isExpanded by rememberSaveable { mutableStateOf(initialExpanded) }
 
     Column(
@@ -162,7 +162,7 @@ fun MineServeChangelogItem(
  * Feature highlight card with "Where to find it" discovery steps for What's New screens.
  */
 @Composable
-fun MineServeWhatsNewFeatureCard(
+fun BlockForgeWhatsNewFeatureCard(
     badge: String,
     title: String,
     summary: String,
@@ -173,7 +173,7 @@ fun MineServeWhatsNewFeatureCard(
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    MineServeCard(
+    BlockForgeCard(
         containerColor = containerColor,
         modifier = modifier.fillMaxWidth()
     ) {
@@ -296,16 +296,16 @@ fun MineServeWhatsNewFeatureCard(
 }
 
 /**
- * Borderless warning banner using MineServe extended warning container tokens.
+ * Borderless warning banner using BlockForge extended warning container tokens.
  */
 @Composable
-fun MineServeWarningBanner(
+fun BlockForgeWarningBanner(
     message: String,
     modifier: Modifier = Modifier,
     icon: ImageVector = Icons.Rounded.Shield,
     onDismiss: (() -> Unit)? = null
 ) {
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
 
     Surface(
         shape = ShapeDefaults.Medium,

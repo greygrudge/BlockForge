@@ -46,15 +46,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.designsystem.components.MetricTelemetryTile
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTelemetryChart
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTelemetryChart
 import io.github.greygrudge.blockforge.designsystem.components.TelemetryChartSeries
 import io.github.greygrudge.blockforge.designsystem.components.TelemetrySeriesColor
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -78,8 +78,8 @@ fun DesktopPerformanceTab(
     metrics: ServerMetrics?
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val statuses by viewModel.processManager.serverStatuses.collectAsState()
     val status = statuses[server.id] ?: ServerStatus.STOPPED
@@ -261,7 +261,7 @@ fun DesktopPerformanceTab(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MineServeTelemetryChart(
+            BlockForgeTelemetryChart(
                 title = "CPU Utilization",
                 series = listOf(
                     TelemetryChartSeries(
@@ -275,7 +275,7 @@ fun DesktopPerformanceTab(
                 maxValue = 100f,
                 modifier = Modifier.weight(1f)
             )
-            MineServeTelemetryChart(
+            BlockForgeTelemetryChart(
                 title = "Memory & Heap Usage",
                 series = listOf(
                     TelemetryChartSeries(
@@ -295,7 +295,7 @@ fun DesktopPerformanceTab(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            MineServeTelemetryChart(
+            BlockForgeTelemetryChart(
                 title = "TPS History (Target 20.0)",
                 series = listOf(
                     TelemetryChartSeries(
@@ -309,7 +309,7 @@ fun DesktopPerformanceTab(
                 maxValue = 20f,
                 modifier = Modifier.weight(1f)
             )
-            MineServeTelemetryChart(
+            BlockForgeTelemetryChart(
                 title = "MSPT Tick Duration (Target <50ms)",
                 series = listOf(
                     TelemetryChartSeries(
@@ -337,7 +337,7 @@ fun DesktopPerformanceTab(
                     color = colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
-                MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
+                BlockForgeTableContainer(modifier = Modifier.fillMaxWidth()) {
                     RuntimeMetadataRow("Process PID", if (pid > 0) pid.toString() else "Stopped", monoFont)
                     RuntimeMetadataRow("Uptime", if (isOnline) formattedUptime else "00:00", monoFont)
                     RuntimeMetadataRow(
@@ -355,7 +355,7 @@ fun DesktopPerformanceTab(
                 }
             }
 
-            MineServeSettingsGroup(
+            BlockForgeSettingsGroup(
                 title = "JVM Flags & Garbage Collection",
                 modifier = Modifier.weight(1f)
             ) {
@@ -435,7 +435,7 @@ private fun RuntimeMetadataRow(
     showDivider: Boolean = true
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    MineServeTableRow(
+    BlockForgeTableRow(
         showDivider = showDivider,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
     ) {
@@ -445,7 +445,7 @@ private fun RuntimeMetadataRow(
             color = colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
-        MineServeTableMonoText(
+        BlockForgeTableMonoText(
             text = value,
             color = colorScheme.onSurface
         )

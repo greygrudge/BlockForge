@@ -18,7 +18,7 @@ val UbuntuMono = FontFamily(
     Font(R.font.ubuntu_mono_bold, FontWeight.Bold)
 )
 
-val MineServeTypography = Typography(
+val BlockForgeTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,

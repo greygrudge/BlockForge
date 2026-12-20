@@ -38,11 +38,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.engine.ExpectedRootfsInfo
 import io.github.greygrudge.blockforge.engine.RootfsManager
-import io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer
-import io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+import io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer
+import io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 
 @Composable
 fun ImportLocalRootfsDialog(
@@ -216,7 +216,7 @@ private fun RootfsSpecRow(
     useMono: Boolean
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = label,
@@ -233,10 +233,10 @@ private fun RootfsSpecRow(
     }
 }
 
-@MineServeScreenPreviews
+@BlockForgeScreenPreviews
 @Composable
 private fun ImportLocalRootfsDialogPreview() {
-    MineServePreviewContainer {
+    BlockForgePreviewContainer {
         ImportLocalRootfsDialog(
             expectedRootfs = RootfsManager.getExpectedRootfsInfo("arm64-v8a"),
             onChooseFile = {},

@@ -51,10 +51,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerBuildInfo
 import io.github.greygrudge.blockforge.model.ServerProperties
@@ -84,8 +84,8 @@ fun SettingsTab(
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     // Visual editor state
     var props by remember(initialProperties) { mutableStateOf(initialProperties) }
@@ -136,7 +136,7 @@ fun SettingsTab(
 
         // Section: Server Memory & RAM Allocation (JVM heap only)
         if (!server.type.isBedrockNative) {
-            MineServeSettingsGroup(title = stringResource(R.string.settings_ram_section_title)) {
+            BlockForgeSettingsGroup(title = stringResource(R.string.settings_ram_section_title)) {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -293,7 +293,7 @@ fun SettingsTab(
         }
 
         // MOTD Card
-        MineServeSettingsGroup(title = stringResource(R.string.settings_motd_label)) {
+        BlockForgeSettingsGroup(title = stringResource(R.string.settings_motd_label)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 OutlinedTextField(
                     value = motd,
@@ -305,7 +305,7 @@ fun SettingsTab(
         }
 
         // Gameplay Settings Group
-        MineServeSettingsGroup(title = stringResource(R.string.settings_section_gameplay)) {
+        BlockForgeSettingsGroup(title = stringResource(R.string.settings_section_gameplay)) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -355,24 +355,24 @@ fun SettingsTab(
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-            MineServePreferenceRow(
+            BlockForgePreferenceRow(
                 title = stringResource(R.string.settings_pvp),
                 checked = pvp,
                 onCheckedChange = { pvp = it },
                 icon = Icons.Rounded.SportsEsports
             )
             if (!server.type.isBedrockNative) {
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = stringResource(R.string.settings_hardcore),
                     checked = hardcore,
                     onCheckedChange = { hardcore = it }
                 )
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = stringResource(R.string.settings_allow_flight),
                     checked = allowFlight,
                     onCheckedChange = { allowFlight = it }
                 )
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = stringResource(R.string.settings_allow_nether),
                     checked = allowNether,
                     onCheckedChange = { allowNether = it }
@@ -381,14 +381,14 @@ fun SettingsTab(
         }
 
         // Security & Networking Group
-        MineServeSettingsGroup(title = stringResource(R.string.settings_section_security)) {
-            MineServePreferenceRow(
+        BlockForgeSettingsGroup(title = stringResource(R.string.settings_section_security)) {
+            BlockForgePreferenceRow(
                 title = stringResource(R.string.settings_online_mode),
                 checked = onlineMode,
                 onCheckedChange = { onlineMode = it },
                 icon = Icons.Rounded.Security
             )
-            MineServePreferenceRow(
+            BlockForgePreferenceRow(
                 title = stringResource(R.string.settings_whitelist_only),
                 checked = whitelist,
                 onCheckedChange = { whitelist = it }
@@ -396,7 +396,7 @@ fun SettingsTab(
         }
 
         // World & Sizing Group
-        MineServeSettingsGroup(title = stringResource(R.string.settings_section_world)) {
+        BlockForgeSettingsGroup(title = stringResource(R.string.settings_section_world)) {
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -515,15 +515,15 @@ fun SettingSwitchRow(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun SettingsTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         SettingsTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
-            allServers = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleServers,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
+            allServers = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleServers,
             status = ServerStatus.RUNNING,
-            initialProperties = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleProperties,
+            initialProperties = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleProperties,
             onSaveProperties = {}
         )
     }

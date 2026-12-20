@@ -20,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import java.util.Calendar
 import java.util.Locale
 
@@ -31,7 +31,7 @@ fun TimeOfDaySelector(
     dailyMinute: Int,
     onTimeSelected: (Int, Int) -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
         selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -124,7 +124,7 @@ fun IntervalScheduleSection(
     onValueChange: (String) -> Unit,
     onUnitChange: (Boolean) -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
         selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -211,7 +211,7 @@ fun EveryXDaysScheduleSection(
     onDayIntervalChange: (String) -> Unit,
     onTimeSelected: (Int, Int) -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
         selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -275,7 +275,7 @@ fun WeeklyDaysScheduleSection(
     onWeekIntervalChange: (String) -> Unit,
     onTimeSelected: (Int, Int) -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
         selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -393,7 +393,7 @@ fun CustomCronScheduleSection(
     isCronValid: Boolean,
     onCronChange: (String) -> Unit
 ) {
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
         selectedLabelColor = MaterialTheme.colorScheme.onTertiaryContainer,

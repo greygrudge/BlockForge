@@ -51,12 +51,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.diagnostics.DiagnosticCheckResult
 import io.github.greygrudge.blockforge.diagnostics.DiagnosticManager
 import io.github.greygrudge.blockforge.diagnostics.LogFilterMode
@@ -73,8 +73,8 @@ fun DiagnosticsScreen(
     val context = LocalContext.current
     val isInspection = androidx.compose.ui.platform.LocalInspectionMode.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var filterMode by remember { mutableStateOf(LogFilterMode.BLOCKFORGE_TAGS) }
     var logText by remember { mutableStateOf(initialLogText ?: "Tap 'Refresh' to read buffered app & engine logs.") }
@@ -92,7 +92,7 @@ fun DiagnosticsScreen(
         }
     }
 
-    io.github.greygrudge.blockforge.ui.components.MineServeSubScreenScaffold(
+    io.github.greygrudge.blockforge.ui.components.BlockForgeSubScreenScaffold(
         title = "Diagnostics & Logcat",
         onBack = onBack,
         modifier = modifier
@@ -106,7 +106,7 @@ fun DiagnosticsScreen(
             verticalArrangement = Arrangement.spacedBy(LayoutManager.cardSpacing)
         ) {
             // Card 1: Networking & Tunnel Health Self-Test
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -164,9 +164,9 @@ fun DiagnosticsScreen(
                     }
 
                     if (networkResults.isNotEmpty()) {
-                        MineServeTableContainer {
+                        BlockForgeTableContainer {
                             networkResults.forEachIndexed { index, res ->
-                                MineServeTableRow(showDivider = index < networkResults.lastIndex) {
+                                BlockForgeTableRow(showDivider = index < networkResults.lastIndex) {
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -185,7 +185,7 @@ fun DiagnosticsScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
-                                            MineServeTableMonoText(
+                                            BlockForgeTableMonoText(
                                                 text = "${res.detail} (${res.latencyMs}ms)",
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -199,7 +199,7 @@ fun DiagnosticsScreen(
             }
 
             // Card 2: Redacted Logcat Capture & Export
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -349,13 +349,13 @@ fun DiagnosticsScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun DiagnosticsScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         DiagnosticsScreen(
             onBack = {},
-            initialLogText = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.SAMPLE_DIAGNOSTICS_LOG
+            initialLogText = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.SAMPLE_DIAGNOSTICS_LOG
         )
     }
 }

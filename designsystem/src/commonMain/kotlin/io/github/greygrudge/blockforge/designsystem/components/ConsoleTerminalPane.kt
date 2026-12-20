@@ -46,9 +46,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
-import io.github.greygrudge.blockforge.designsystem.theme.MineServePalette
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
 
 /**
  * Pure Kotlin formatter converting Minecraft section codes (§0-§f, §l/§o/§n/§m/§r,
@@ -60,7 +60,7 @@ object MinecraftConsoleFormatter {
 
     fun format(
         rawLine: String,
-        defaultColor: Color = MineServePalette.McWhite
+        defaultColor: Color = BlockForgePalette.McWhite
     ): AnnotatedString {
         if (rawLine.isEmpty()) return AnnotatedString("")
         val normalized = normalizeAnsiToSectionCodes(rawLine)
@@ -229,22 +229,22 @@ object MinecraftConsoleFormatter {
     }
 
     private fun mapSectionColor(code: Char): Color? = when (code) {
-        '0' -> MineServePalette.McBlack
-        '1' -> MineServePalette.McDarkBlue
-        '2' -> MineServePalette.McDarkGreen
-        '3' -> MineServePalette.McDarkAqua
-        '4' -> MineServePalette.McDarkRed
-        '5' -> MineServePalette.McDarkPurple
-        '6' -> MineServePalette.McGold
-        '7' -> MineServePalette.McGray
-        '8' -> MineServePalette.McDarkGray
-        '9' -> MineServePalette.McBlue
-        'a' -> MineServePalette.McGreen
-        'b' -> MineServePalette.McAqua
-        'c' -> MineServePalette.McRed
-        'd' -> MineServePalette.McLightPurple
-        'e' -> MineServePalette.McYellow
-        'f' -> MineServePalette.McWhite
+        '0' -> BlockForgePalette.McBlack
+        '1' -> BlockForgePalette.McDarkBlue
+        '2' -> BlockForgePalette.McDarkGreen
+        '3' -> BlockForgePalette.McDarkAqua
+        '4' -> BlockForgePalette.McDarkRed
+        '5' -> BlockForgePalette.McDarkPurple
+        '6' -> BlockForgePalette.McGold
+        '7' -> BlockForgePalette.McGray
+        '8' -> BlockForgePalette.McDarkGray
+        '9' -> BlockForgePalette.McBlue
+        'a' -> BlockForgePalette.McGreen
+        'b' -> BlockForgePalette.McAqua
+        'c' -> BlockForgePalette.McRed
+        'd' -> BlockForgePalette.McLightPurple
+        'e' -> BlockForgePalette.McYellow
+        'f' -> BlockForgePalette.McWhite
         else -> null
     }
 }
@@ -274,8 +274,8 @@ fun ConsoleTerminalPane(
     onHistoryDown: (() -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val listState = rememberLazyListState()
 
     LaunchedEffect(lines.size, autoScroll) {

@@ -55,12 +55,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.designsystem.components.MetricTelemetryTile
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTelemetryChart
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTelemetryChart
 import io.github.greygrudge.blockforge.designsystem.components.TelemetryChartSeries
 import io.github.greygrudge.blockforge.designsystem.components.TelemetrySeriesColor
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerMetrics
 import io.github.greygrudge.blockforge.model.ServerStatus
@@ -83,8 +83,8 @@ fun PerformanceTab(
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val isRunning = status == ServerStatus.RUNNING
     val isStarting = status == ServerStatus.STARTING
@@ -240,7 +240,7 @@ fun PerformanceTab(
             )
         }
 
-        // Rolling Live Telemetry Chart using shared MineServeTelemetryChart
+        // Rolling Live Telemetry Chart using shared BlockForgeTelemetryChart
         RollingTelemetryChartCard(
             tpsHistory = tpsHistory,
             msptHistory = msptHistory,
@@ -260,7 +260,7 @@ fun PerformanceTab(
                 )
             )
         }
-        MineServeTelemetryChart(
+        BlockForgeTelemetryChart(
             title = "Memory",
             series = memorySampleSeries,
             currentValueText = if (isOnline) "$ramUsedMb / $ramMaxMb MB" else "0 MB",
@@ -269,7 +269,7 @@ fun PerformanceTab(
         )
 
         if (isRunning && (mspt > 50.0 || tps < 18.0 || lagWarnings > 0)) {
-            MineServeCard(
+            BlockForgeCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = ShapeDefaults.Large,
                 containerColor = extended.warningContainer,
@@ -307,7 +307,7 @@ fun PerformanceTab(
 
         // JVM Tuning & Aikar's GC Presets Card (Java only)
         if (!server.type.isBedrockNative) {
-            MineServeCard(
+            BlockForgeCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = ShapeDefaults.Large,
                 containerColor = colorScheme.surfaceContainer,
@@ -385,7 +385,7 @@ fun PerformanceTab(
         }
 
         // Process & CPU Diagnostics
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier.fillMaxWidth(),
             shape = ShapeDefaults.Large,
             containerColor = colorScheme.surfaceContainer,
@@ -435,7 +435,7 @@ fun PerformanceTab(
         }
 
         // Disk & Storage Footprint
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier.fillMaxWidth(),
             shape = ShapeDefaults.Large,
             containerColor = colorScheme.surfaceContainer,
@@ -519,7 +519,7 @@ fun RollingTelemetryChartCard(
             )
         )
 
-        MineServeTelemetryChart(
+        BlockForgeTelemetryChart(
             title = "TPS / MSPT",
             series = series,
             currentValueText = if (!isOnline) {
@@ -542,7 +542,7 @@ private fun PerformanceInfoRow(
     monoValue: Boolean = false
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -576,14 +576,14 @@ private fun formatStorageSize(bytes: Long): String {
     return FileStorageUtils.formatBytes(bytes, includeKb = true, gbDecimals = 2)
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun PerformanceTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         PerformanceTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
             status = ServerStatus.RUNNING,
-            metrics = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleRunningMetrics,
+            metrics = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleRunningMetrics,
             storageBytes = 482_000_000L
         )
     }

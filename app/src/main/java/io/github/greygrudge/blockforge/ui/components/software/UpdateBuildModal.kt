@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerBuildInfo
 
@@ -43,9 +43,9 @@ fun UpdateBuildModal(
     onConfirmUpdate: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = { if (!isUpdatingBuild) onDismiss() },
         title = stringResource(R.string.software_update_dialog_title),
         confirmLabel = stringResource(R.string.software_btn_confirm_update),

@@ -82,7 +82,7 @@ class CoreModuleTest {
 
     @Test
     fun dimensionTypeResolvesModernAndLegacyLayouts() {
-        val root = createTempDirectory("mineserve-dim-test").toFile()
+        val root = createTempDirectory("blockforge-dim-test").toFile()
         try {
             val modernNether = File(root, "world/dimensions/minecraft/the_nether/region").apply { mkdirs() }
             File(root, "world/dimensions/minecraft/the_end/region").mkdirs()
@@ -100,7 +100,7 @@ class CoreModuleTest {
 
     @Test
     fun squaremapDetectionIgnoresConfigDirectoryAfterUninstall() {
-        val root = createTempDirectory("mineserve-squaremap-test").toFile()
+        val root = createTempDirectory("blockforge-squaremap-test").toFile()
         try {
             WebMapPluginType.setSquaremapPort(root, isModServer = false, port = 8081)
             assertEquals(8081, WebMapPluginType.detectSquaremapPort(root))
@@ -192,7 +192,7 @@ class CoreModuleTest {
 
     @Test
     fun serverModFilterIgnoresCommentedClientSideOnlyToml() {
-        val root = createTempDirectory("mineserve-modfilter-test").toFile()
+        val root = createTempDirectory("blockforge-modfilter-test").toFile()
         try {
             val commentOnlyJar = File(root, "server-helper-1.0.jar")
             ZipOutputStream(commentOnlyJar.outputStream()).use { zos ->
@@ -216,7 +216,7 @@ class CoreModuleTest {
 
     @Test
     fun extractZipSafeBlocksSiblingDirectoryPrefixTraversal() {
-        val root = createTempDirectory("mineserve-zip-test").toFile()
+        val root = createTempDirectory("blockforge-zip-test").toFile()
         try {
             val targetDir = File(root, "world")
             val evilZip = File(root, "evil.zip")

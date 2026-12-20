@@ -75,15 +75,15 @@ class DesktopSystemTrayManager(
         return try {
             val trayDir = File(paths.tmpDir, "tray-sni").apply { mkdirs() }
             val iconThemeDir = File(trayDir, "hicolor/64x64/apps").apply { mkdirs() }
-            val rootIconFile = File(trayDir, "mineserve.png")
-            val themedIconFile = File(iconThemeDir, "mineserve.png")
+            val rootIconFile = File(trayDir, "blockforge.png")
+            val themedIconFile = File(iconThemeDir, "blockforge.png")
 
             if (logoImage != null) {
                 ImageIO.write(logoImage, "png", rootIconFile)
                 ImageIO.write(logoImage, "png", themedIconFile)
             }
 
-            val scriptFile = File(trayDir, "mineserve_sni_tray.py")
+            val scriptFile = File(trayDir, "blockforge_sni_tray.py")
             scriptFile.writeText(SNI_PYTHON_SCRIPT)
 
             val proc = ProcessBuilder(
@@ -351,7 +351,7 @@ class StatusNotifierItem(dbus.service.Object):
     def GetAll(self, interface):
         tooltip = dbus.Struct(
             (
-                dbus.String("mineserve"),
+                dbus.String("blockforge"),
                 dbus.Array([], signature="(iiay)"),
                 dbus.String("BlockForge - Linux Desktop"),
                 dbus.String("Left-click to show window, right-click for quick actions")
@@ -361,11 +361,11 @@ class StatusNotifierItem(dbus.service.Object):
         )
         return dbus.Dictionary({
             "Category": dbus.String("ApplicationStatus", variant_level=1),
-            "Id": dbus.String("mineserve", variant_level=1),
+            "Id": dbus.String("blockforge", variant_level=1),
             "Title": dbus.String("BlockForge", variant_level=1),
             "Status": dbus.String("Active", variant_level=1),
             "WindowId": dbus.Int32(0, variant_level=1),
-            "IconName": dbus.String("mineserve", variant_level=1),
+            "IconName": dbus.String("blockforge", variant_level=1),
             "IconThemePath": dbus.String(ICON_THEME_DIR, variant_level=1),
             "ItemIsMenu": dbus.Boolean(False, variant_level=1),
             "Menu": dbus.ObjectPath("/MenuBar", variant_level=1),

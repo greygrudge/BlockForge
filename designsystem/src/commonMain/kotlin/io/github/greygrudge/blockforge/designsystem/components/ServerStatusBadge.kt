@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 
 enum class ServerBadgeState(val defaultLabel: String) {
     Online("Online"),
@@ -38,7 +38,7 @@ fun ServerStatusBadge(
     label: String = state.defaultLabel
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
 
     val (containerColor, contentColor, dotColor) = when (state) {
         ServerBadgeState.Online -> Triple(

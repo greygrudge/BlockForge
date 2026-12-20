@@ -12,7 +12,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 
 class FabricApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -22,7 +22,7 @@ class FabricApiClient(
 
     suspend fun getGameVersions(): List<String> = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest("$BASE_URL/versions/game")
+            val req = BlockForgeHttpClient.newGetRequest("$BASE_URL/versions/game")
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext DEFAULT_MINECRAFT_FALLBACK_VERSIONS
                 val body = resp.body.string()
@@ -44,7 +44,7 @@ class FabricApiClient(
 
     suspend fun getLatestLoaderVersion(): String = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest("$BASE_URL/versions/loader")
+            val req = BlockForgeHttpClient.newGetRequest("$BASE_URL/versions/loader")
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext "0.16.10"
                 val body = resp.body.string()
@@ -59,7 +59,7 @@ class FabricApiClient(
 
     suspend fun getLatestInstallerVersion(): String = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest("$BASE_URL/versions/installer")
+            val req = BlockForgeHttpClient.newGetRequest("$BASE_URL/versions/installer")
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext "1.0.1"
                 val body = resp.body.string()

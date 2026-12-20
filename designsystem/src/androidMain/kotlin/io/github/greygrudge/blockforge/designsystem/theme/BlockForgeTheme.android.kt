@@ -20,7 +20,7 @@ actual fun resolvePlatformColorScheme(
         val context = LocalContext.current
         return if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     }
-    return if (darkTheme) ObsidianDarkColorScheme else SlateLightColorScheme
+    return if (darkTheme) ForgeDarkColorScheme else SlateLightColorScheme
 }
 
 @Composable

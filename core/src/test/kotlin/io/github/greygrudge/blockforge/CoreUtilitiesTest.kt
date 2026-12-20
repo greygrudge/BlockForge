@@ -106,8 +106,8 @@ class CoreUtilitiesTest {
 
     @Test
     fun duplicateFileSafeCreatesNumberedCopiesInsideRootOnly() {
-        val root = Files.createTempDirectory("mineserve_dup_test").toFile()
-        val outside = Files.createTempFile("mineserve_outside", ".txt").toFile()
+        val root = Files.createTempDirectory("blockforge_dup_test").toFile()
+        val outside = Files.createTempFile("blockforge_outside", ".txt").toFile()
         try {
             val original = File(root, "config.yml").apply { writeText("port: 25565\n") }
             val copy1 = FileStorageUtils.duplicateFileSafe(root, original)

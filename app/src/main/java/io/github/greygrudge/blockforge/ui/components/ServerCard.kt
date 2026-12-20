@@ -34,10 +34,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
 import io.github.greygrudge.blockforge.designsystem.components.ServerStatusBadge
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerMetrics
 import io.github.greygrudge.blockforge.model.ServerStatus
@@ -59,8 +59,8 @@ fun ServerCard(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val isRunning = status == ServerStatus.RUNNING
     val isStarting = status == ServerStatus.STARTING
@@ -75,7 +75,7 @@ fun ServerCard(
         ServerStatus.STANDBY -> "Standby"
     }
 
-    MineServeCard(
+    BlockForgeCard(
         onClick = onCardClick,
         modifier = modifier.fillMaxWidth(),
         shape = ShapeDefaults.Large,
@@ -244,7 +244,7 @@ fun ServerCard(
 @Composable
 private fun MetadataMonoChip(text: String) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     Surface(
         shape = ShapeDefaults.Small,
         color = colorScheme.surfaceContainerHigh,

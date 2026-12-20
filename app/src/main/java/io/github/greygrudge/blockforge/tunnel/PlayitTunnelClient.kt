@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import io.github.greygrudge.blockforge.model.TunnelProvider
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -382,12 +382,12 @@ class PlayitTunnelClient(
 
     private suspend fun fetchPlayitTunnels(secretKey: String): PlayitRunData? = withContext(Dispatchers.IO) {
         try {
-            val request = MineServeHttpClient.newRequestBuilder("https://api.playit.gg/agents/rundata")
+            val request = BlockForgeHttpClient.newRequestBuilder("https://api.playit.gg/agents/rundata")
                 .post("{}".toRequestBody("application/json".toMediaType()))
                 .header("Authorization", "Agent-Key $secretKey")
                 .build()
 
-            MineServeHttpClient.newCall(request).execute().use { response ->
+            BlockForgeHttpClient.newCall(request).execute().use { response ->
                 if (response.isSuccessful) {
                     val responseText = response.body.string()
                     return@withContext parsePlayitRunData(responseText)

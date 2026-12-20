@@ -3,7 +3,7 @@ package io.github.greygrudge.blockforge.designsystem
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import io.github.greygrudge.blockforge.designsystem.components.MinecraftConsoleFormatter
-import io.github.greygrudge.blockforge.designsystem.theme.MineServePalette
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,7 +15,7 @@ class MinecraftConsoleFormatterTest {
     fun stripsSectionCodesAndAppliesColorsAndWeight() {
         val formatted = MinecraftConsoleFormatter.format("\u00A7a\u00A7lReady\u00A7r done")
         assertEquals("Ready done", formatted.text)
-        assertTrue(formatted.spanStyles.any { it.item.color == MineServePalette.McGreen && it.item.fontWeight == FontWeight.Bold })
+        assertTrue(formatted.spanStyles.any { it.item.color == BlockForgePalette.McGreen && it.item.fontWeight == FontWeight.Bold })
     }
 
     @Test
@@ -30,6 +30,6 @@ class MinecraftConsoleFormatterTest {
         val formatted = MinecraftConsoleFormatter.format("\u001B[32mOK\u001B[0m")
         assertEquals("OK", formatted.text)
         assertFalse(formatted.text.contains('\u001B'))
-        assertTrue(formatted.spanStyles.any { it.item.color == MineServePalette.McDarkGreen })
+        assertTrue(formatted.spanStyles.any { it.item.color == BlockForgePalette.McDarkGreen })
     }
 }

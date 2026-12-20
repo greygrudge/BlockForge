@@ -28,9 +28,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer
-import io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer
+import io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 
 @Composable
 fun ExternalRuntimeConsentDialog(
@@ -42,7 +42,7 @@ fun ExternalRuntimeConsentDialog(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extColors = LocalMineServeColors.current
+    val extColors = LocalBlockForgeColors.current
 
     Dialog(onDismissRequest = onDecline) {
         Surface(
@@ -85,7 +85,7 @@ fun ExternalRuntimeConsentDialog(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = stringResource(R.string.runtime_consent_fdroid_bypass),
+                        text = stringResource(R.string.runtime_consent_external_note),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = extColors.onWarningContainer,
@@ -154,10 +154,10 @@ fun ExternalRuntimeConsentDialog(
     }
 }
 
-@MineServeScreenPreviews
+@BlockForgeScreenPreviews
 @Composable
 private fun ExternalRuntimeConsentDialogPreview() {
-    MineServePreviewContainer {
+    BlockForgePreviewContainer {
         ExternalRuntimeConsentDialog(
             title = stringResource(R.string.runtime_consent_title),
             acceptLabel = stringResource(R.string.runtime_consent_accept_btn),

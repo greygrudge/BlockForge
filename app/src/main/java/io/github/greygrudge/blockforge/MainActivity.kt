@@ -34,8 +34,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import io.github.greygrudge.blockforge.core.CoreLog
 import io.github.greygrudge.blockforge.core.Logger
-import io.github.greygrudge.blockforge.designsystem.components.MineServeContentValidationDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServePortConflictDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeContentValidationDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePortConflictDialog
 import io.github.greygrudge.blockforge.model.ServerProperties
 import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.ui.MainViewModel
@@ -51,7 +51,7 @@ import io.github.greygrudge.blockforge.ui.screens.splash.SplashScreen
 import io.github.greygrudge.blockforge.ui.screens.whatsnew.WhatsNewScreen
 import io.github.greygrudge.blockforge.ui.screens.wizard.CreateServerWizardScreen
 import androidx.compose.material3.MaterialTheme
-import io.github.greygrudge.blockforge.ui.theme.MineServeTheme
+import io.github.greygrudge.blockforge.ui.theme.BlockForgeTheme
 
 sealed class Screen {
     data object Splash : Screen()
@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val useDynamicColor by viewModel.useDynamicColor.collectAsStateWithLifecycle()
-            MineServeTheme(
+            BlockForgeTheme(
                 themeMode = themeMode,
                 useDynamicColor = useDynamicColor
             ) {
@@ -95,7 +95,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.surface
                 ) {
-                    MineServeApp(viewModel = viewModel)
+                    BlockForgeApp(viewModel = viewModel)
                 }
             }
         }
@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MineServeApp(viewModel: MainViewModel) {
+fun BlockForgeApp(viewModel: MainViewModel) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
 
@@ -523,7 +523,7 @@ fun MineServeApp(viewModel: MainViewModel) {
     }
 
     pendingPortConflict?.let { conflict ->
-        MineServePortConflictDialog(
+        BlockForgePortConflictDialog(
             serverName = conflict.serverName,
             currentPort = conflict.port,
             protocolLabel = conflict.protocolLabel,
@@ -536,7 +536,7 @@ fun MineServeApp(viewModel: MainViewModel) {
     }
 
     pendingContentUpload?.let { pending ->
-        MineServeContentValidationDialog(
+        BlockForgeContentValidationDialog(
             fileName = pending.validation.fileName,
             serverLabel = pending.serverLabel,
             isError = pending.validation.hasBlockingError,

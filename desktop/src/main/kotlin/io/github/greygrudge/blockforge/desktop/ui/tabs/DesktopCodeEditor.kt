@@ -59,9 +59,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.greygrudge.blockforge.designsystem.components.CodeSyntaxHighlighter
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 @Composable
 fun DesktopCodeEditor(
@@ -73,8 +73,8 @@ fun DesktopCodeEditor(
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val density = LocalDensity.current
 
     val extension = remember(filePath) { filePath.substringAfterLast('.', "") }
@@ -238,7 +238,7 @@ fun DesktopCodeEditor(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = searchQuery,
                             onValueChange = {
                                 searchQuery = it
@@ -289,7 +289,7 @@ fun DesktopCodeEditor(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = replaceQuery,
                             onValueChange = { replaceQuery = it },
                             placeholder = "Replace with...",

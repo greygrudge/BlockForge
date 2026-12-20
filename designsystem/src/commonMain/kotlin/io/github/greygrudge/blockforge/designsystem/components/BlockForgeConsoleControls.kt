@@ -39,10 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import kotlin.random.Random
 
-data class MineServeMacroUiItem(
+data class BlockForgeMacroUiItem(
     val id: String,
     val label: String,
     val command: String,
@@ -61,9 +61,9 @@ fun generateMacroId(random: Random = Random.Default): String = buildString(8) {
  * Horizontally scrollable Material 3 quick-macro chip bar with a leading Customize trigger.
  */
 @Composable
-fun MineServeMacroBar(
-    macros: List<MineServeMacroUiItem>,
-    onMacroClick: (MineServeMacroUiItem) -> Unit,
+fun BlockForgeMacroBar(
+    macros: List<BlockForgeMacroUiItem>,
+    onMacroClick: (BlockForgeMacroUiItem) -> Unit,
     onCustomizeClick: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp)
@@ -126,19 +126,19 @@ fun MineServeMacroBar(
  * Shared Material 3 dialog for adding, deleting, and resetting console quick macros.
  */
 @Composable
-fun MineServeMacroEditorDialog(
-    macros: List<MineServeMacroUiItem>,
-    onSave: (List<MineServeMacroUiItem>) -> Unit,
+fun BlockForgeMacroEditorDialog(
+    macros: List<BlockForgeMacroUiItem>,
+    onSave: (List<BlockForgeMacroUiItem>) -> Unit,
     onResetDefaults: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     var labelInput by remember { mutableStateOf("") }
     var commandInput by remember { mutableStateOf("") }
     var autoExecute by remember { mutableStateOf(true) }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Custom Console Macros",
         icon = Icons.Rounded.Tune,
@@ -241,14 +241,14 @@ fun MineServeMacroEditorDialog(
                         style = MaterialTheme.typography.labelLarge,
                         color = colorScheme.primary
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = labelInput,
                         onValueChange = { labelInput = it },
                         label = "Label",
                         placeholder = "e.g. Day",
                         modifier = Modifier.fillMaxWidth()
                     )
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = commandInput,
                         onValueChange = { commandInput = it },
                         label = "Command",
@@ -276,7 +276,7 @@ fun MineServeMacroEditorDialog(
                             val cleanLabel = labelInput.trim()
                             val cleanCmd = commandInput.trimStart()
                             if (cleanLabel.isNotBlank() && cleanCmd.isNotBlank()) {
-                                val next = macros + MineServeMacroUiItem(
+                                val next = macros + BlockForgeMacroUiItem(
                                     id = generateMacroId(),
                                     label = cleanLabel,
                                     command = cleanCmd,

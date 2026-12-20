@@ -65,12 +65,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.BuildConfig
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.designsystem.theme.ThemeMode
-import io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog
+import io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog
 import io.github.greygrudge.blockforge.system.SafeguardPreferences
 import io.github.greygrudge.blockforge.ui.components.NotificationPermissionCard
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
@@ -100,7 +100,7 @@ fun AppSettingsScreen(
     isShowWhatsNewOnUpdateEnabled: Boolean = true,
     onToggleShowWhatsNewOnUpdate: (Boolean) -> Unit = {},
     onOpenWhatsNew: (() -> Unit)? = null,
-    themeMode: ThemeMode = ThemeMode.ObsidianDark,
+    themeMode: ThemeMode = ThemeMode.ForgeDark,
     onThemeModeChange: (ThemeMode) -> Unit = {},
     useDynamicColor: Boolean = false,
     onDynamicColorChange: (Boolean) -> Unit = {},
@@ -109,10 +109,10 @@ fun AppSettingsScreen(
     onCreditsClick: (() -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val settingsContext = LocalContext.current
     val uiPrefs = remember(settingsContext) {
-        settingsContext.getSharedPreferences("mineserve_ui_prefs", Context.MODE_PRIVATE)
+        settingsContext.getSharedPreferences("blockforge_ui_prefs", Context.MODE_PRIVATE)
     }
     var keepScreenAwake by remember { mutableStateOf(uiPrefs.getBoolean("keep_screen_awake", true)) }
 
@@ -154,7 +154,7 @@ fun AppSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             // Appearance & Theme
-            MineServeSettingsGroup(title = "Appearance & Theme") {
+            BlockForgeSettingsGroup(title = "Appearance & Theme") {
                 Column(
                     modifier = Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -177,7 +177,7 @@ fun AppSettingsScreen(
                     }
 
                     val themeOptions = listOf(
-                        ThemeMode.ObsidianDark to "Dark",
+                        ThemeMode.ForgeDark to "Dark",
                         ThemeMode.SlateLight to "Light",
                         ThemeMode.System to "System"
                     )
@@ -203,7 +203,7 @@ fun AppSettingsScreen(
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                    MineServePreferenceRow(
+                    BlockForgePreferenceRow(
                         title = "Use Wallpaper Dynamic Colors",
                         subtitle = "Adapt theme accents to your wallpaper on Android 12+ (BlockForge Forge is default).",
                         checked = useDynamicColor,
@@ -230,8 +230,8 @@ fun AppSettingsScreen(
             )
 
             // Remote Admin & Diagnostics
-            MineServeSettingsGroup(title = "Remote Access & Diagnostics") {
-                MineServePreferenceRow(
+            BlockForgeSettingsGroup(title = "Remote Access & Diagnostics") {
+                BlockForgePreferenceRow(
                     title = "Web Remote Admin",
                     subtitle = if (webAdminEnabled && webAdminLocalUrl != null) {
                         "Active at $webAdminLocalUrl"
@@ -258,7 +258,7 @@ fun AppSettingsScreen(
 
                 if (onOpenDiagnostics != null) {
                     HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                    MineServePreferenceRow(
+                    BlockForgePreferenceRow(
                         title = "Diagnostics & Logcat",
                         subtitle = "Capture redacted logs, run tunnel & DNS tests, and export a bundle",
                         icon = Icons.Rounded.BugReport,
@@ -277,8 +277,8 @@ fun AppSettingsScreen(
                 labelColor = colorScheme.onSurface
             )
 
-            MineServeSettingsGroup(title = stringResource(R.string.settings_behavior_section)) {
-                MineServePreferenceRow(
+            BlockForgeSettingsGroup(title = stringResource(R.string.settings_behavior_section)) {
+                BlockForgePreferenceRow(
                     title = stringResource(R.string.settings_keep_awake_title),
                     subtitle = stringResource(R.string.settings_keep_awake_desc),
                     checked = keepScreenAwake,
@@ -291,7 +291,7 @@ fun AppSettingsScreen(
 
                 HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Low Battery Auto-Stop",
                     subtitle = "Stop servers when unplugged at or below ${safeguardConfig.minBatteryPercent}%",
                     checked = safeguardConfig.batteryAutoStopEnabled,
@@ -324,7 +324,7 @@ fun AppSettingsScreen(
 
                 HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
 
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Thermal Auto-Stop",
                     subtitle = "Stop servers when battery reaches ${safeguardConfig.maxBatteryTempC}°C",
                     checked = safeguardConfig.thermalAutoStopEnabled,
@@ -357,8 +357,8 @@ fun AppSettingsScreen(
             }
 
             // App Updates & Releases
-            MineServeSettingsGroup(title = "App Updates & Releases") {
-                MineServePreferenceRow(
+            BlockForgeSettingsGroup(title = "App Updates & Releases") {
+                BlockForgePreferenceRow(
                     title = "Show What's New After Updates",
                     subtitle = "Open the What's New feature guide when launching a new major or feature update.",
                     checked = isShowWhatsNewOnUpdateEnabled,
@@ -368,15 +368,15 @@ fun AppSettingsScreen(
 
                 if (onOpenWhatsNew != null) {
                     HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                    MineServePreferenceRow(
-                        title = "Review What's New in ${MineServeWhatsNewCatalog.CURRENT_DISPLAY_VERSION}",
+                    BlockForgePreferenceRow(
+                        title = "Review What's New in ${BlockForgeWhatsNewCatalog.CURRENT_DISPLAY_VERSION}",
                         icon = Icons.Rounded.AutoAwesome,
                         onClick = onOpenWhatsNew
                     )
                 }
 
                 HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                MineServePreferenceRow(
+                BlockForgePreferenceRow(
                     title = "Check for GitHub Releases",
                     subtitle = "Notify when new updates are published to GitHub Releases.",
                     checked = isCheckGitHubUpdatesEnabled,
@@ -433,10 +433,10 @@ fun AppSettingsScreen(
                 }
             }
 
-            // About MineServe
-            MineServeSettingsGroup(title = stringResource(R.string.settings_about_section)) {
+            // About BlockForge
+            BlockForgeSettingsGroup(title = stringResource(R.string.settings_about_section)) {
                 if (onAboutClick != null) {
-                    MineServePreferenceRow(
+                    BlockForgePreferenceRow(
                         title = stringResource(R.string.app_name),
                         subtitle = "Version ${BuildConfig.VERSION_NAME} - About & Changelog",
                         icon = Icons.Rounded.Info,
@@ -447,7 +447,7 @@ fun AppSettingsScreen(
                     if (onAboutClick != null) {
                         HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
                     }
-                    MineServePreferenceRow(
+                    BlockForgePreferenceRow(
                         title = "Credits & Open-Source Licenses",
                         subtitle = "Third-party libraries, contributors, and GPL-3.0",
                         icon = Icons.Rounded.Favorite,
@@ -459,10 +459,10 @@ fun AppSettingsScreen(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeScreenPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeScreenPreviews
 @Composable
 private fun AppSettingsScreenPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         AppSettingsScreen(
             storageUsedMb = 2450L,
             isJavaVersionInstalled = { ver -> ver == 17 || ver == 21 },

@@ -38,11 +38,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
 import io.github.greygrudge.blockforge.designsystem.components.NetworkAddressChip
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopPlatform
 import io.github.greygrudge.blockforge.desktop.SystemdServiceInstaller
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
@@ -56,7 +56,7 @@ internal fun DesktopHeadlessSettingsSection(
     webPort: Int
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val webRunning by viewModel.webAdminRunning.collectAsState()
     val headlessEnabled by viewModel.headlessModeEnabled.collectAsState()
@@ -81,7 +81,7 @@ internal fun DesktopHeadlessSettingsSection(
     val serviceHint = remember { SystemdServiceInstaller.serviceInstallHintForCurrentOs() }
 
     if (showSwitchConfirm) {
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { showSwitchConfirm = false },
             title = "Switch to Web-Only Mode Now?",
             confirmLabel = "Switch to Web-Only",
@@ -111,8 +111,8 @@ internal fun DesktopHeadlessSettingsSection(
         }
     }
 
-    MineServeSettingsGroup(title = "Web-Only Mode & Remote Admin") {
-        MineServePreferenceRow(
+    BlockForgeSettingsGroup(title = "Web-Only Mode & Remote Admin") {
+        BlockForgePreferenceRow(
             title = "Start in Web-Only Mode (No Desktop Window)",
             subtitle = "Keep Web Admin active without opening a desktop window on launch. Override any time with --gui.",
             checked = headlessEnabled,
@@ -144,7 +144,7 @@ internal fun DesktopHeadlessSettingsSection(
             }
         }
         HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-        MineServePreferenceRow(
+        BlockForgePreferenceRow(
             title = "Web Remote Admin Panel",
             subtitle = if (webRunning) "Running on port $webPort" else "Manage all servers remotely from a browser on your LAN",
             checked = webRunning,
@@ -201,7 +201,7 @@ internal fun DesktopHeadlessSettingsSection(
         }
     }
 
-    MineServeSettingsGroup(title = "Always-On Background Service (${DesktopPlatform.shortName})") {
+    BlockForgeSettingsGroup(title = "Always-On Background Service (${DesktopPlatform.shortName})") {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)

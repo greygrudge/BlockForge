@@ -13,7 +13,7 @@ import okhttp3.OkHttpClient
  * Resolves download URLs and versions for Mojang Bedrock Dedicated Server (BDS).
  */
 class BedrockApiClient(
-    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val client: OkHttpClient = BlockForgeHttpClient.client,
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
     companion object {
@@ -28,7 +28,7 @@ class BedrockApiClient(
 
     suspend fun getLatestBdsBuild(downloadType: String = "serverBedrockLinux"): Pair<String, String>? = withContext(Dispatchers.IO) {
         try {
-            val req = MineServeHttpClient.newGetRequest(BDS_LINKS_API)
+            val req = BlockForgeHttpClient.newGetRequest(BDS_LINKS_API)
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext null
                 val body = resp.body.string()

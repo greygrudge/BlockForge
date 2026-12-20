@@ -194,8 +194,8 @@ class BackupRepository(private val context: Context) {
                 "Downloads/BlockForge/${backupFile.name}"
             } else {
                 val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                val mineServeDir = File(downloadsDir, "BlockForge").apply { if (!exists()) mkdirs() }
-                val dest = File(mineServeDir, backupFile.name)
+                val blockForgeDir = File(downloadsDir, "BlockForge").apply { if (!exists()) mkdirs() }
+                val dest = File(blockForgeDir, backupFile.name)
                 backupFile.copyTo(dest, overwrite = true)
                 dest.absolutePath
             }

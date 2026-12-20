@@ -66,14 +66,14 @@ import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.api.ModrinthApiClient
 import io.github.greygrudge.blockforge.api.ModrinthProjectDetails
 import io.github.greygrudge.blockforge.util.ContentUploadValidator
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeRichText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeRichText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.PluginModEntry
 import io.github.greygrudge.blockforge.model.ServerType
@@ -98,8 +98,8 @@ fun PluginsTab(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val isModServer = server.type.supportsMods && !server.type.supportsPlugins
     val isHybrid = server.type == ServerType.CUSTOM
@@ -195,7 +195,7 @@ fun PluginsTab(
             )
         }
 
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = {
                 pendingModpackIndex = null
                 pendingModpackUri = null
@@ -275,7 +275,7 @@ fun PluginsTab(
 
     if (isInstallingModpack && modpackProgress != null) {
         val prog = modpackProgress!!
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = {},
             title = "Installing Modpack...",
             confirmLabel = "Installing",
@@ -319,7 +319,7 @@ fun PluginsTab(
     if (selectedProjectForDetails != null) {
         val proj = selectedProjectForDetails!!
         val isInstalling = installingMap[proj.id] == true
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = {
                 selectedProjectForDetails = null
                 projectDetails = null
@@ -460,7 +460,7 @@ fun PluginsTab(
                             color = MaterialTheme.colorScheme.surfaceContainer,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            MineServeRichText(
+                            BlockForgeRichText(
                                 rawText = richBody,
                                 onOpenUrl = { url ->
                                     runCatching {
@@ -502,7 +502,7 @@ fun PluginsTab(
     }
 
     pendingDeletePlugin?.let { plugin ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingDeletePlugin = null },
             title = "Delete ${plugin.name}?",
             confirmLabel = stringResource(R.string.delete),
@@ -513,7 +513,7 @@ fun PluginsTab(
             icon = Icons.Rounded.Delete,
             isDestructive = true
         ) {
-            MineServeTableMonoText(
+            BlockForgeTableMonoText(
                 text = plugin.fileName,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -540,7 +540,7 @@ fun PluginsTab(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                MineServeTableMonoText(
+                BlockForgeTableMonoText(
                     text = "${server.type.displayName} - ${if (isModServer) "mods/" else "plugins/"}",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -613,15 +613,15 @@ fun PluginsTab(
         )
 
         if (plugins.isEmpty()) {
-            MineServeEmptyState(
+            BlockForgeEmptyState(
                 icon = if (isModServer) Icons.Rounded.Widgets else Icons.Rounded.Extension,
                 title = emptyMessage,
                 supportingText = "Search Modrinth above or upload a .jar file."
             )
         } else {
-            MineServeTableContainer {
+            BlockForgeTableContainer {
                 plugins.forEachIndexed { index, p ->
-                    MineServeTableRow(showDivider = index < plugins.lastIndex) {
+                    BlockForgeTableRow(showDivider = index < plugins.lastIndex) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -663,7 +663,7 @@ fun PluginsTab(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                MineServeTableMonoText(
+                                BlockForgeTableMonoText(
                                     text = "${p.fileName} - ${p.formattedSize}",
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -692,13 +692,13 @@ fun PluginsTab(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun PluginsTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         PluginsTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
-            plugins = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.samplePlugins,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
+            plugins = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.samplePlugins,
             onTogglePlugin = {},
             onDeletePlugin = {},
             onInstallPluginOrMod = { _, _, _, _ -> },

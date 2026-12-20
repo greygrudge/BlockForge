@@ -55,9 +55,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.model.WebMapPluginType
@@ -84,8 +84,8 @@ fun LiveMapTab(
 ) {
     val context = LocalContext.current
     val isInspection = LocalInspectionMode.current
-    val extColors = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extColors = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var mapState by remember { mutableStateOf(onGetWebMapState()) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
@@ -298,7 +298,7 @@ fun LiveMapTab(
                                 .padding(24.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+                            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -388,7 +388,7 @@ fun LiveMapTab(
                         }
 
                         if (webViewError != null) {
-                            MineServeCard(
+                            BlockForgeCard(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 modifier = Modifier
                                     .align(Alignment.Center)
@@ -487,14 +487,14 @@ fun LiveMapTab(
     }
 }
 
-@io.github.greygrudge.blockforge.ui.preview.MineServeTabPreviews
+@io.github.greygrudge.blockforge.ui.preview.BlockForgeTabPreviews
 @Composable
 private fun LiveMapTabPreview() {
-    io.github.greygrudge.blockforge.ui.preview.MineServePreviewContainer {
+    io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewContainer {
         LiveMapTab(
-            server = io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.runningPaperServer,
+            server = io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.runningPaperServer,
             status = ServerStatus.RUNNING,
-            onGetWebMapState = { io.github.greygrudge.blockforge.ui.preview.MineServePreviewFixtures.sampleWebMapStateRunning },
+            onGetWebMapState = { io.github.greygrudge.blockforge.ui.preview.BlockForgePreviewFixtures.sampleWebMapStateRunning },
             onSetWebMapPort = {},
             onInstallWebMapPlugin = { _, _ -> },
             onUninstallWebMapPlugin = { true },

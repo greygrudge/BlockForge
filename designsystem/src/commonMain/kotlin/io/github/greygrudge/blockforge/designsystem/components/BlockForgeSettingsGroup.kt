@@ -39,14 +39,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 /**
  * Groups related preference rows inside a borderless surfaceContainer card (16dp radius)
  * preceded by a labelLarge section header in primary.
  */
 @Composable
-fun MineServeSettingsGroup(
+fun BlockForgeSettingsGroup(
     title: String,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
@@ -62,7 +62,7 @@ fun MineServeSettingsGroup(
             color = colorScheme.primary,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
-        MineServeCard(
+        BlockForgeCard(
             modifier = Modifier.fillMaxWidth(),
             shape = ShapeDefaults.Large,
             containerColor = colorScheme.surfaceContainer,
@@ -76,7 +76,7 @@ fun MineServeSettingsGroup(
  * Clickable navigation / action preference row built on Material 3 ListItem.
  */
 @Composable
-fun MineServePreferenceRow(
+fun BlockForgePreferenceRow(
     title: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -131,7 +131,7 @@ fun MineServePreferenceRow(
  * Toggle preference row with high-contrast Material 3 Switch.
  */
 @Composable
-fun MineServePreferenceRow(
+fun BlockForgePreferenceRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
@@ -194,7 +194,7 @@ fun MineServePreferenceRow(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MineServePreferenceRow(
+fun BlockForgePreferenceRow(
     title: String,
     selectedOption: String,
     options: List<String>,
@@ -295,7 +295,7 @@ fun MineServePreferenceRow(
  * Slider preference row with JetBrains Mono value readout.
  */
 @Composable
-fun MineServePreferenceRow(
+fun BlockForgePreferenceRow(
     title: String,
     value: Float,
     onValueChange: (Float) -> Unit,
@@ -309,7 +309,7 @@ fun MineServePreferenceRow(
     onValueChangeFinished: (() -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     Column(
         modifier = modifier

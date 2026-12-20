@@ -59,14 +59,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.auth.AuditLogCsvExporter
 import io.github.greygrudge.blockforge.auth.UserRole
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.desktop.ui.tabs.pickDesktopSaveFileAsync
@@ -79,7 +79,7 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US) }
     val scope = rememberCoroutineScope()
 
@@ -100,7 +100,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
     var resetPasswordVisible by remember { mutableStateOf(false) }
 
     pendingPasswordUser?.let { (id, uname) ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = {
                 pendingPasswordUser = null
                 resetPasswordInput = ""
@@ -138,7 +138,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant
                 )
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = resetPasswordInput,
                     onValueChange = { resetPasswordInput = it },
                     placeholder = "New password (min 6 chars)",
@@ -162,7 +162,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
     }
 
     pendingDeleteUserId?.let { (id, uname) ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingDeleteUserId = null },
             title = "Remove User $uname?",
             confirmLabel = "Remove",
@@ -227,7 +227,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
         Spacer(modifier = Modifier.height(14.dp))
 
         if (activeTab == 0) {
-            MineServeCard(
+            BlockForgeCard(
                 containerColor = colorScheme.surfaceContainer,
                 shape = ShapeDefaults.Large,
                 contentPadding = PaddingValues(14.dp),
@@ -239,13 +239,13 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = newUsername,
                             onValueChange = { newUsername = it },
                             placeholder = "Username",
                             modifier = Modifier.weight(1f)
                         )
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = newPassword,
                             onValueChange = { newPassword = it },
                             placeholder = "Password (min 6 chars)",
@@ -384,7 +384,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            MineServeTableContainer(modifier = Modifier.fillMaxSize()) {
+            BlockForgeTableContainer(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(users, key = { it.id }) { u ->
                         val scopeText = if (u.role == UserRole.OWNER || !u.restrictServers) {
@@ -393,7 +393,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
                             val names = allServers.filter { u.allowedServerIds.contains(it.id) }.map { it.name }
                             if (names.isEmpty()) "Restricted (0 servers)" else "Restricted: ${names.joinToString(", ")}"
                         }
-                        MineServeTableRow(
+                        BlockForgeTableRow(
                             showDivider = u != users.last(),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                         ) {
@@ -472,7 +472,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MineServeCompactTextField(
+                BlockForgeCompactTextField(
                     value = auditQuery,
                     onValueChange = { auditQuery = it },
                     placeholder = "Filter audit events by user, action, target, or IP...",
@@ -484,7 +484,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
                         scope.launch {
                             val targetFile = pickDesktopSaveFileAsync(
                                 title = "Export Audit Log CSV",
-                                defaultFileName = "mineserve-audit-log-${System.currentTimeMillis()}.csv",
+                                defaultFileName = "blockforge-audit-log-${System.currentTimeMillis()}.csv",
                                 extensionSuffix = ".csv"
                             )
                             if (targetFile != null) {
@@ -510,17 +510,17 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
 
             if (filteredAudit.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    MineServeEmptyState(
+                    BlockForgeEmptyState(
                         icon = Icons.Rounded.LinearScale,
                         title = "No Audit Entries",
                         supportingText = "Panel login and action events will appear here."
                     )
                 }
             } else {
-                MineServeTableContainer(modifier = Modifier.fillMaxSize()) {
+                BlockForgeTableContainer(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         itemsIndexed(filteredAudit) { idx, entry ->
-                            MineServeTableRow(
+                            BlockForgeTableRow(
                                 showDivider = idx < filteredAudit.lastIndex,
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                             ) {
@@ -541,7 +541,7 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
                                             color = colorScheme.primary
                                         )
                                         if (entry.target.isNotBlank()) {
-                                            MineServeTableMonoText(
+                                            BlockForgeTableMonoText(
                                                 text = entry.target,
                                                 color = colorScheme.tertiary
                                             )
@@ -558,12 +558,12 @@ internal fun UsersAndAuditModal(viewModel: DesktopViewModel) {
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = dateFormat.format(Date(entry.timestamp)),
                                         color = colorScheme.onSurfaceVariant
                                     )
                                     if (entry.clientIp.isNotBlank()) {
-                                        MineServeTableMonoText(
+                                        BlockForgeTableMonoText(
                                             text = entry.clientIp,
                                             color = colorScheme.onSurfaceVariant
                                         )

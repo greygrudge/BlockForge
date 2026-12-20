@@ -44,16 +44,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.PlayerActionTarget
 
 @Composable
 fun ServerOfflineNotice() {
-    MineServeCard(
+    BlockForgeCard(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -94,7 +94,7 @@ fun PlayerQuickActionsSection(
     var showWhitelistConfirm by remember { mutableStateOf(false) }
     var showKickConfirm by remember { mutableStateOf(false) }
     var showBanConfirm by remember { mutableStateOf(false) }
-    val extColors = LocalMineServeColors.current
+    val extColors = LocalBlockForgeColors.current
 
     val presetBanReasons = remember {
         listOf(
@@ -106,7 +106,7 @@ fun PlayerQuickActionsSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Whitelist & OP Quick Toggles Card
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = stringResource(R.string.player_action_tab_actions),
@@ -183,7 +183,7 @@ fun PlayerQuickActionsSection(
 
         // Kick Section (if server is running)
         if (isServerRunning) {
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = stringResource(R.string.player_action_kick),
@@ -215,7 +215,7 @@ fun PlayerQuickActionsSection(
         }
 
         // Ban / Pardon Section
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = if (target.isBanned) {
@@ -297,7 +297,7 @@ fun PlayerQuickActionsSection(
 
     if (showWhitelistConfirm) {
         val adding = !target.isWhitelisted
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { showWhitelistConfirm = false },
             title = stringResource(
                 if (adding) R.string.player_action_add_whitelist else R.string.player_action_remove_whitelist
@@ -326,7 +326,7 @@ fun PlayerQuickActionsSection(
 
     if (showOpConfirm) {
         val granting = !target.isOp
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { showOpConfirm = false },
             title = stringResource(
                 if (granting) R.string.player_action_make_op else R.string.player_action_deop
@@ -355,7 +355,7 @@ fun PlayerQuickActionsSection(
 
     if (showKickConfirm) {
         val reason = kickReason.trim().ifBlank { "Kicked by an operator" }
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { showKickConfirm = false },
             title = "${stringResource(R.string.player_action_kick)} ${target.username}?",
             confirmLabel = stringResource(R.string.player_action_kick),
@@ -377,7 +377,7 @@ fun PlayerQuickActionsSection(
 
     if (showBanConfirm) {
         val reason = banReason.trim().ifBlank { "Banned by an operator" }
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { showBanConfirm = false },
             title = "${stringResource(R.string.player_action_ban)} ${target.username}?",
             confirmLabel = stringResource(R.string.player_action_ban),
@@ -427,7 +427,7 @@ fun PlayerGamemodeSection(
 
         for ((modeKey, info) in modes) {
             val (labelRes, icon) = info
-            MineServeCard(
+            BlockForgeCard(
                 onClick = {
                     onSendCommand("gamemode $modeKey $username")
                     onActionFeedback("Changed gamemode to $modeKey for $username")
@@ -456,7 +456,7 @@ fun PlayerGamemodeSection(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    MineServeTableMonoText(
+                    BlockForgeTableMonoText(
                         text = "/gamemode $modeKey",
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -485,7 +485,7 @@ fun PlayerTeleportSection(
     var targetTpPlayer by remember {
         mutableStateOf(allOnlinePlayers.firstOrNull { it != username } ?: "")
     }
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -512,7 +512,7 @@ fun PlayerTeleportSection(
         }
 
         // Teleport to Coordinates
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
                     text = stringResource(R.string.player_action_tp_coords),
@@ -575,7 +575,7 @@ fun PlayerTeleportSection(
         // Teleport to another online player
         val otherPlayers = allOnlinePlayers.filter { it != username }
         if (otherPlayers.isNotEmpty()) {
-            MineServeCard(modifier = Modifier.fillMaxWidth()) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = stringResource(R.string.player_action_tp_target),
@@ -643,7 +643,7 @@ fun PlayerGiveItemsSection(
 
     var itemId by remember { mutableStateOf("minecraft:diamond") }
     var itemAmount by remember { mutableIntStateOf(1) }
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val popularItems = remember {
         listOf(
@@ -696,7 +696,7 @@ fun PlayerGiveItemsSection(
             }
         }
 
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

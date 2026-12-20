@@ -54,23 +54,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.greygrudge.blockforge.api.GitHubUpdateChecker
 import io.github.greygrudge.blockforge.api.UpdateCheckResult
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
-import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.designsystem.theme.ThemeMode
 import io.github.greygrudge.blockforge.desktop.DesktopDiagnosticsManager
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
 import io.github.greygrudge.blockforge.desktop.DesktopSelfTestItem
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
-import io.github.greygrudge.blockforge.model.MineServeAboutData
-import io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -78,8 +78,8 @@ import java.io.File
 @Composable
 internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var activeSection by remember { mutableIntStateOf(0) } // 0: Appearance & Web Admin, 1: Java Runtimes, 2: Diagnostics & Logs, 3: Updates
     val uiScale by viewModel.uiScale.collectAsState()
@@ -101,10 +101,10 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
 
     var updateBusy by remember { mutableStateOf(false) }
     var updateHeadline by remember {
-        mutableStateOf("Installed Version: v${MineServeAboutData.APP_VERSION} (Synced across Android & Desktop)")
+        mutableStateOf("Installed Version: v${BlockForgeAboutData.APP_VERSION} (Synced across Android & Desktop)")
     }
     var updateBody by remember { mutableStateOf("") }
-    var updateUrl by remember { mutableStateOf(MineServeAboutData.GITHUB_RELEASES_URL) }
+    var updateUrl by remember { mutableStateOf(BlockForgeAboutData.GITHUB_RELEASES_URL) }
 
     DesktopM3ModalSurface(width = 880.dp, height = 660.dp) {
         Row(
@@ -119,7 +119,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "BlockForge v${MineServeAboutData.APP_VERSION} - ${DesktopHostTelemetry.getHostDisplayName()}",
+                    text = "BlockForge v${BlockForgeAboutData.APP_VERSION} - ${DesktopHostTelemetry.getHostDisplayName()}",
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant
                 )
@@ -184,7 +184,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     // Appearance & HiDPI Scaling
-                    MineServeSettingsGroup(title = "Appearance & Display") {
+                    BlockForgeSettingsGroup(title = "Appearance & Display") {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -197,7 +197,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                 Text("Color Scheme", style = MaterialTheme.typography.bodyLarge)
                             }
                             val themeOptions = listOf(
-                                ThemeMode.ObsidianDark to "Dark",
+                                ThemeMode.ForgeDark to "Dark",
                                 ThemeMode.SlateLight to "Light",
                                 ThemeMode.System to "System"
                             )
@@ -224,7 +224,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text("Desktop HiDPI UI Scale", style = MaterialTheme.typography.bodyLarge)
-                                MineServeTableMonoText(text = "${(uiScale * 100).toInt()}%", color = colorScheme.primary)
+                                BlockForgeTableMonoText(text = "${(uiScale * 100).toInt()}%", color = colorScheme.primary)
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 listOf(1.0f, 1.15f, 1.25f, 1.35f, 1.50f, 1.75f).forEach { preset ->
@@ -251,7 +251,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                     var serversDirInput by remember(currentServersDir) { mutableStateOf(currentServersDir) }
                     var runtimesDirInput by remember(currentRuntimesDir) { mutableStateOf(currentRuntimesDir) }
 
-                    MineServeSettingsGroup(title = "Host Directories") {
+                    BlockForgeSettingsGroup(title = "Host Directories") {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -261,7 +261,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.Bottom
                             ) {
-                                MineServeCompactTextField(
+                                BlockForgeCompactTextField(
                                     value = serversDirInput,
                                     onValueChange = { serversDirInput = it },
                                     label = "Servers Directory",
@@ -280,7 +280,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.Bottom
                             ) {
-                                MineServeCompactTextField(
+                                BlockForgeCompactTextField(
                                     value = runtimesDirInput,
                                     onValueChange = { runtimesDirInput = it },
                                     label = "Portable Java Runtimes Directory",
@@ -341,7 +341,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        MineServeTableMonoText(
+                        BlockForgeTableMonoText(
                             text = viewModel.paths.runtimesDir.absolutePath,
                             color = colorScheme.onSurfaceVariant
                         )
@@ -355,12 +355,12 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                         }
                     }
 
-                    MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
+                    BlockForgeTableContainer(modifier = Modifier.fillMaxWidth()) {
                         val majors = listOf(8, 17, 21, 25)
                         majors.forEachIndexed { idx, major ->
                             val resolved: File? = remember(major, javaRefreshTick) { viewModel.javaManager.getJavaBinary(major) }
                             val installed: Boolean = remember(major, javaRefreshTick) { viewModel.javaManager.isJavaInstalled(major) }
-                            MineServeTableRow(
+                            BlockForgeTableRow(
                                 showDivider = idx < majors.lastIndex,
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
                             ) {
@@ -371,7 +371,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                         fontWeight = FontWeight.SemiBold,
                                         color = colorScheme.onSurface
                                     )
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = if (installed && resolved != null) {
                                             resolved.absolutePath
                                         } else {
@@ -498,9 +498,9 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                     }
 
                     if (selfTestResults.isNotEmpty()) {
-                        MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
+                        BlockForgeTableContainer(modifier = Modifier.fillMaxWidth()) {
                             selfTestResults.forEachIndexed { idx, item ->
-                                MineServeTableRow(
+                                BlockForgeTableRow(
                                     showDivider = idx < selfTestResults.lastIndex,
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
@@ -511,7 +511,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                         color = if (item.passed) colorScheme.primary else extended.warning,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    MineServeTableMonoText(text = item.detail, color = colorScheme.onSurfaceVariant)
+                                    BlockForgeTableMonoText(text = item.detail, color = colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -553,7 +553,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    MineServeSettingsGroup(title = "Release Updates & Feature Guide") {
+                    BlockForgeSettingsGroup(title = "Release Updates & Feature Guide") {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -572,7 +572,7 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                         onClick = { viewModel.openWhatsNewGuide() },
                                         shape = ShapeDefaults.Small
                                     ) {
-                                        Text("What's New ${MineServeWhatsNewCatalog.CURRENT_DISPLAY_VERSION}")
+                                        Text("What's New ${BlockForgeWhatsNewCatalog.CURRENT_DISPLAY_VERSION}")
                                     }
                                     Button(
                                         onClick = {
@@ -580,9 +580,9 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                                             updateHeadline = "Checking GitHub Releases..."
                                             viewModel.scope.launch {
                                                 val checker = GitHubUpdateChecker()
-                                                when (val res = checker.checkLatestRelease(MineServeAboutData.APP_VERSION)) {
+                                                when (val res = checker.checkLatestRelease(BlockForgeAboutData.APP_VERSION)) {
                                                     is UpdateCheckResult.UpToDate -> {
-                                                        updateHeadline = "You are on the latest release (v${MineServeAboutData.APP_VERSION})."
+                                                        updateHeadline = "You are on the latest release (v${BlockForgeAboutData.APP_VERSION})."
                                                         updateBody = ""
                                                     }
                                                     is UpdateCheckResult.UpdateAvailable -> {
@@ -612,23 +612,23 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
                             }
                         }
                         HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                        MineServePreferenceRow(
+                        BlockForgePreferenceRow(
                             title = "What's New Release Guide",
                             subtitle = "Automatically display the What's New feature guide after major updates",
                             checked = showWhatsNewOnUpdate,
                             onCheckedChange = { viewModel.setShowWhatsNewOnUpdate(it) }
                         )
                         HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
-                        MineServePreferenceRow(
+                        BlockForgePreferenceRow(
                             title = "Check GitHub Updates on Startup",
-                            subtitle = "Automatically check GitHub Releases when MineServe launches",
+                            subtitle = "Automatically check GitHub Releases when BlockForge launches",
                             checked = autoCheckUpdates,
                             onCheckedChange = { viewModel.setAutoCheckUpdates(it) }
                         )
                     }
 
                     if (updateBody.isNotBlank()) {
-                        MineServeCard(
+                        BlockForgeCard(
                             containerColor = colorScheme.surfaceContainer,
                             modifier = Modifier.fillMaxSize()
                         ) {

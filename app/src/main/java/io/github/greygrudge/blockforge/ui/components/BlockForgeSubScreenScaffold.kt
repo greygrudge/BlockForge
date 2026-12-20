@@ -21,7 +21,7 @@ import io.github.greygrudge.blockforge.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MineServeSubScreenScaffold(
+fun BlockForgeSubScreenScaffold(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,

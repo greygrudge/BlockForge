@@ -47,7 +47,7 @@ class DesktopWebServerIntegrationTest {
 
     @Test
     fun `end-to-end webadmin routes, rbac, files, players, backups, share, crash, macros, and updates`() {
-        val tempRoot = Files.createTempDirectory("mineserve_web_e2e_").toFile()
+        val tempRoot = Files.createTempDirectory("blockforge_web_e2e_").toFile()
         val paths = DesktopDataPaths(tempRoot)
         val userRepo = UserRepository(paths.rootDir)
         userRepo.ensureDefaultOwner("admin", "OwnerPass123!")

@@ -35,9 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.WebMapPluginType
 import io.github.greygrudge.blockforge.model.determineJavaVersion
@@ -63,8 +63,8 @@ fun UpgradeVersionModal(
 ) {
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     var versionDropdownExpanded by remember { mutableStateOf(false) }
     val hasLiveMap = remember(server.id) {
@@ -75,7 +75,7 @@ fun UpgradeVersionModal(
         determineJavaVersion(selectedTargetVersion, server.type)
     }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = { if (!isUpgradingVersion) onDismiss() },
         title = stringResource(R.string.software_upgrade_dialog_title),
         confirmLabel = stringResource(R.string.software_btn_confirm_upgrade),

@@ -33,12 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
 import io.github.greygrudge.blockforge.model.BannedIpEntry
 import io.github.greygrudge.blockforge.model.BannedPlayerEntry
 import io.github.greygrudge.blockforge.model.OpEntry
@@ -48,7 +48,7 @@ import io.github.greygrudge.blockforge.ui.components.player.PlayerAvatar
 
 @Composable
 fun EmptyListCard(message: String) {
-    MineServeEmptyState(
+    BlockForgeEmptyState(
         icon = Icons.Rounded.GroupOff,
         title = message,
         supportingText = ""
@@ -87,13 +87,13 @@ fun OnlinePlayersSection(
     if (onlinePlayers.isEmpty()) {
         EmptyListCard(stringResource(R.string.players_online_empty))
     } else {
-        val extColors = LocalMineServeColors.current
-        MineServeTableContainer {
+        val extColors = LocalBlockForgeColors.current
+        BlockForgeTableContainer {
             onlinePlayers.forEachIndexed { index, player ->
                 val isOp = playerLists.ops.any { it.name.equals(player, ignoreCase = true) }
                 val isWhitelisted = playerLists.whitelist.any { it.name.equals(player, ignoreCase = true) }
 
-                MineServeTableRow(
+                BlockForgeTableRow(
                     showDivider = index < onlinePlayers.lastIndex,
                     onClick = { onPlayerClick(player) }
                 ) {
@@ -155,7 +155,7 @@ fun OnlinePlayersSection(
     }
 
     pendingKickPlayer?.let { player ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingKickPlayer = null },
             title = "${stringResource(R.string.players_kick)} $player?",
             confirmLabel = stringResource(R.string.players_kick),
@@ -218,9 +218,9 @@ fun WhitelistSection(
         if (whitelist.isEmpty()) {
             EmptyListCard(stringResource(R.string.players_whitelist_empty))
         } else {
-            MineServeTableContainer {
+            BlockForgeTableContainer {
                 whitelist.forEachIndexed { index, entry ->
-                    MineServeTableRow(
+                    BlockForgeTableRow(
                         showDivider = index < whitelist.lastIndex,
                         onClick = { onPlayerClick(entry) }
                     ) {
@@ -240,7 +240,7 @@ fun WhitelistSection(
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 if (entry.uuid.isNotBlank()) {
-                                    MineServeTableMonoText(
+                                    BlockForgeTableMonoText(
                                         text = entry.uuid.take(18) + "...",
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -271,7 +271,7 @@ fun WhitelistSection(
     }
 
     pendingRemove?.let { entry ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingRemove = null },
             title = "${stringResource(R.string.players_remove)} ${entry.name}?",
             confirmLabel = stringResource(R.string.players_remove),
@@ -299,7 +299,7 @@ fun OpsSection(
     onRemoveClick: (OpEntry) -> Unit
 ) {
     var pendingDeop by remember { mutableStateOf<OpEntry?>(null) }
-    val extColors = LocalMineServeColors.current
+    val extColors = LocalBlockForgeColors.current
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -335,9 +335,9 @@ fun OpsSection(
         if (ops.isEmpty()) {
             EmptyListCard(stringResource(R.string.players_ops_empty))
         } else {
-            MineServeTableContainer {
+            BlockForgeTableContainer {
                 ops.forEachIndexed { index, entry ->
-                    MineServeTableRow(
+                    BlockForgeTableRow(
                         showDivider = index < ops.lastIndex,
                         onClick = { onPlayerClick(entry) }
                     ) {
@@ -387,7 +387,7 @@ fun OpsSection(
     }
 
     pendingDeop?.let { entry ->
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { pendingDeop = null },
             title = "${stringResource(R.string.players_deop)} ${entry.name}?",
             confirmLabel = stringResource(R.string.players_deop),
@@ -448,9 +448,9 @@ fun BannedPlayersSection(
         if (bannedPlayers.isEmpty()) {
             EmptyListCard(stringResource(R.string.players_banned_players_empty))
         } else {
-            MineServeTableContainer {
+            BlockForgeTableContainer {
                 bannedPlayers.forEachIndexed { index, entry ->
-                    MineServeTableRow(
+                    BlockForgeTableRow(
                         showDivider = index < bannedPlayers.lastIndex,
                         onClick = { onPlayerClick(entry) }
                     ) {
@@ -542,9 +542,9 @@ fun BannedIpsSection(
         if (bannedIps.isEmpty()) {
             EmptyListCard(stringResource(R.string.players_banned_ips_empty))
         } else {
-            MineServeTableContainer {
+            BlockForgeTableContainer {
                 bannedIps.forEachIndexed { index, entry ->
-                    MineServeTableRow(
+                    BlockForgeTableRow(
                         showDivider = index < bannedIps.lastIndex
                     ) {
                         Row(
@@ -567,7 +567,7 @@ fun BannedIpsSection(
                                 }
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                MineServeTableMonoText(
+                                BlockForgeTableMonoText(
                                     text = entry.ip,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )

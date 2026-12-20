@@ -42,9 +42,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerBuildInfo
 import io.github.greygrudge.blockforge.model.ServerStatus
@@ -67,7 +67,7 @@ fun ServerSoftwareCard(
 ) {
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val scope = rememberCoroutineScope()
 
     var showUpdateModal by remember { mutableStateOf(false) }
@@ -93,7 +93,7 @@ fun ServerSoftwareCard(
     var showJavaVersionDialog by remember { mutableStateOf(false) }
     val isRunning = status == ServerStatus.RUNNING || status == ServerStatus.STARTING
 
-    MineServeCard(
+    BlockForgeCard(
         modifier = modifier.fillMaxWidth(),
         shape = ShapeDefaults.Large,
         containerColor = colorScheme.surfaceContainer,
@@ -345,7 +345,7 @@ fun ServerSoftwareCard(
 
     if (showJavaVersionDialog && onUpdateJavaVersion != null) {
         val supportedJavaVersions = listOf(8, 17, 21, 25)
-        MineServeDialog(
+        BlockForgeDialog(
             onDismissRequest = { showJavaVersionDialog = false },
             title = "Select Java Runtime",
             confirmLabel = "Done",

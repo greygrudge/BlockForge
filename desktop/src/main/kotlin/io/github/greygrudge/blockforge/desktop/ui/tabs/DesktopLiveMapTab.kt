@@ -57,11 +57,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeEmptyState
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeEmptyState
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.DimensionType
@@ -100,8 +100,8 @@ fun DesktopLiveMapTab(
     server: MinecraftServer
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val extended = LocalBlockForgeColors.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val installed by viewModel.squaremapInstalled.collectAsState()
     val port by viewModel.squaremapPort.collectAsState()
@@ -166,8 +166,8 @@ fun DesktopLiveMapTab(
                 var parsedWorlds: List<String>? = null
                 var reachable = false
                 runCatching {
-                    val req = MineServeHttpClient.newRequestBuilder("$localLoopbackUrl/tiles/settings.json").get().build()
-                    MineServeHttpClient.client.newCall(req).execute().use { resp ->
+                    val req = BlockForgeHttpClient.newRequestBuilder("$localLoopbackUrl/tiles/settings.json").get().build()
+                    BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
                         if (resp.isSuccessful) {
                             val json = JSONObject(resp.body.string().orEmpty())
                             val worldsArr = json.optJSONArray("worlds")
@@ -188,8 +188,8 @@ fun DesktopLiveMapTab(
                 var parsedPlayers: List<SquaremapPlayerMarker>? = null
                 if (reachable) {
                     runCatching {
-                        val pReq = MineServeHttpClient.newRequestBuilder("$localLoopbackUrl/tiles/$targetWorld/players.json").get().build()
-                        MineServeHttpClient.client.newCall(pReq).execute().use { resp ->
+                        val pReq = BlockForgeHttpClient.newRequestBuilder("$localLoopbackUrl/tiles/$targetWorld/players.json").get().build()
+                        BlockForgeHttpClient.client.newCall(pReq).execute().use { resp ->
                             if (resp.isSuccessful) {
                                 val json = JSONObject(resp.body.string().orEmpty())
                                 val pArr = json.optJSONArray("players")
@@ -243,8 +243,8 @@ fun DesktopLiveMapTab(
                     try {
                         val bitmap = withContext(Dispatchers.IO) {
                             val url = "$localLoopbackUrl/tiles/$selectedWorld/$squaremapZoom/${tx}_${tz}.png"
-                            val req = MineServeHttpClient.newRequestBuilder(url).get().build()
-                            MineServeHttpClient.client.newCall(req).execute().use { resp ->
+                            val req = BlockForgeHttpClient.newRequestBuilder(url).get().build()
+                            BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
                                 if (resp.isSuccessful) {
                                     val bytes = resp.body.bytes()
                                     if (bytes.isNotEmpty()) {
@@ -285,7 +285,7 @@ fun DesktopLiveMapTab(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Top Control Bar Card
-        MineServeCard(modifier = Modifier.fillMaxWidth()) {
+        BlockForgeCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -393,7 +393,7 @@ fun DesktopLiveMapTab(
 
         if (!installed && regionCells.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                MineServeEmptyState(
+                BlockForgeEmptyState(
                     icon = Icons.Rounded.Map,
                     title = "Live Map Not Configured",
                     supportingText = if (server.type.supportsPlugins || server.type.supportsMods) {
@@ -410,7 +410,7 @@ fun DesktopLiveMapTab(
                 )
             }
         } else {
-            MineServeCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            BlockForgeCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

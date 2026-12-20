@@ -44,9 +44,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.api.ModrinthProjectDetails
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeRichText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeRichText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.model.PluginModEntry
 import java.io.ByteArrayInputStream
 import java.net.HttpURLConnection
@@ -138,7 +138,7 @@ fun DesktopModrinthDetailsDialog(
     onDismiss: () -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val downloads = details?.downloads ?: item.downloads
     val followers = details?.followers ?: 0
     val statsParts = buildList {
@@ -147,7 +147,7 @@ fun DesktopModrinthDetailsDialog(
         if (followers > 0) add("${String.format(Locale.US, "%,d", followers)} followers")
     }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = details?.title?.ifBlank { item.name } ?: item.name,
         icon = Icons.Rounded.Extension,
@@ -236,7 +236,7 @@ fun DesktopModrinthDetailsDialog(
                         border = null,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        MineServeRichText(
+                        BlockForgeRichText(
                             rawText = bodyPreview,
                             onOpenUrl = onOpenUrl,
                             modifier = Modifier.padding(12.dp),

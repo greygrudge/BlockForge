@@ -15,7 +15,7 @@ All participants are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md
 
 ### Repository Layout
 - `:core` - Shared Kotlin models, API clients, networking helpers, Web Admin HTML/CSS/JS assets, and payload builders.
-- `:designsystem` - Compose Multiplatform Material Design 3 theme (`MineServeColors.kt`), typography, shapes, and shared UI components.
+- `:designsystem` - Compose Multiplatform Material Design 3 theme (`BlockForgeColors.kt`), typography, shapes, and shared UI components.
 - `:desktop` - Cross-platform desktop GUI (Compose Desktop) and Web-Only headless server daemon.
 - `:app` - Rootless Android app (PRoot + Ubuntu container runtime + Compose UI).
 

@@ -10,7 +10,7 @@ import java.net.ServerSocket
 
 enum class PortConflictKind {
     NONE,
-    MINESERVE_SERVER,
+    BLOCKFORGE_SERVER,
     EXTERNAL_PROCESS
 }
 
@@ -112,7 +112,7 @@ object PreFlightPortChecker {
                 serverName = server.name,
                 port = server.port,
                 isUdp = isUdp,
-                kind = PortConflictKind.MINESERVE_SERVER,
+                kind = PortConflictKind.BLOCKFORGE_SERVER,
                 conflictingServerId = peerConflict.id,
                 conflictingServerName = peerConflict.name,
                 conflictingServerStatus = peerStatus,

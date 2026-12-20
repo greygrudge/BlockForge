@@ -48,11 +48,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeQrCode
-import io.github.greygrudge.blockforge.designsystem.components.MineServeWarningBanner
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeQrCode
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeWarningBanner
 import io.github.greygrudge.blockforge.designsystem.components.NetworkAddressChip
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopPortForwardState
 import io.github.greygrudge.blockforge.desktop.DesktopTunnelState
 import io.github.greygrudge.blockforge.model.MinecraftServer
@@ -78,7 +78,7 @@ fun DesktopServerShareDialog(
     }
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val extended = LocalMineServeColors.current
+    val extended = LocalBlockForgeColors.current
     val supportsBedrock = server.type == ServerType.BEDROCK_BDS ||
         server.type == ServerType.BEDROCK_GEYSER ||
         localBedrockPort > 0
@@ -250,7 +250,7 @@ private fun PublicShareTab(
                 isPublic = true,
                 onCopy = onCopy,
                 warningBanner = {
-                    MineServeWarningBanner(
+                    BlockForgeWarningBanner(
                         message = "Anyone with this public address can connect. Keep whitelist or online-mode enabled.",
                         icon = Icons.Rounded.Warning
                     )
@@ -269,7 +269,7 @@ private fun PublicShareTab(
                 isPublic = true,
                 onCopy = onCopy,
                 warningBanner = {
-                    MineServeWarningBanner(
+                    BlockForgeWarningBanner(
                         message = "Anyone with this public address can connect. Keep whitelist or online-mode enabled.",
                         icon = Icons.Rounded.Warning
                     )
@@ -423,7 +423,7 @@ private fun ShareConnectionContent(
     warningBanner: (@Composable () -> Unit)? = null
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
     val isBedrockOnly = server.type == ServerType.BEDROCK_BDS
     val bedrockDeepLink = remember(server.name, host, bedrockPort, bedrockAvailable) {
         if (bedrockAvailable && bedrockPort > 0) {
@@ -458,7 +458,7 @@ private fun ShareConnectionContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (qrMatrix != null) {
-            MineServeQrCode(
+            BlockForgeQrCode(
                 width = qrMatrix.width,
                 height = qrMatrix.height,
                 modules = qrMatrix.modules,

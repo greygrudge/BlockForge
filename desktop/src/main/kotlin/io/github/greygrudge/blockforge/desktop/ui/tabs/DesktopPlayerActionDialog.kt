@@ -21,9 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 
 private enum class DesktopPlayerActionTab(val label: String) {
     GAMEMODE("Gamemode"),
@@ -55,7 +55,7 @@ fun DesktopPlayerActionDialog(
         onlinePlayers.filter { !it.equals(playerName, ignoreCase = true) }
     }
 
-    MineServeDialog(
+    BlockForgeDialog(
         onDismissRequest = onDismiss,
         title = "Manage $playerName",
         confirmLabel = "Done",
@@ -117,29 +117,29 @@ fun DesktopPlayerActionDialog(
                             }
                         }
                     }
-                    val monoFont = LocalMineServeMonoFontFamily.current
-                    MineServeCompactTextField(
+                    val monoFont = LocalBlockForgeMonoFontFamily.current
+                    BlockForgeCompactTextField(
                         value = tpTarget,
                         onValueChange = { tpTarget = it },
                         label = "Target Player (optional)",
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = tpX,
                             onValueChange = { tpX = it },
                             label = "X",
                             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                             modifier = Modifier.weight(1f)
                         )
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = tpY,
                             onValueChange = { tpY = it },
                             label = "Y",
                             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                             modifier = Modifier.weight(1f)
                         )
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = tpZ,
                             onValueChange = { tpZ = it },
                             label = "Z",
@@ -179,16 +179,16 @@ fun DesktopPlayerActionDialog(
                             )
                         }
                     }
-                    val monoFont = LocalMineServeMonoFontFamily.current
+                    val monoFont = LocalBlockForgeMonoFontFamily.current
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = itemInput,
                             onValueChange = { itemInput = it },
                             label = "Item ID",
                             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                             modifier = Modifier.weight(1f)
                         )
-                        MineServeCompactTextField(
+                        BlockForgeCompactTextField(
                             value = amountInput,
                             onValueChange = { amountInput = it.filter { ch -> ch.isDigit() } },
                             label = "Qty",
@@ -208,7 +208,7 @@ fun DesktopPlayerActionDialog(
                     }
                 }
                 DesktopPlayerActionTab.MODERATION -> {
-                    MineServeCompactTextField(
+                    BlockForgeCompactTextField(
                         value = modReason,
                         onValueChange = { modReason = it },
                         label = "Reason (optional)",

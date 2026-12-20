@@ -1,4 +1,4 @@
-# Proguard / R8 rules for MineServe
+# Proguard / R8 rules for BlockForge
 
 # Preserve JNI boundary methods and classes
 -keepclasseswithmembernames class * {

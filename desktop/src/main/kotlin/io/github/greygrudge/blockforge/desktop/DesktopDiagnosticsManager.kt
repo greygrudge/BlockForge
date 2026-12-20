@@ -1,9 +1,9 @@
 package io.github.greygrudge.blockforge.desktop
 
-import io.github.greygrudge.blockforge.api.MineServeHttpClient
+import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
 import io.github.greygrudge.blockforge.core.CoreLog
-import io.github.greygrudge.blockforge.model.MineServeAboutData
-import io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog
+import io.github.greygrudge.blockforge.model.BlockForgeAboutData
+import io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -35,7 +35,7 @@ object DesktopDiagnosticsManager {
         val sb = StringBuilder()
 
         sb.appendLine("=== BlockForge ${DesktopPlatform.shortName} Engine Logs ($mode) ===")
-        sb.appendLine("Version: v${MineServeAboutData.APP_VERSION}")
+        sb.appendLine("Version: v${BlockForgeAboutData.APP_VERSION}")
         sb.appendLine("Host: ${DesktopHostTelemetry.getHostDisplayName()}")
         sb.appendLine("------------------------------------------------------------")
         sb.appendLine(CoreLog.getCapturedLogs(errorsOnly = errorsOnly, limit = 600))
@@ -136,7 +136,7 @@ object DesktopDiagnosticsManager {
         val logs = captureLogs(filterMode, serverRepository, processManager)
         val checks = runNetworkSelfTest()
         val mem = DesktopHostTelemetry.getMemoryInfo()
-        val outZip = File(paths.tmpDir, "mineserve-${DesktopPlatform.platformKey}-diagnostics-${System.currentTimeMillis()}.zip")
+        val outZip = File(paths.tmpDir, "blockforge-${DesktopPlatform.platformKey}-diagnostics-${System.currentTimeMillis()}.zip")
 
         ZipOutputStream(BufferedOutputStream(FileOutputStream(outZip))).use { zos ->
             fun writeEntry(name: String, content: String) {
@@ -147,7 +147,7 @@ object DesktopDiagnosticsManager {
 
             val sysSummary = buildString {
                 appendLine("BlockForge ${DesktopPlatform.shortName} Diagnostic Bundle")
-                appendLine("Version: v${MineServeAboutData.APP_VERSION}")
+                appendLine("Version: v${BlockForgeAboutData.APP_VERSION}")
                 appendLine("Host OS: ${DesktopHostTelemetry.getHostDisplayName()}")
                 appendLine("Java Runtime: ${System.getProperty("java.version")} (${System.getProperty("java.vendor")})")
                 appendLine("Host Memory: ${mem.totalMb} MB total (${mem.availableMb} MB available)")
@@ -160,7 +160,7 @@ object DesktopDiagnosticsManager {
                 "[${if (c.passed) "PASS" else "WARN"}] ${c.name}: ${c.detail}"
             }
             writeEntry("network_selftest.txt", selfTestReport)
-            writeEntry("mineserve_logs.txt", logs)
+            writeEntry("blockforge_logs.txt", logs)
         }
         outZip
     }
@@ -192,12 +192,12 @@ object DesktopDiagnosticsManager {
         return readDesktopUiJson(paths).optString("lastSeenWhatsNewVersion", "")
     }
 
-    fun markWhatsNewSeen(paths: DesktopDataPaths, majorVersion: String = MineServeWhatsNewCatalog.CURRENT_MAJOR_VERSION) {
+    fun markWhatsNewSeen(paths: DesktopDataPaths, majorVersion: String = BlockForgeWhatsNewCatalog.CURRENT_MAJOR_VERSION) {
         writeDesktopUiJson(paths) { it.put("lastSeenWhatsNewVersion", majorVersion) }
     }
 
     fun shouldAutoShowWhatsNew(paths: DesktopDataPaths, hasExistingServers: Boolean): Boolean {
-        val major = MineServeWhatsNewCatalog.CURRENT_MAJOR_VERSION
+        val major = BlockForgeWhatsNewCatalog.CURRENT_MAJOR_VERSION
         if (!hasExistingServers) {
             // Brand-new installation: mark current major release seen so it doesn't pop up
             if (getLastSeenWhatsNewVersion(paths) != major) {

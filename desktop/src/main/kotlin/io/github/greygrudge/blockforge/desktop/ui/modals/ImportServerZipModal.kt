@@ -36,10 +36,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
-import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
-import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
-import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
 import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
 import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
@@ -53,7 +53,7 @@ import java.io.File
 @Composable
 internal fun ImportServerZipModal(viewModel: DesktopViewModel) {
     val colorScheme = MaterialTheme.colorScheme
-    val monoFont = LocalMineServeMonoFontFamily.current
+    val monoFont = LocalBlockForgeMonoFontFamily.current
 
     val hostMem = remember { DesktopHostTelemetry.getMemoryInfo() }
     val scope = rememberCoroutineScope()
@@ -93,7 +93,7 @@ internal fun ImportServerZipModal(viewModel: DesktopViewModel) {
         }
         Spacer(modifier = Modifier.height(12.dp))
 
-        MineServeCard(
+        BlockForgeCard(
             containerColor = colorScheme.surfaceContainer,
             shape = ShapeDefaults.Medium,
             contentPadding = PaddingValues(12.dp),
@@ -123,7 +123,7 @@ internal fun ImportServerZipModal(viewModel: DesktopViewModel) {
                             overflow = TextOverflow.Ellipsis
                         )
                         if (pickedZip != null) {
-                            MineServeTableMonoText(
+                            BlockForgeTableMonoText(
                                 text = "Validated archive - ${FileStorageUtils.formatBytes(pickedZip!!.length())}",
                                 color = colorScheme.primary
                             )
@@ -190,20 +190,20 @@ internal fun ImportServerZipModal(viewModel: DesktopViewModel) {
 
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            MineServeCompactTextField(
+            BlockForgeCompactTextField(
                 value = name,
                 onValueChange = { name = it },
                 label = "Server Name",
                 modifier = Modifier.weight(1f)
             )
-            MineServeCompactTextField(
+            BlockForgeCompactTextField(
                 value = version,
                 onValueChange = { version = it },
                 label = "Minecraft Version",
                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
                 modifier = Modifier.width(150.dp)
             )
-            MineServeCompactTextField(
+            BlockForgeCompactTextField(
                 value = portText,
                 onValueChange = { portText = it },
                 label = "Port",
@@ -215,7 +215,7 @@ internal fun ImportServerZipModal(viewModel: DesktopViewModel) {
         Spacer(modifier = Modifier.height(12.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Allocated Memory", style = MaterialTheme.typography.bodyMedium)
-            MineServeTableMonoText(text = "$ramMb MB", color = colorScheme.primary)
+            BlockForgeTableMonoText(text = "$ramMb MB", color = colorScheme.primary)
         }
         Slider(
             value = ramMb.toFloat(),
@@ -243,7 +243,7 @@ internal fun ImportServerZipModal(viewModel: DesktopViewModel) {
                                 version = version.trim(),
                                 port = resolvedPort,
                                 ramMb = ramMb,
-                                motd = "Imported MineServe Server",
+                                motd = "Imported BlockForge Server",
                                 jarFileName = initialJar,
                                 eulaAccepted = true
                             )

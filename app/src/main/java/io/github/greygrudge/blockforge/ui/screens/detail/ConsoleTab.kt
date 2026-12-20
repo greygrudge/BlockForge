@@ -22,9 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.designsystem.components.ConsoleTerminalPane
-import io.github.greygrudge.blockforge.designsystem.components.MineServeMacroBar
-import io.github.greygrudge.blockforge.designsystem.components.MineServeMacroEditorDialog
-import io.github.greygrudge.blockforge.designsystem.components.MineServeMacroUiItem
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeMacroBar
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeMacroEditorDialog
+import io.github.greygrudge.blockforge.designsystem.components.BlockForgeMacroUiItem
 import io.github.greygrudge.blockforge.engine.TerminalEmulator
 import io.github.greygrudge.blockforge.model.ConsoleMacro
 import io.github.greygrudge.blockforge.repository.ConsolePreferences
@@ -42,7 +42,7 @@ fun ConsoleTab(
     val context = LocalContext.current
     val colorScheme = MaterialTheme.colorScheme
     val uiPrefs = remember(context) {
-        context.getSharedPreferences("mineserve_ui_prefs", Context.MODE_PRIVATE)
+        context.getSharedPreferences("blockforge_ui_prefs", Context.MODE_PRIVATE)
     }
     val keepScreenAwake = remember { uiPrefs.getBoolean("keep_screen_awake", true) }
     val view = LocalView.current
@@ -69,8 +69,8 @@ fun ConsoleTab(
     }
 
     if (showMacroEditor) {
-        MineServeMacroEditorDialog(
-            macros = macros.map { MineServeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
+        BlockForgeMacroEditorDialog(
+            macros = macros.map { BlockForgeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
             onSave = { updated ->
                 val domainMacros = updated.map { ConsoleMacro(it.id, it.label, it.command, it.autoExecute) }
                 macros = domainMacros
@@ -104,10 +104,10 @@ fun ConsoleTab(
             },
             commandPlaceholder = stringResource(R.string.console_input_placeholder),
             macroBarContent = {
-                MineServeMacroBar(
-                    macros = macros.map { MineServeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
+                BlockForgeMacroBar(
+                    macros = macros.map { BlockForgeMacroUiItem(it.id, it.label, it.command, it.autoExecute) },
                     onMacroClick = { clicked ->
-                        val macro = macros.firstOrNull { it.id == clicked.id } ?: return@MineServeMacroBar
+                        val macro = macros.firstOrNull { it.id == clicked.id } ?: return@BlockForgeMacroBar
                         if (macro.autoExecute) {
                             onSendCommand(macro.command)
                             consolePrefs.addCommandToHistory(macro.command)
