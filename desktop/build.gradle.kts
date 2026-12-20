@@ -15,7 +15,7 @@ val appVersionName = Regex("""versionName\s*=\s*"([^"]+)"""")
     .find(rootProject.file("app/build.gradle.kts").readText())
     ?.groupValues
     ?.getOrNull(1)
-    ?: "1.8.1"
+    ?: "1.0.0"
 
 val hostOsName = System.getProperty("os.name").lowercase()
 val isMacOs = hostOsName.contains("mac") || hostOsName.contains("darwin")
@@ -23,34 +23,34 @@ val isWindows = hostOsName.contains("win")
 
 compose.desktop {
     application {
-        mainClass = "com.devwithzachary.mineserve.desktop.MainKt"
+        mainClass = "io.github.greygrudge.blockforge.desktop.MainKt"
         nativeDistributions {
             when {
                 isMacOs -> targetFormats(TargetFormat.Dmg)
                 isWindows -> targetFormats(TargetFormat.Msi, TargetFormat.Exe)
                 else -> targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             }
-            packageName = if (isMacOs || isWindows) "MineServe" else "mineserve"
+            packageName = if (isMacOs || isWindows) "BlockForge" else "blockforge"
             val numericPackageVersion = appVersionName.substringBefore("-").ifBlank { "1.0.0" }
             packageVersion = numericPackageVersion
-            description = "MineServe - Cross-Platform Minecraft Server Manager"
-            vendor = "DevWithZachary"
+            description = "BlockForge - Cross-Platform Minecraft Server Manager"
+            vendor = "greygrudge"
             modules("java.instrument", "java.management", "java.naming", "java.prefs", "java.security.jgss", "jdk.management", "jdk.unsupported")
             linux {
                 iconFile.set(rootProject.file("designsystem/src/commonMain/composeResources/drawable/brand_icon_512.png"))
             }
             macOS {
-                bundleID = "com.devwithzachary.mineserve"
-                dockName = "MineServe"
-                iconFile.set(rootProject.file("packaging/macos/mineserve.icns"))
+                bundleID = "io.github.greygrudge.blockforge"
+                dockName = "BlockForge"
+                iconFile.set(rootProject.file("packaging/macos/blockforge.icns"))
             }
             windows {
-                menuGroup = "MineServe"
+                menuGroup = "BlockForge"
                 shortcut = true
                 dirChooser = true
                 perUserInstall = true
-                upgradeUuid = "7e53f74b-2d49-4f7c-8a45-4c8d1f61b901"
-                iconFile.set(rootProject.file("packaging/windows/mineserve.ico"))
+                upgradeUuid = "c7d41a8e-6f3b-4920-9b5a-3e84f2c7d915"
+                iconFile.set(rootProject.file("packaging/windows/blockforge.ico"))
             }
         }
     }
@@ -87,10 +87,10 @@ abstract class InstallDesktopDistTask : DefaultTask() {
             set -e
             SCRIPT_PATH="${'$'}(readlink -f "${'$'}0" 2>/dev/null || realpath "${'$'}0" 2>/dev/null || printf '%s' "${'$'}0")"
             APP_HOME="${'$'}(cd "${'$'}(dirname "${'$'}SCRIPT_PATH")/.." && pwd)"
-            exec java -cp "${'$'}APP_HOME/lib/*" com.devwithzachary.mineserve.desktop.MainKt "${'$'}@"
+            exec java -cp "${'$'}APP_HOME/lib/*" io.github.greygrudge.blockforge.desktop.MainKt "${'$'}@"
         """.trimIndent() + "\n"
 
-        listOf("desktop", "mineserve").forEach { name ->
+        listOf("desktop", "blockforge").forEach { name ->
             val bin = File(binDir, name)
             bin.writeText(script)
             bin.setExecutable(true, false)
@@ -100,9 +100,9 @@ abstract class InstallDesktopDistTask : DefaultTask() {
             @echo off
             setlocal
             set "APP_HOME=%~dp0.."
-            java -cp "%APP_HOME%\lib\*" com.devwithzachary.mineserve.desktop.MainKt %*
+            java -cp "%APP_HOME%\lib\*" io.github.greygrudge.blockforge.desktop.MainKt %*
         """.trimIndent().replace("\n", "\r\n") + "\r\n"
-        File(binDir, "mineserve.bat").writeText(batScript)
+        File(binDir, "blockforge.bat").writeText(batScript)
     }
 }
 

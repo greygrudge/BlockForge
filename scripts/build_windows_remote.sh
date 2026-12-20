@@ -10,27 +10,27 @@ if [[ -f "$ENV_FILE" ]]; then
   source "$ENV_FILE"
 fi
 
-WIN_SSH_HOST="${WIN_SSH_HOST:-mineserve@127.0.0.1}"
+WIN_SSH_HOST="${WIN_SSH_HOST:-blockforge@127.0.0.1}"
 WIN_SSH_PORT="${WIN_SSH_PORT:-2222}"
-WIN_SSH_KEY="${WIN_SSH_KEY:-$HOME/.ssh/id_ed25519_mineserve}"
+WIN_SSH_KEY="${WIN_SSH_KEY:-$HOME/.ssh/id_ed25519_blockforge}"
 if [[ -z "${WIN_SSH_OPTS:-}" && -f "$WIN_SSH_KEY" ]]; then
   WIN_SSH_OPTS="-i $WIN_SSH_KEY -o IdentitiesOnly=yes"
 else
   WIN_SSH_OPTS="${WIN_SSH_OPTS:-}"
 fi
-WIN_SSH_MUX_OPTS="-o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o ControlPath=/tmp/mineserve-win-%r@%h:%p -o ControlPersist=10m"
+WIN_SSH_MUX_OPTS="-o StrictHostKeyChecking=accept-new -o ControlMaster=auto -o ControlPath=/tmp/blockforge-win-%r@%h:%p -o ControlPersist=10m"
 
 usage() {
   cat <<'EOF'
-MineServe Windows Remote Builder & Tester (Docker+KVM Windows 11 VM over SSH)
+BlockForge Windows Remote Builder & Tester (Docker+KVM Windows 11 VM over SSH)
 
 Usage:
   ./scripts/build_windows_remote.sh <command>
 
 Commands:
-  --setup-ssh  Install ~/.ssh/id_ed25519_mineserve.pub into the Windows VM (password: mineserve)
+  --setup-ssh  Install ~/.ssh/id_ed25519_blockforge.pub into the Windows VM (password: blockforge)
   --setup      Verify SSH, JDK 21, and WiX Toolset (or run oem/bootstrap.ps1)
-  --sync       Mirror \\host.lan\Data to C:\Build\MineServe inside the VM via robocopy
+  --sync       Mirror \\host.lan\Data to C:\Build\BlockForge inside the VM via robocopy
   --test       Sync and run :core:test + :desktop:test inside Windows 11
   --package    Sync, build .msi + .exe + portable .zip, and copy to dist-windows/ (or --out <dir>)
   --out <dir>  Override local output directory for --package (e.g. --out release)
@@ -77,7 +77,7 @@ cmd_setup_ssh() {
   chmod 700 "$HOME/.ssh"
   if [[ ! -f "$WIN_SSH_KEY" ]]; then
     echo "==> Generating Ed25519 SSH key at $WIN_SSH_KEY ..."
-    ssh-keygen -t ed25519 -N "" -C "mineserve-builder" -f "$WIN_SSH_KEY"
+    ssh-keygen -t ed25519 -N "" -C "blockforge-builder" -f "$WIN_SSH_KEY"
   fi
   local pubkey
   pubkey="$(tr -d '\r\n' < "${WIN_SSH_KEY}.pub")"
@@ -101,7 +101,7 @@ icacls.exe \$adminKeys /inheritance:r /grant '*S-1-5-32-544:F' /grant '*S-1-5-18
 Write-Host 'SSH public key installed!'
 EOF
 )"
-  echo "==> Installing public key on $WIN_SSH_HOST:$WIN_SSH_PORT (enter password 'mineserve' once)..."
+  echo "==> Installing public key on $WIN_SSH_HOST:$WIN_SSH_PORT (enter password 'blockforge' once)..."
   ssh -p "$WIN_SSH_PORT" -o StrictHostKeyChecking=accept-new -o PubkeyAuthentication=no "$WIN_SSH_HOST" \
     "powershell -NoProfile -NonInteractive -EncodedCommand $b64"
   echo "==> Verifying passwordless SSH..."
@@ -109,11 +109,11 @@ EOF
 }
 
 sync_win() {
-  echo "==> Syncing \\\\host.lan\\Data -> C:\\Build\\MineServe inside Windows VM ..."
+  echo "==> Syncing \\\\host.lan\\Data -> C:\\Build\\BlockForge inside Windows VM ..."
   run_win_ps <<'EOF'
 $ErrorActionPreference = 'Stop'
-New-Item -ItemType Directory -Force -Path 'C:\Build\MineServe' | Out-Null
-robocopy '\\host.lan\Data' 'C:\Build\MineServe' /MIR /XD .git .gradle build dist-macos dist-windows release /XF local.properties '*.keystore' '*.jks' /NFL /NDL /NJH /NJS /NC /NS
+New-Item -ItemType Directory -Force -Path 'C:\Build\BlockForge' | Out-Null
+robocopy '\\host.lan\Data' 'C:\Build\BlockForge' /MIR /XD .git .gradle build dist-macos dist-windows release /XF local.properties '*.keystore' '*.jks' /NFL /NDL /NJH /NJS /NC /NS
 if ($LASTEXITCODE -ge 8) { exit $LASTEXITCODE }
 exit 0
 EOF
@@ -150,7 +150,7 @@ cmd_test() {
   echo "==> Running unit tests inside Windows 11 ..."
   run_win_ps <<'EOF'
 $ErrorActionPreference = 'Stop'
-Set-Location 'C:\Build\MineServe'
+Set-Location 'C:\Build\BlockForge'
 .\gradlew.bat :core:test :desktop:test -PexcludeAndroid=true --no-daemon
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 EOF
@@ -163,7 +163,7 @@ cmd_package() {
   echo "==> Building Windows .msi, .exe, and portable .zip inside Windows 11 ..."
   run_win_ps <<EOF
 \$ErrorActionPreference = 'Stop'
-Set-Location 'C:\Build\MineServe'
+Set-Location 'C:\Build\BlockForge'
 .\gradlew.bat :desktop:packageMsi :desktop:packageExe :desktop:installDist -PexcludeAndroid=true --no-daemon
 if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
 \$verLine = Select-String -Path 'app\build.gradle.kts' -Pattern 'versionName\s*=\s*"([^"]+)"' | Select-Object -First 1
@@ -172,7 +172,7 @@ if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
 New-Item -ItemType Directory -Force -Path \$outDir | Out-Null
 Copy-Item -Force 'desktop\build\compose\binaries\main\msi\*.msi' \$outDir -ErrorAction SilentlyContinue
 Copy-Item -Force 'desktop\build\compose\binaries\main\exe\*.exe' \$outDir -ErrorAction SilentlyContinue
-\$zipPath = Join-Path \$outDir "MineServe-\$ver-windows-x64-portable.zip"
+\$zipPath = Join-Path \$outDir "BlockForge-\$ver-windows-x64-portable.zip"
 if (Test-Path \$zipPath) { Remove-Item -Force \$zipPath }
 Compress-Archive -Path 'desktop\build\install\desktop\*' -DestinationPath \$zipPath
 Get-ChildItem \$outDir
@@ -194,13 +194,13 @@ cmd_headless() {
   local body
   body="${WIN_PS_ENV_PREAMBLE}"'
 $ErrorActionPreference = "Stop"
-Set-Location "C:\Build\MineServe"
+Set-Location "C:\Build\BlockForge"
 .\gradlew.bat :desktop:installDist -PexcludeAndroid=true --no-daemon
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host ""
 Write-Host "==> Open http://127.0.0.1:18082 in your Linux browser!"
 Write-Host ""
-.\desktop\build\install\desktop\bin\mineserve.bat --headless --port 8080
+.\desktop\build\install\desktop\bin\blockforge.bat --headless --port 8080
 '
   local b64
   b64="$(printf '%s' "$body" | encode_ps)"
@@ -214,12 +214,12 @@ cmd_run() {
   echo "==> Building and launching native Windows GUI inside VM desktop session (view at http://127.0.0.1:8006) ..."
   run_win_ps <<'EOF'
 $ErrorActionPreference = 'Stop'
-Set-Location 'C:\Build\MineServe'
+Set-Location 'C:\Build\BlockForge'
 .\gradlew.bat :desktop:installDist -PexcludeAndroid=true --no-daemon
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-schtasks /Create /TN 'MineServeBetaGUI' /TR 'C:\Build\MineServe\desktop\build\install\desktop\bin\mineserve.bat' /SC ONCE /ST 00:00 /IT /F | Out-Null
-schtasks /Run /TN 'MineServeBetaGUI' | Out-Null
-Write-Host 'Launched MineServe GUI in interactive Windows desktop session!'
+schtasks /Create /TN 'BlockForgeBetaGUI' /TR 'C:\Build\BlockForge\desktop\build\install\desktop\bin\blockforge.bat' /SC ONCE /ST 00:00 /IT /F | Out-Null
+schtasks /Run /TN 'BlockForgeBetaGUI' | Out-Null
+Write-Host 'Launched BlockForge GUI in interactive Windows desktop session!'
 EOF
 }
 

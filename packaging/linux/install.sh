@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# MineServe Universal Linux 1-Line Installer
+# BlockForge Universal Linux 1-Line Installer
 # Usage:
-#   curl -fsSL https://mineserve.app/install.sh | bash
-#   curl -fsSL https://mineserve.app/install.sh | bash -s -- --headless
-#   curl -fsSL https://mineserve.app/install.sh | bash -s -- --user
-#   curl -fsSL https://mineserve.app/install.sh | bash -s -- --uninstall
+#   curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash -s -- --headless
+#   curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash -s -- --user
+#   curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash -s -- --uninstall
 
-REPO="devwithzachary/MineServe"
+REPO="greygrudge/BlockForge"
 GITHUB_API_LATEST="https://api.github.com/repos/${REPO}/releases/latest"
 GITHUB_DOWNLOAD_BASE="https://github.com/${REPO}/releases/download"
 
@@ -37,17 +37,17 @@ while [ $# -gt 0 ]; do
             ;;
         --help|-h)
             cat << 'EOF'
-MineServe Universal Linux Installer
+BlockForge Universal Linux Installer
 
 Usage:
-  curl -fsSL https://mineserve.app/install.sh | bash
-  curl -fsSL https://mineserve.app/install.sh | bash -s -- [options]
+  curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/greygrudge/BlockForge/main/packaging/linux/install.sh | bash -s -- [options]
 
 Options:
   --headless          Install and immediately enable/start the Web-Only systemd service (port 8080)
-  --user, --rootless  Install to ~/.local/opt/mineserve without sudo/root
+  --user, --rootless  Install to ~/.local/opt/blockforge without sudo/root
   --version <ver>     Install a specific release version (e.g. 1.8.0)
-  --uninstall         Remove MineServe binaries, desktop launcher, and systemd service (keeps server data)
+  --uninstall         Remove BlockForge binaries, desktop launcher, and systemd service (keeps server data)
   --help, -h          Show this help message
 EOF
             exit 0
@@ -59,7 +59,7 @@ EOF
 done
 
 echo "============================================================"
-echo "  MineServe for Linux - Universal Installer"
+echo "  BlockForge for Linux - Universal Installer"
 echo "============================================================"
 
 run_privileged() {
@@ -74,38 +74,38 @@ run_privileged() {
 }
 
 if [ "$MODE_UNINSTALL" -eq 1 ]; then
-    echo "Uninstalling MineServe (your server worlds in ~/.local/share/mineserve are preserved)..."
+    echo "Uninstalling BlockForge (your server worlds in ~/.local/share/blockforge are preserved)..."
     if [ "$MODE_USER" -eq 1 ]; then
         if command -v systemctl >/dev/null 2>&1; then
-            systemctl --user disable --now mineserve.service 2>/dev/null || true
+            systemctl --user disable --now blockforge.service 2>/dev/null || true
             systemctl --user daemon-reload 2>/dev/null || true
         fi
-        rm -rf "$HOME/.local/opt/mineserve" \
-               "$HOME/.local/bin/mineserve" \
-               "$HOME/.local/share/applications/mineserve.desktop" \
-               "$HOME/.local/share/icons/hicolor/256x256/apps/mineserve.png" \
-               "$HOME/.local/share/icons/hicolor/512x512/apps/mineserve.png" \
-               "$HOME/.config/systemd/user/mineserve.service"
+        rm -rf "$HOME/.local/opt/blockforge" \
+               "$HOME/.local/bin/blockforge" \
+               "$HOME/.local/share/applications/blockforge.desktop" \
+               "$HOME/.local/share/icons/hicolor/256x256/apps/blockforge.png" \
+               "$HOME/.local/share/icons/hicolor/512x512/apps/blockforge.png" \
+               "$HOME/.config/systemd/user/blockforge.service"
     else
-        run_privileged systemctl disable --now mineserve.service 2>/dev/null || true
-        if command -v pacman >/dev/null 2>&1 && pacman -Qi mineserve >/dev/null 2>&1; then
-            run_privileged pacman -R --noconfirm mineserve
-        elif command -v dpkg >/dev/null 2>&1 && dpkg -s mineserve >/dev/null 2>&1; then
-            run_privileged apt-get remove -y mineserve || run_privileged dpkg -r mineserve
+        run_privileged systemctl disable --now blockforge.service 2>/dev/null || true
+        if command -v pacman >/dev/null 2>&1 && pacman -Qi blockforge >/dev/null 2>&1; then
+            run_privileged pacman -R --noconfirm blockforge
+        elif command -v dpkg >/dev/null 2>&1 && dpkg -s blockforge >/dev/null 2>&1; then
+            run_privileged apt-get remove -y blockforge || run_privileged dpkg -r blockforge
         fi
-        run_privileged rm -rf /opt/mineserve \
-                              /usr/bin/mineserve \
-                              /usr/share/applications/mineserve.desktop \
-                              /usr/share/icons/hicolor/256x256/apps/mineserve.png \
-                              /usr/share/icons/hicolor/512x512/apps/mineserve.png \
-                              /usr/share/pixmaps/mineserve.png \
-                              /etc/systemd/system/mineserve.service \
-                              /lib/systemd/system/mineserve.service \
-                              /usr/lib/systemd/system/mineserve.service \
-                              /usr/lib/sysusers.d/mineserve.conf
+        run_privileged rm -rf /opt/blockforge \
+                              /usr/bin/blockforge \
+                              /usr/share/applications/blockforge.desktop \
+                              /usr/share/icons/hicolor/256x256/apps/blockforge.png \
+                              /usr/share/icons/hicolor/512x512/apps/blockforge.png \
+                              /usr/share/pixmaps/blockforge.png \
+                              /etc/systemd/system/blockforge.service \
+                              /lib/systemd/system/blockforge.service \
+                              /usr/lib/systemd/system/blockforge.service \
+                              /usr/lib/sysusers.d/blockforge.conf
         run_privileged systemctl daemon-reload 2>/dev/null || true
     fi
-    echo "MineServe uninstalled."
+    echo "BlockForge uninstalled."
     exit 0
 fi
 
@@ -130,7 +130,7 @@ esac
 
 # 2. Resolve Release Version & Tag
 if [ -z "$TARGET_VERSION" ]; then
-    echo "-> Checking latest MineServe release on GitHub..."
+    echo "-> Checking latest BlockForge release on GitHub..."
     LATEST_JSON="$(curl -fsSL "$GITHUB_API_LATEST" 2>/dev/null || true)"
     RAW_TAG="$(printf '%s' "$LATEST_JSON" | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name"\s*:\s*"([^"]+)".*/\1/' || true)"
     if [ -z "$RAW_TAG" ]; then
@@ -163,15 +163,15 @@ download_release_asset() {
 }
 
 install_from_tarball() {
-    local tarball_url_name="MineServe-${TARGET_VERSION}-linux-${ARCH_LABEL}.tar.gz"
-    local fallback_name="MineServe-${TARGET_VERSION}-linux-portable-nojre.tar.gz"
-    local archive_file="$TMP_DIR/mineserve.tar.gz"
+    local tarball_url_name="BlockForge-${TARGET_VERSION}-linux-${ARCH_LABEL}.tar.gz"
+    local fallback_name="BlockForge-${TARGET_VERSION}-linux-portable-nojre.tar.gz"
+    local archive_file="$TMP_DIR/blockforge.tar.gz"
 
     echo "-> Downloading ${tarball_url_name}..."
     if ! download_release_asset "$tarball_url_name" "$archive_file"; then
         echo "-> Falling back to portable archive ${fallback_name}..."
         if ! download_release_asset "$fallback_name" "$archive_file"; then
-            echo "Error: Could not download MineServe v${TARGET_VERSION} from GitHub Releases."
+            echo "Error: Could not download BlockForge v${TARGET_VERSION} from GitHub Releases."
             exit 1
         fi
     fi
@@ -191,8 +191,8 @@ install_from_tarball() {
 if [ "$MODE_USER" -eq 1 ]; then
     install_from_tarball
 elif [ "$UNAME_ARCH" = "x86_64" ] && command -v dpkg >/dev/null 2>&1 && command -v apt-get >/dev/null 2>&1; then
-    DEB_NAME="MineServe-${TARGET_VERSION}-linux-${DEB_ARCH}.deb"
-    LEGACY_DEB_NAME="mineserve_${TARGET_VERSION}_${DEB_ARCH}.deb"
+    DEB_NAME="BlockForge-${TARGET_VERSION}-linux-${DEB_ARCH}.deb"
+    LEGACY_DEB_NAME="blockforge_${TARGET_VERSION}_${DEB_ARCH}.deb"
     DEB_FILE="$TMP_DIR/$DEB_NAME"
     echo "-> Detected Debian/Ubuntu system. Downloading ${DEB_NAME}..."
     if download_release_asset "$DEB_NAME" "$DEB_FILE" || download_release_asset "$LEGACY_DEB_NAME" "$DEB_FILE"; then
@@ -201,7 +201,7 @@ elif [ "$UNAME_ARCH" = "x86_64" ] && command -v dpkg >/dev/null 2>&1 && command 
         install_from_tarball
     fi
 elif [ "$UNAME_ARCH" = "x86_64" ] && command -v pacman >/dev/null 2>&1 && command -v java >/dev/null 2>&1; then
-    PKG_NAME="mineserve-${TARGET_VERSION}-1-${PACMAN_ARCH}.pkg.tar.zst"
+    PKG_NAME="blockforge-${TARGET_VERSION}-1-${PACMAN_ARCH}.pkg.tar.zst"
     PKG_FILE="$TMP_DIR/$PKG_NAME"
     echo "-> Detected Arch/CachyOS system. Downloading ${PKG_NAME}..."
     if download_release_asset "$PKG_NAME" "$PKG_FILE"; then
@@ -215,20 +215,20 @@ fi
 
 # 4. Optional Web-Only Service Activation
 if [ "$MODE_HEADLESS" -eq 1 ]; then
-    echo "-> Configuring MineServe Web-Only Admin service..."
+    echo "-> Configuring BlockForge Web-Only Admin service..."
     SERVICE_USER="${SUDO_USER:-$(whoami)}"
     SERVICE_HOME="$(eval echo "~$SERVICE_USER")"
-    DATA_DIR="${SERVICE_HOME}/.local/share/mineserve"
-    BIN_PATH="/usr/bin/mineserve"
+    DATA_DIR="${SERVICE_HOME}/.local/share/blockforge"
+    BIN_PATH="/usr/bin/blockforge"
     if [ "$MODE_USER" -eq 1 ]; then
-        BIN_PATH="$HOME/.local/bin/mineserve"
+        BIN_PATH="$HOME/.local/bin/blockforge"
     fi
 
     if [ "$MODE_USER" -eq 0 ] && command -v systemctl >/dev/null 2>&1; then
-        UNIT_FILE="$TMP_DIR/mineserve.service"
+        UNIT_FILE="$TMP_DIR/blockforge.service"
         cat > "$UNIT_FILE" << EOF
 [Unit]
-Description=MineServe Web-Only Minecraft Server Manager
+Description=BlockForge Web-Only Minecraft Server Manager
 After=network-online.target
 Wants=network-online.target
 
@@ -245,17 +245,17 @@ LimitNOFILE=65536
 [Install]
 WantedBy=multi-user.target
 EOF
-        run_privileged install -Dm644 "$UNIT_FILE" /etc/systemd/system/mineserve.service
+        run_privileged install -Dm644 "$UNIT_FILE" /etc/systemd/system/blockforge.service
         run_privileged systemctl daemon-reload
-        run_privileged systemctl enable --now mineserve.service
-        echo "-> Web-Only service started (systemctl status mineserve.service)"
-        echo "-> View initial 'admin' password with: journalctl -u mineserve.service -n 30"
-        echo "-> Or reset it anytime with: mineserve --reset-admin"
+        run_privileged systemctl enable --now blockforge.service
+        echo "-> Web-Only service started (systemctl status blockforge.service)"
+        echo "-> View initial 'admin' password with: journalctl -u blockforge.service -n 30"
+        echo "-> Or reset it anytime with: blockforge --reset-admin"
     elif [ "$MODE_USER" -eq 1 ] && command -v systemctl >/dev/null 2>&1; then
-        UNIT_FILE="$TMP_DIR/mineserve.service"
+        UNIT_FILE="$TMP_DIR/blockforge.service"
         cat > "$UNIT_FILE" << EOF
 [Unit]
-Description=MineServe Web-Only Minecraft Server Manager (User)
+Description=BlockForge Web-Only Minecraft Server Manager (User)
 After=network-online.target
 Wants=network-online.target
 
@@ -271,11 +271,11 @@ LimitNOFILE=65536
 [Install]
 WantedBy=default.target
 EOF
-        install -Dm644 "$UNIT_FILE" "$HOME/.config/systemd/user/mineserve.service"
+        install -Dm644 "$UNIT_FILE" "$HOME/.config/systemd/user/blockforge.service"
         systemctl --user daemon-reload
-        systemctl --user enable --now mineserve.service
-        echo "-> User Web-Only service started (systemctl --user status mineserve.service)"
-        echo "-> View initial 'admin' password with: journalctl --user -u mineserve.service -n 30"
+        systemctl --user enable --now blockforge.service
+        echo "-> User Web-Only service started (systemctl --user status blockforge.service)"
+        echo "-> View initial 'admin' password with: journalctl --user -u blockforge.service -n 30"
         echo "-> Or reset it anytime with: ${BIN_PATH} --reset-admin --data-dir ${DATA_DIR}"
     else
         echo "-> Warning: 'systemctl' is not available on this host; start Web-Only mode manually with '${BIN_PATH} --headless'."
@@ -285,9 +285,9 @@ fi
 LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || echo "127.0.0.1")"
 echo ""
 echo "============================================================"
-echo "  MineServe v${TARGET_VERSION} Installed Successfully!"
-echo "  - Launch Desktop GUI:  mineserve"
-echo "  - Launch Web-Only CLI: mineserve --headless"
-echo "  - Reset Admin Pass:    mineserve --reset-admin"
+echo "  BlockForge v${TARGET_VERSION} Installed Successfully!"
+echo "  - Launch Desktop GUI:  blockforge"
+echo "  - Launch Web-Only CLI: blockforge --headless"
+echo "  - Reset Admin Pass:    blockforge --reset-admin"
 echo "  - Web Admin Panel:     http://${LAN_IP:-127.0.0.1}:8080"
 echo "============================================================"

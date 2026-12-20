@@ -21,7 +21,7 @@ kotlin {
 
     if (!excludeAndroid) {
         (this as ExtensionAware).extensions.configure(KotlinMultiplatformAndroidLibraryTarget::class.java) {
-            namespace = "com.devwithzachary.mineserve.designsystem"
+            namespace = "io.github.greygrudge.blockforge.designsystem"
             compileSdk = 36
             minSdk = 23
             androidResources.enable = true
@@ -62,6 +62,6 @@ kotlin {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "com.devwithzachary.mineserve.designsystem.resources"
+    packageOfResClass = "io.github.greygrudge.blockforge.designsystem.resources"
     generateResClass = always
 }

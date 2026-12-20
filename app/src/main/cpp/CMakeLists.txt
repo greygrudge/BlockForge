@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 
-project("mineserve_pty")
+project("blockforge_pty")
 
 add_library(
     pty

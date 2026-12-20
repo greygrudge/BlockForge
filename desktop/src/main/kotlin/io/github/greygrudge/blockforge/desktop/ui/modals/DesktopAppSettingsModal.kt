@@ -1,0 +1,651 @@
+package io.github.greygrudge.blockforge.desktop.ui.modals
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.ShapeDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.greygrudge.blockforge.api.GitHubUpdateChecker
+import io.github.greygrudge.blockforge.api.UpdateCheckResult
+import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
+import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.MineServePreferenceRow
+import io.github.greygrudge.blockforge.designsystem.components.MineServeSettingsGroup
+import io.github.greygrudge.blockforge.designsystem.components.MineServeTableContainer
+import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.components.MineServeTableRow
+import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.designsystem.theme.ThemeMode
+import io.github.greygrudge.blockforge.desktop.DesktopDiagnosticsManager
+import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
+import io.github.greygrudge.blockforge.desktop.DesktopSelfTestItem
+import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
+import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
+import io.github.greygrudge.blockforge.model.MineServeAboutData
+import io.github.greygrudge.blockforge.model.MineServeWhatsNewCatalog
+import kotlinx.coroutines.launch
+import java.io.File
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
+    val colorScheme = MaterialTheme.colorScheme
+    val extended = LocalMineServeColors.current
+    val monoFont = LocalMineServeMonoFontFamily.current
+
+    var activeSection by remember { mutableIntStateOf(0) } // 0: Appearance & Web Admin, 1: Java Runtimes, 2: Diagnostics & Logs, 3: Updates
+    val uiScale by viewModel.uiScale.collectAsState()
+    val themeMode by viewModel.themeMode.collectAsState()
+    val lanIp = remember { DesktopHostTelemetry.getLocalIpAddress() ?: "127.0.0.1" }
+    val webPort = viewModel.webServer.actualPort
+
+    var installingMajor by remember { mutableStateOf<Int?>(null) }
+    var javaRefreshTick by remember { mutableIntStateOf(0) }
+
+    var logFilterMode by remember { mutableStateOf("BLOCKFORGE_TAGS") }
+    var capturedLogs by remember {
+        mutableStateOf(
+            DesktopDiagnosticsManager.captureLogs("BLOCKFORGE_TAGS", viewModel.serverRepository, viewModel.processManager)
+        )
+    }
+    var selfTestResults by remember { mutableStateOf<List<DesktopSelfTestItem>>(emptyList()) }
+    var selfTestBusy by remember { mutableStateOf(false) }
+
+    var updateBusy by remember { mutableStateOf(false) }
+    var updateHeadline by remember {
+        mutableStateOf("Installed Version: v${MineServeAboutData.APP_VERSION} (Synced across Android & Desktop)")
+    }
+    var updateBody by remember { mutableStateOf("") }
+    var updateUrl by remember { mutableStateOf(MineServeAboutData.GITHUB_RELEASES_URL) }
+
+    DesktopM3ModalSurface(width = 880.dp, height = 660.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(
+                    text = "App Settings & Host Diagnostics",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = "BlockForge v${MineServeAboutData.APP_VERSION} - ${DesktopHostTelemetry.getHostDisplayName()}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalButton(
+                    onClick = { viewModel.openModal(DesktopModal.ABOUT_CREDITS) },
+                    shape = ShapeDefaults.Medium
+                ) {
+                    Icon(Icons.Rounded.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("About & Credits")
+                }
+                IconButton(onClick = { viewModel.openModal(DesktopModal.NONE) }) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Close")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        val sectionTabs = listOf(
+            0 to "Appearance & Web",
+            1 to "Java Runtimes",
+            2 to "Diagnostics",
+            3 to "Updates"
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            sectionTabs.forEachIndexed { index, (idx, title) ->
+                SegmentedButton(
+                    selected = activeSection == idx,
+                    onClick = { activeSection = idx },
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = sectionTabs.size),
+                    colors = SegmentedButtonDefaults.colors(
+                        activeContainerColor = colorScheme.secondaryContainer,
+                        activeContentColor = colorScheme.onSecondaryContainer,
+                        inactiveContainerColor = colorScheme.surfaceContainer,
+                        inactiveContentColor = colorScheme.onSurfaceVariant,
+                        activeBorderColor = colorScheme.outlineVariant,
+                        inactiveBorderColor = colorScheme.outlineVariant
+                    )
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 6.dp)
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        when (activeSection) {
+            0 -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // Appearance & HiDPI Scaling
+                    MineServeSettingsGroup(title = "Appearance & Display") {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(Icons.Rounded.Palette, contentDescription = null, tint = colorScheme.primary, modifier = Modifier.size(20.dp))
+                                Text("Color Scheme", style = MaterialTheme.typography.bodyLarge)
+                            }
+                            val themeOptions = listOf(
+                                ThemeMode.ObsidianDark to "Dark",
+                                ThemeMode.SlateLight to "Light",
+                                ThemeMode.System to "System"
+                            )
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                themeOptions.forEachIndexed { index, (mode, label) ->
+                                    SegmentedButton(
+                                        selected = themeMode == mode,
+                                        onClick = { viewModel.setThemeMode(mode) },
+                                        shape = SegmentedButtonDefaults.itemShape(index = index, count = themeOptions.size)
+                                    ) {
+                                        Text(label, style = MaterialTheme.typography.labelMedium)
+                                    }
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text("Desktop HiDPI UI Scale", style = MaterialTheme.typography.bodyLarge)
+                                MineServeTableMonoText(text = "${(uiScale * 100).toInt()}%", color = colorScheme.primary)
+                            }
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(1.0f, 1.15f, 1.25f, 1.35f, 1.50f, 1.75f).forEach { preset ->
+                                    FilterChip(
+                                        selected = kotlin.math.abs(uiScale - preset) < 0.03f,
+                                        onClick = { viewModel.setUiScale(preset) },
+                                        label = { Text("${(preset * 100).toInt()}%", style = MaterialTheme.typography.labelMedium.copy(fontFamily = monoFont)) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = colorScheme.secondaryContainer,
+                                            selectedLabelColor = colorScheme.onSecondaryContainer,
+                                            containerColor = colorScheme.surfaceContainerHigh,
+                                            labelColor = colorScheme.onSurfaceVariant
+                                        ),
+                                        border = null
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Data Directories
+                    val currentServersDir by viewModel.serversDirPath.collectAsState()
+                    val currentRuntimesDir by viewModel.runtimesDirPath.collectAsState()
+                    var serversDirInput by remember(currentServersDir) { mutableStateOf(currentServersDir) }
+                    var runtimesDirInput by remember(currentRuntimesDir) { mutableStateOf(currentRuntimesDir) }
+
+                    MineServeSettingsGroup(title = "Host Directories") {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                MineServeCompactTextField(
+                                    value = serversDirInput,
+                                    onValueChange = { serversDirInput = it },
+                                    label = "Servers Directory",
+                                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = { viewModel.openInFileManager(viewModel.paths.serversDir) },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(Icons.Rounded.FolderOpen, contentDescription = "Open Servers Directory")
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                MineServeCompactTextField(
+                                    value = runtimesDirInput,
+                                    onValueChange = { runtimesDirInput = it },
+                                    label = "Portable Java Runtimes Directory",
+                                    textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                IconButton(
+                                    onClick = { viewModel.openInFileManager(viewModel.paths.runtimesDir) },
+                                    modifier = Modifier.size(40.dp)
+                                ) {
+                                    Icon(Icons.Rounded.FolderOpen, contentDescription = "Open Java Runtimes Directory")
+                                }
+                            }
+                            Text(
+                                text = "Existing server files and Java runtimes are not moved automatically when changing paths.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
+                            ) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        viewModel.updateHostDirectories("", "")
+                                    },
+                                    shape = ShapeDefaults.Medium
+                                ) {
+                                    Text("Reset Defaults")
+                                }
+                                Button(
+                                    onClick = {
+                                        viewModel.updateHostDirectories(serversDirInput, runtimesDirInput)
+                                    },
+                                    shape = ShapeDefaults.Medium
+                                ) {
+                                    Text("Save Directories")
+                                }
+                            }
+                        }
+                    }
+
+                    DesktopHeadlessSettingsSection(
+                        viewModel = viewModel,
+                        lanIp = lanIp,
+                        webPort = webPort
+                    )
+                }
+            }
+
+            1 -> {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        MineServeTableMonoText(
+                            text = viewModel.paths.runtimesDir.absolutePath,
+                            color = colorScheme.onSurfaceVariant
+                        )
+                        FilledTonalButton(
+                            onClick = { viewModel.openInFileManager(viewModel.paths.runtimesDir) },
+                            shape = ShapeDefaults.Small
+                        ) {
+                            Icon(Icons.Rounded.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Open Runtimes Folder")
+                        }
+                    }
+
+                    MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
+                        val majors = listOf(8, 17, 21, 25)
+                        majors.forEachIndexed { idx, major ->
+                            val resolved: File? = remember(major, javaRefreshTick) { viewModel.javaManager.getJavaBinary(major) }
+                            val installed: Boolean = remember(major, javaRefreshTick) { viewModel.javaManager.isJavaInstalled(major) }
+                            MineServeTableRow(
+                                showDivider = idx < majors.lastIndex,
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "OpenJDK $major LTS",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colorScheme.onSurface
+                                    )
+                                    MineServeTableMonoText(
+                                        text = if (installed && resolved != null) {
+                                            resolved.absolutePath
+                                        } else {
+                                            "Not installed (auto-provisions on server start)"
+                                        },
+                                        color = if (installed) colorScheme.primary else colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
+                                FilledTonalButton(
+                                    onClick = {
+                                        installingMajor = major
+                                        viewModel.scope.launch {
+                                            viewModel.javaManager.installJava(major) { msg: String ->
+                                                viewModel.showToast(msg)
+                                            }
+                                            installingMajor = null
+                                            javaRefreshTick++
+                                        }
+                                    },
+                                    enabled = installingMajor == null,
+                                    shape = ShapeDefaults.Small,
+                                    colors = ButtonDefaults.filledTonalButtonColors(
+                                        containerColor = if (installed) colorScheme.primaryContainer else colorScheme.secondaryContainer,
+                                        contentColor = if (installed) colorScheme.onPrimaryContainer else colorScheme.onSecondaryContainer
+                                    )
+                                ) {
+                                    Text(
+                                        text = when {
+                                            installingMajor == major -> "Downloading..."
+                                            installed -> "Installed"
+                                            else -> "Install OpenJDK $major"
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            2 -> {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(
+                                "BLOCKFORGE_TAGS" to "All Engine & Console Logs",
+                                "ERRORS_ONLY" to "Warnings & Errors Only"
+                            ).forEach { (mode, label) ->
+                                FilterChip(
+                                    selected = logFilterMode == mode,
+                                    onClick = {
+                                        logFilterMode = mode
+                                        capturedLogs = DesktopDiagnosticsManager.captureLogs(
+                                            mode,
+                                            viewModel.serverRepository,
+                                            viewModel.processManager
+                                        )
+                                    },
+                                    label = { Text(label) },
+                                    border = null
+                                )
+                            }
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            IconButton(
+                                onClick = {
+                                    capturedLogs = DesktopDiagnosticsManager.captureLogs(
+                                        logFilterMode,
+                                        viewModel.serverRepository,
+                                        viewModel.processManager
+                                    )
+                                    viewModel.showToast("Refreshed diagnostic logs")
+                                }
+                            ) {
+                                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh logs")
+                            }
+                            IconButton(
+                                onClick = { viewModel.copyToClipboard(capturedLogs, "Copied redacted diagnostic logs") }
+                            ) {
+                                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy logs")
+                            }
+                            FilledTonalButton(
+                                onClick = {
+                                    selfTestBusy = true
+                                    viewModel.scope.launch {
+                                        selfTestResults = DesktopDiagnosticsManager.runNetworkSelfTest()
+                                        selfTestBusy = false
+                                    }
+                                },
+                                enabled = !selfTestBusy,
+                                shape = ShapeDefaults.Small
+                            ) {
+                                Icon(Icons.Rounded.BugReport, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(if (selfTestBusy) "Testing..." else "Self-Test")
+                            }
+                            Button(
+                                onClick = {
+                                    viewModel.scope.launch {
+                                        val zip = DesktopDiagnosticsManager.exportDiagnosticZip(
+                                            paths = viewModel.paths,
+                                            filterMode = logFilterMode,
+                                            serverRepository = viewModel.serverRepository,
+                                            processManager = viewModel.processManager
+                                        )
+                                        viewModel.showToast("Saved ${zip.name}")
+                                        viewModel.openInFileManager(zip.parentFile ?: viewModel.paths.tmpDir)
+                                    }
+                                },
+                                shape = ShapeDefaults.Small
+                            ) {
+                                Text("Export .zip")
+                            }
+                        }
+                    }
+
+                    if (selfTestResults.isNotEmpty()) {
+                        MineServeTableContainer(modifier = Modifier.fillMaxWidth()) {
+                            selfTestResults.forEachIndexed { idx, item ->
+                                MineServeTableRow(
+                                    showDivider = idx < selfTestResults.lastIndex,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Text(
+                                        text = "${if (item.passed) "PASS" else "WARN"}  ${item.name}",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (item.passed) colorScheme.primary else extended.warning,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    MineServeTableMonoText(text = item.detail, color = colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = ShapeDefaults.Medium,
+                        color = extended.terminalSurface,
+                        contentColor = extended.terminalOnSurface,
+                        border = null,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        SelectionContainer {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    text = capturedLogs,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontFamily = monoFont,
+                                        fontSize = 11.sp,
+                                        lineHeight = 16.sp
+                                    ),
+                                    color = extended.terminalOnSurface
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            3 -> {
+                val showWhatsNewOnUpdate by viewModel.showWhatsNewOnUpdate.collectAsState()
+                val autoCheckUpdates by viewModel.autoCheckUpdates.collectAsState()
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    MineServeSettingsGroup(title = "Release Updates & Feature Guide") {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("GitHub Release Update Checker", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                                    Text(updateHeadline, style = MaterialTheme.typography.bodySmall, color = colorScheme.primary)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilledTonalButton(
+                                        onClick = { viewModel.openWhatsNewGuide() },
+                                        shape = ShapeDefaults.Small
+                                    ) {
+                                        Text("What's New ${MineServeWhatsNewCatalog.CURRENT_DISPLAY_VERSION}")
+                                    }
+                                    Button(
+                                        onClick = {
+                                            updateBusy = true
+                                            updateHeadline = "Checking GitHub Releases..."
+                                            viewModel.scope.launch {
+                                                val checker = GitHubUpdateChecker()
+                                                when (val res = checker.checkLatestRelease(MineServeAboutData.APP_VERSION)) {
+                                                    is UpdateCheckResult.UpToDate -> {
+                                                        updateHeadline = "You are on the latest release (v${MineServeAboutData.APP_VERSION})."
+                                                        updateBody = ""
+                                                    }
+                                                    is UpdateCheckResult.UpdateAvailable -> {
+                                                        updateHeadline = "New update available: ${res.release.tagName} (${res.release.name})"
+                                                        updateBody = res.release.body
+                                                        updateUrl = res.release.htmlUrl
+                                                    }
+                                                    is UpdateCheckResult.Error -> {
+                                                        updateHeadline = "Update check failed: ${res.message}"
+                                                    }
+                                                }
+                                                updateBusy = false
+                                            }
+                                        },
+                                        enabled = !updateBusy,
+                                        shape = ShapeDefaults.Small
+                                    ) {
+                                        Text(if (updateBusy) "Checking..." else "Check Updates")
+                                    }
+                                    FilledTonalButton(
+                                        onClick = { viewModel.openUrlInBrowser(updateUrl) },
+                                        shape = ShapeDefaults.Small
+                                    ) {
+                                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    }
+                                }
+                            }
+                        }
+                        HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        MineServePreferenceRow(
+                            title = "What's New Release Guide",
+                            subtitle = "Automatically display the What's New feature guide after major updates",
+                            checked = showWhatsNewOnUpdate,
+                            onCheckedChange = { viewModel.setShowWhatsNewOnUpdate(it) }
+                        )
+                        HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
+                        MineServePreferenceRow(
+                            title = "Check GitHub Updates on Startup",
+                            subtitle = "Automatically check GitHub Releases when MineServe launches",
+                            checked = autoCheckUpdates,
+                            onCheckedChange = { viewModel.setAutoCheckUpdates(it) }
+                        )
+                    }
+
+                    if (updateBody.isNotBlank()) {
+                        MineServeCard(
+                            containerColor = colorScheme.surfaceContainer,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text("Latest Release Notes", style = MaterialTheme.typography.titleSmall, color = colorScheme.primary)
+                                Text(updateBody, style = MaterialTheme.typography.bodySmall, color = colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

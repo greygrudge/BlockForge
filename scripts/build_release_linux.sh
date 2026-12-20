@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-# MineServe Linux-Environment Release Build Script (for macOS & Linux)
+# BlockForge Linux-Environment Release Build Script (for macOS & Linux)
 # Builds release APK and AAB inside the official F-Droid Debian Trixie buildserver container
 # to ensure 100% byte-for-byte reproducibility with F-Droid build servers.
 
@@ -10,7 +10,7 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_ROOT"
 
 echo "============================================================"
-echo "MineServe Reproducible Linux Release Build"
+echo "BlockForge Reproducible Linux Release Build"
 echo "============================================================"
 
 # 1. Check for Docker
@@ -97,7 +97,7 @@ restore_host_state() {
 trap restore_host_state EXIT
 
 # 4. Execute build in the F-Droid buildserver container
-FDROID_APP_ID="com.devwithzachary.mineserve"
+FDROID_APP_ID="io.github.greygrudge.blockforge"
 FDROID_BUILD_DIR="/home/vagrant/build/$FDROID_APP_ID"
 HOST_UID=$(id -u)
 HOST_GID=$(id -g)
@@ -190,14 +190,6 @@ docker run --rm \
             --max-workers=2 \
             -Dorg.gradle.jvmargs="-Xmx4096m -Dfile.encoding=UTF-8"
 
-        echo "Compiling Play Store App Bundle (AAB) with Gradle (IS_PLAY_STORE=true)..."
-        ./gradlew bundleRelease \
-            -PplayStoreBuild=true \
-            --no-daemon \
-            --no-configuration-cache \
-            --max-workers=2 \
-            -Dorg.gradle.jvmargs="-Xmx4096m -Dfile.encoding=UTF-8"
-
         echo "Verifying release APK signature..."
         APKSIGNER_BIN=$(find /opt/android-sdk/build-tools -name apksigner 2>/dev/null | sort -V | tail -n 1)
         if [ -f "app/build/outputs/apk/release/app-release.apk" ] && [ -n "$APKSIGNER_BIN" ]; then
@@ -208,17 +200,11 @@ docker run --rm \
     '
 
 OUT_DIR="$PROJECT_ROOT/release"
-AAB_SOURCE="$PROJECT_ROOT/app/build/outputs/bundle/release/app-release.aab"
 APK_SOURCE="$PROJECT_ROOT/app/build/outputs/apk/release/app-release.apk"
 APK_UNSIGNED_SOURCE="$PROJECT_ROOT/app/build/outputs/apk/release/app-release-unsigned.apk"
 
-AAB_TARGET="$OUT_DIR/MineServe-${VERSION_NAME}-playstore.aab"
-APK_TARGET="$OUT_DIR/MineServe-${VERSION_NAME}-release.apk"
-APK_UNSIGNED_TARGET="$OUT_DIR/MineServe-${VERSION_NAME}-unsigned.apk"
-
-if [ -f "$AAB_SOURCE" ]; then
-    cp "$AAB_SOURCE" "$AAB_TARGET"
-fi
+APK_TARGET="$OUT_DIR/BlockForge-${VERSION_NAME}-release.apk"
+APK_UNSIGNED_TARGET="$OUT_DIR/BlockForge-${VERSION_NAME}-unsigned.apk"
 
 if [ -f "$APK_SOURCE" ]; then
     cp "$APK_SOURCE" "$APK_TARGET"
@@ -240,13 +226,6 @@ echo "Linux Release Build Completed Successfully!"
 echo "============================================================"
 echo "Output files ready in: $OUT_DIR"
 echo ""
-
-if [ -f "$AAB_TARGET" ]; then
-    AAB_SIZE=$(ls -lh "$AAB_TARGET" | awk '{print $5}')
-    AAB_SHA=$(sha256_file "$AAB_TARGET")
-    echo "[Play Store Bundle] : $AAB_TARGET"
-    echo "Size: $AAB_SIZE | SHA256: $AAB_SHA"
-fi
 
 echo ""
 

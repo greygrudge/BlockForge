@@ -1,4 +1,4 @@
-package com.devwithzachary.mineserve.designsystem.assets
+package io.github.greygrudge.blockforge.designsystem.assets
 
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
@@ -12,7 +12,7 @@ import javax.imageio.ImageIO
  */
 object DesktopBrandAssets {
     private const val COMPOSE_RESOURCE_ICON_PATH =
-        "/composeResources/com.devwithzachary.mineserve.designsystem.resources/drawable/brand_icon_512.png"
+        "/composeResources/io.github.greygrudge.blockforge.designsystem.resources/drawable/brand_icon_512.png"
     private const val FALLBACK_WEBADMIN_ICON_PATH = "/webadmin/logo.png"
 
     fun loadWindowIconBufferedImage(): BufferedImage? {

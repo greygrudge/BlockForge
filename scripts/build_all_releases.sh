@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# MineServe Unified Multi-Platform Release Builder
-# Builds Android (APK + Play Store AAB), Linux packages, macOS Beta, and Windows Beta into release/.
+# BlockForge Unified Multi-Platform Release Builder
+# Builds Android APK, Linux packages, macOS, and Windows releases into release/.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -15,13 +15,13 @@ SKIP_WINDOWS=0
 
 usage() {
     cat <<'EOF'
-MineServe Unified Multi-Platform Release Builder
+BlockForge Unified Multi-Platform Release Builder
 
 Usage:
   ./scripts/build_all_releases.sh [options]
 
 Options:
-  --skip-android        Skip Android APK / Play Store AAB build
+  --skip-android        Skip Android APK build
   --skip-linux          Skip Linux Desktop / Headless package builds
   --skip-macos          Skip remote Mac Studio .dmg / .tar.gz build
   --skip-windows        Skip remote Windows 11 VM .msi / .exe / .zip build
@@ -48,7 +48,7 @@ VERSION_NAME=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n 1 | sed 
 mkdir -p "$PROJECT_ROOT/release"
 
 if [ "$SKIP_ANDROID" -eq 0 ]; then
-    echo "==> [1/4] Building Android Release APK & Play Store AAB..."
+    echo "==> [1/4] Building Android Release APK..."
     ./scripts/build_release_linux.sh
 fi
 

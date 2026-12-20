@@ -1,10 +1,10 @@
-# Maintainer: Zachary <https://github.com/devwithzachary/MineServe>
-pkgname=mineserve
-pkgver=1.8.1
+# Maintainer: greygrudge <https://github.com/greygrudge/BlockForge>
+pkgname=blockforge
+pkgver=1.0.0
 pkgrel=1
 pkgdesc="Native Linux Minecraft Java, Modded, Proxy, and Bedrock Server Manager (Desktop GUI & Web-Only Mode)"
 arch=('x86_64')
-url="https://github.com/devwithzachary/MineServe"
+url="https://github.com/greygrudge/BlockForge"
 license=('GPL-3.0-or-later')
 depends=('java-runtime>=21' 'hicolor-icon-theme')
 optdepends=(
@@ -12,25 +12,25 @@ optdepends=(
     'python-gobject: GLib event loop for native D-Bus system tray'
     'xdg-utils: Open server directories and Web Admin URLs in desktop browser'
 )
-source=("https://github.com/devwithzachary/MineServe/releases/download/${pkgver}/MineServe-${pkgver}-linux-portable-nojre.tar.gz")
+source=("https://github.com/greygrudge/BlockForge/releases/download/${pkgver}/BlockForge-${pkgver}-linux-portable-nojre.tar.gz")
 sha256sums=('SKIP')
 
 package() {
-    install -d "${pkgdir}/opt/mineserve"
-    cp -r "${srcdir}/MineServe-${pkgver}-linux-portable-nojre/"* "${pkgdir}/opt/mineserve/"
-    chmod 755 "${pkgdir}/opt/mineserve/bin/mineserve" "${pkgdir}/opt/mineserve/bin/desktop"
+    install -d "${pkgdir}/opt/blockforge"
+    cp -r "${srcdir}/BlockForge-${pkgver}-linux-portable-nojre/"* "${pkgdir}/opt/blockforge/"
+    chmod 755 "${pkgdir}/opt/blockforge/bin/blockforge" "${pkgdir}/opt/blockforge/bin/desktop"
 
     install -d "${pkgdir}/usr/bin"
-    ln -sf "/opt/mineserve/bin/mineserve" "${pkgdir}/usr/bin/mineserve"
+    ln -sf "/opt/blockforge/bin/blockforge" "${pkgdir}/usr/bin/blockforge"
 
-    install -Dm644 "${srcdir}/MineServe-${pkgver}-linux-portable-nojre/share/mineserve.desktop" \
-        "${pkgdir}/usr/share/applications/mineserve.desktop"
-    install -Dm644 "${srcdir}/MineServe-${pkgver}-linux-portable-nojre/share/mineserve.png" \
-        "${pkgdir}/usr/share/icons/hicolor/512x512/apps/mineserve.png"
-    install -Dm644 "${srcdir}/MineServe-${pkgver}-linux-portable-nojre/share/mineserve.png" \
-        "${pkgdir}/usr/share/pixmaps/mineserve.png"
-    install -Dm644 "${srcdir}/MineServe-${pkgver}-linux-portable-nojre/share/mineserve.service" \
-        "${pkgdir}/usr/lib/systemd/system/mineserve.service"
-    install -Dm644 "${srcdir}/MineServe-${pkgver}-linux-portable-nojre/share/mineserve.sysusers" \
-        "${pkgdir}/usr/lib/sysusers.d/mineserve.conf"
+    install -Dm644 "${srcdir}/BlockForge-${pkgver}-linux-portable-nojre/share/blockforge.desktop" \
+        "${pkgdir}/usr/share/applications/blockforge.desktop"
+    install -Dm644 "${srcdir}/BlockForge-${pkgver}-linux-portable-nojre/share/blockforge.png" \
+        "${pkgdir}/usr/share/icons/hicolor/512x512/apps/blockforge.png"
+    install -Dm644 "${srcdir}/BlockForge-${pkgver}-linux-portable-nojre/share/blockforge.png" \
+        "${pkgdir}/usr/share/pixmaps/blockforge.png"
+    install -Dm644 "${srcdir}/BlockForge-${pkgver}-linux-portable-nojre/share/blockforge.service" \
+        "${pkgdir}/usr/lib/systemd/system/blockforge.service"
+    install -Dm644 "${srcdir}/BlockForge-${pkgver}-linux-portable-nojre/share/blockforge.sysusers" \
+        "${pkgdir}/usr/lib/sysusers.d/blockforge.conf"
 }

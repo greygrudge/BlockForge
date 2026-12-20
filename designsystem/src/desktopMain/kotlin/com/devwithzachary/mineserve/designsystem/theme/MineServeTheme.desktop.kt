@@ -1,4 +1,4 @@
-package com.devwithzachary.mineserve.designsystem.theme
+package io.github.greygrudge.blockforge.designsystem.theme
 
 import androidx.compose.foundation.LocalScrollbarStyle
 import androidx.compose.foundation.defaultScrollbarStyle

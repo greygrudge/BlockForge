@@ -1,0 +1,238 @@
+package io.github.greygrudge.blockforge.ui.components.software
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Upgrade
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ShapeDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import io.github.greygrudge.blockforge.R
+import io.github.greygrudge.blockforge.designsystem.components.MineServeDialog
+import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeColors
+import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.model.MinecraftServer
+import io.github.greygrudge.blockforge.model.WebMapPluginType
+import io.github.greygrudge.blockforge.model.determineJavaVersion
+import java.io.File
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UpgradeVersionModal(
+    server: MinecraftServer,
+    isRunning: Boolean,
+    isLoadingVersions: Boolean,
+    availableVersions: List<String>,
+    selectedTargetVersion: String,
+    onSelectTargetVersion: (String) -> Unit,
+    isUpgradingVersion: Boolean,
+    upgradeProgressPercent: Int,
+    upgradeStatusText: String,
+    upgradeErrorText: String?,
+    upgradeBackupChecked: Boolean,
+    onUpgradeBackupCheckedChange: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirmUpgrade: () -> Unit
+) {
+    val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
+    val extended = LocalMineServeColors.current
+    val monoFont = LocalMineServeMonoFontFamily.current
+
+    var versionDropdownExpanded by remember { mutableStateOf(false) }
+    val hasLiveMap = remember(server.id) {
+        val serverDir = File(context.filesDir, "servers/${server.id}")
+        WebMapPluginType.detectInstalled(serverDir) != null
+    }
+    val targetJava = remember(selectedTargetVersion) {
+        determineJavaVersion(selectedTargetVersion, server.type)
+    }
+
+    MineServeDialog(
+        onDismissRequest = { if (!isUpgradingVersion) onDismiss() },
+        title = stringResource(R.string.software_upgrade_dialog_title),
+        confirmLabel = stringResource(R.string.software_btn_confirm_upgrade),
+        onConfirm = onConfirmUpgrade,
+        dismissLabel = if (!isUpgradingVersion) stringResource(R.string.cancel) else null,
+        onDismiss = onDismiss,
+        icon = Icons.Rounded.Upgrade,
+        confirmEnabled = !isLoadingVersions && !isUpgradingVersion && selectedTargetVersion.isNotBlank()
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = stringResource(R.string.software_current_version, server.type.displayName, server.version),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorScheme.onSurfaceVariant
+            )
+
+            if (isLoadingVersions) {
+                SoftwareModalLoadingRow(stringResource(R.string.software_loading_versions))
+            } else if (availableVersions.isNotEmpty()) {
+                ExposedDropdownMenuBox(
+                    expanded = versionDropdownExpanded,
+                    onExpandedChange = { if (!isUpgradingVersion) versionDropdownExpanded = it }
+                ) {
+                    OutlinedTextField(
+                        value = selectedTargetVersion,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text(stringResource(R.string.software_select_version_label)) },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = versionDropdownExpanded) },
+                        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = monoFont),
+                        shape = ShapeDefaults.Medium,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = colorScheme.primary,
+                            unfocusedBorderColor = colorScheme.outlineVariant,
+                            focusedContainerColor = colorScheme.surfaceContainer,
+                            unfocusedContainerColor = colorScheme.surfaceContainer,
+                            focusedTextColor = colorScheme.onSurface,
+                            unfocusedTextColor = colorScheme.onSurface
+                        ),
+                        modifier = Modifier
+                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
+                            .fillMaxWidth()
+                    )
+
+                    ExposedDropdownMenu(
+                        expanded = versionDropdownExpanded,
+                        onDismissRequest = { versionDropdownExpanded = false },
+                        containerColor = colorScheme.surfaceContainerHighest
+                    ) {
+                        availableVersions.forEach { ver ->
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = ver,
+                                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = monoFont),
+                                            color = if (ver == selectedTargetVersion) colorScheme.primary else colorScheme.onSurface
+                                        )
+                                        if (ver == server.version) {
+                                            Text(
+                                                text = stringResource(R.string.software_version_current_tag),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                },
+                                onClick = {
+                                    onSelectTargetVersion(ver)
+                                    versionDropdownExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    shape = ShapeDefaults.Small,
+                    color = colorScheme.tertiaryContainer,
+                    contentColor = colorScheme.onTertiaryContainer,
+                    border = null,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(Icons.Rounded.Memory, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Text(
+                            text = stringResource(R.string.software_target_java_notice, targetJava),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            }
+
+            SoftwareNoticeBanner(
+                icon = Icons.Rounded.Shield,
+                iconTint = colorScheme.tertiary,
+                containerColor = colorScheme.surfaceContainer,
+                contentColor = colorScheme.onSurfaceVariant,
+                message = stringResource(R.string.software_safe_notice)
+            )
+
+            SoftwareNoticeBanner(
+                icon = Icons.Rounded.Info,
+                iconTint = extended.warning,
+                containerColor = extended.warningContainer,
+                contentColor = extended.onWarningContainer,
+                message = if (hasLiveMap) {
+                    stringResource(R.string.software_upgrade_plugins_mods_live_map_notice, selectedTargetVersion)
+                } else {
+                    stringResource(R.string.software_upgrade_plugins_mods_notice, selectedTargetVersion)
+                }
+            )
+
+            if (isRunning) {
+                SoftwareNoticeBanner(
+                    icon = Icons.Rounded.Warning,
+                    iconTint = colorScheme.error,
+                    containerColor = colorScheme.errorContainer,
+                    contentColor = colorScheme.onErrorContainer,
+                    message = stringResource(R.string.software_running_warning),
+                    iconSize = 16.dp,
+                    padding = 8.dp,
+                    spacing = 6.dp
+                )
+            }
+
+            if (!isUpgradingVersion) {
+                SoftwareBackupCheckbox(
+                    checked = upgradeBackupChecked,
+                    onCheckedChange = onUpgradeBackupCheckedChange
+                )
+            }
+
+            if (isUpgradingVersion) {
+                SoftwareProgressSection(
+                    progressPercent = upgradeProgressPercent,
+                    statusText = upgradeStatusText
+                )
+            }
+
+            if (upgradeErrorText != null) {
+                Text(
+                    text = upgradeErrorText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.error
+                )
+            }
+        }
+    }
+}

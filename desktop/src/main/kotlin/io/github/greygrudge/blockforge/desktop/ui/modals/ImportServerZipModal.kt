@@ -1,0 +1,284 @@
+package io.github.greygrudge.blockforge.desktop.ui.modals
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FolderZip
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShapeDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.greygrudge.blockforge.designsystem.components.MineServeCard
+import io.github.greygrudge.blockforge.designsystem.components.MineServeCompactTextField
+import io.github.greygrudge.blockforge.designsystem.components.MineServeTableMonoText
+import io.github.greygrudge.blockforge.designsystem.theme.LocalMineServeMonoFontFamily
+import io.github.greygrudge.blockforge.desktop.DesktopHostTelemetry
+import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
+import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
+import io.github.greygrudge.blockforge.desktop.ui.tabs.pickDesktopFileAsync
+import io.github.greygrudge.blockforge.model.ServerType
+import io.github.greygrudge.blockforge.util.FileStorageUtils
+import io.github.greygrudge.blockforge.util.ServerArchiveImporter
+import kotlinx.coroutines.launch
+import java.io.File
+
+@Composable
+internal fun ImportServerZipModal(viewModel: DesktopViewModel) {
+    val colorScheme = MaterialTheme.colorScheme
+    val monoFont = LocalMineServeMonoFontFamily.current
+
+    val hostMem = remember { DesktopHostTelemetry.getMemoryInfo() }
+    val scope = rememberCoroutineScope()
+    val maxRam = (hostMem.totalMb.toInt() - 1024).coerceAtLeast(2048)
+    val supportedTypes = remember { ServerType.entries.filter { it != ServerType.CUSTOM } }
+
+    var pickedZip by remember { mutableStateOf<File?>(null) }
+    var name by remember { mutableStateOf("Imported Server") }
+    var type by remember { mutableStateOf(ServerType.PAPER) }
+    var version by remember { mutableStateOf("1.21.4") }
+    var portText by remember { mutableStateOf("25565") }
+    var ramMb by remember { mutableIntStateOf(2048.coerceAtMost(maxRam)) }
+    var busy by remember { mutableStateOf(false) }
+
+    LaunchedEffect(type) {
+        if (type == ServerType.BEDROCK_BDS && portText == "25565") {
+            portText = "19132"
+        } else if (type != ServerType.BEDROCK_BDS && portText == "19132") {
+            portText = "25565"
+        }
+    }
+
+    DesktopM3ModalSurface(width = 660.dp) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Import Existing Server (.zip)",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+            IconButton(onClick = { if (!busy) viewModel.openModal(DesktopModal.NONE) }, enabled = !busy) {
+                Icon(Icons.Rounded.Close, contentDescription = "Close")
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+
+        MineServeCard(
+            containerColor = colorScheme.surfaceContainer,
+            shape = ShapeDefaults.Medium,
+            contentPadding = PaddingValues(12.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = if (pickedZip != null) Icons.Rounded.CheckCircle else Icons.Rounded.FolderZip,
+                        contentDescription = null,
+                        tint = if (pickedZip != null) colorScheme.primary else colorScheme.onSurfaceVariant
+                    )
+                    Column {
+                        Text(
+                            text = pickedZip?.name ?: "No .zip archive selected",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = monoFont),
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (pickedZip != null) {
+                            MineServeTableMonoText(
+                                text = "Validated archive - ${FileStorageUtils.formatBytes(pickedZip!!.length())}",
+                                color = colorScheme.primary
+                            )
+                        }
+                    }
+                }
+                FilledTonalButton(
+                    onClick = {
+                        scope.launch {
+                            val picked = pickDesktopFileAsync(
+                                title = "Select Server .zip Archive",
+                                allowedExtensions = listOf(".zip"),
+                                enforceExtension = false
+                            )
+                            if (picked != null) {
+                                if (picked.exists() && picked.name.endsWith(".zip", ignoreCase = true)) {
+                                    pickedZip = picked
+                                    name = picked.nameWithoutExtension
+                                } else {
+                                    viewModel.showToast("Please select a valid .zip archive")
+                                }
+                            }
+                        }
+                    },
+                    shape = ShapeDefaults.Medium
+                ) {
+                    Text("Choose .zip")
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Text("Server Engine", style = MaterialTheme.typography.labelLarge, color = colorScheme.primary)
+        Spacer(modifier = Modifier.height(6.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            supportedTypes.chunked(3).forEach { rowTypes ->
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                    rowTypes.forEach { t ->
+                        val active = type == t
+                        Surface(
+                            onClick = { type = t },
+                            shape = ShapeDefaults.Small,
+                            color = if (active) colorScheme.primaryContainer else colorScheme.surfaceContainer,
+                            contentColor = if (active) colorScheme.onPrimaryContainer else colorScheme.onSurfaceVariant,
+                            border = null,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = t.displayName,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                    repeat(3 - rowTypes.size) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            MineServeCompactTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = "Server Name",
+                modifier = Modifier.weight(1f)
+            )
+            MineServeCompactTextField(
+                value = version,
+                onValueChange = { version = it },
+                label = "Minecraft Version",
+                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
+                modifier = Modifier.width(150.dp)
+            )
+            MineServeCompactTextField(
+                value = portText,
+                onValueChange = { portText = it },
+                label = "Port",
+                textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
+                modifier = Modifier.width(110.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Allocated Memory", style = MaterialTheme.typography.bodyMedium)
+            MineServeTableMonoText(text = "$ramMb MB", color = colorScheme.primary)
+        }
+        Slider(
+            value = ramMb.toFloat(),
+            onValueChange = { ramMb = ((it.toInt() / 256) * 256).coerceIn(512, maxRam) },
+            valueRange = 512f..maxRam.toFloat()
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(
+                onClick = {
+                    val zip = pickedZip
+                    if (zip == null) {
+                        viewModel.showToast("Pick a .zip archive first")
+                        return@Button
+                    }
+                    busy = true
+                    val resolvedPort = (portText.toIntOrNull() ?: if (type == ServerType.BEDROCK_BDS) 19132 else 25565).coerceIn(1, 65535)
+                    val initialJar = if (type == ServerType.BEDROCK_BDS) io.github.greygrudge.blockforge.desktop.DesktopPlatform.bedrockBinaryName else "server.jar"
+                    viewModel.scope.launch {
+                        try {
+                            val srv = viewModel.serverRepository.createServer(
+                                name = name.trim().ifBlank { "Imported Server" },
+                                type = type,
+                                version = version.trim(),
+                                port = resolvedPort,
+                                ramMb = ramMb,
+                                motd = "Imported MineServe Server",
+                                jarFileName = initialJar,
+                                eulaAccepted = true
+                            )
+                            val dir = viewModel.serverRepository.getServerDirectory(srv.id)
+                            val res = ServerArchiveImporter.importServerZip(
+                                zipFile = zip,
+                                targetServerDir = dir,
+                                requestedType = type,
+                                bedrockBinaryName = io.github.greygrudge.blockforge.desktop.DesktopPlatform.bedrockBinaryName
+                            )
+                            val info = res.getOrElse { err ->
+                                viewModel.serverRepository.deleteServer(srv.id)
+                                viewModel.showToast(err.message ?: "Unable to import server archive")
+                                return@launch
+                            }
+                            val nextType = info.detectedType ?: srv.type
+                            if (info.jarFileName != srv.jarFileName || nextType != srv.type) {
+                                viewModel.serverRepository.updateServer(
+                                    srv.copy(jarFileName = info.jarFileName, type = nextType)
+                                )
+                            }
+                            viewModel.selectServer(srv.id)
+                            viewModel.openModal(DesktopModal.NONE)
+                            viewModel.showToast("Imported ${srv.name} (${info.jarFileName})!")
+                        } finally {
+                            busy = false
+                        }
+                    }
+                },
+                enabled = !busy,
+                shape = ShapeDefaults.Medium
+            ) {
+                Text(if (busy) "Extracting..." else "Import Server")
+            }
+        }
+    }
+}
+

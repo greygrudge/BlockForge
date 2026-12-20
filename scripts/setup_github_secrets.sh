@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# MineServe GitHub Actions Secrets Setup Helper
-# Uploads optional/release signing and publishing secrets to devwithzachary/MineServe via `gh secret set`.
+# BlockForge GitHub Actions Secrets Setup Helper
+# Uploads optional/release signing and publishing secrets to greygrudge/BlockForge via `gh secret set`.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 cd "$PROJECT_ROOT"
 
-REPO="devwithzachary/MineServe"
+REPO="greygrudge/BlockForge"
 
 usage() {
     cat <<'EOF'
-MineServe GitHub Actions Secrets Setup Helper
+BlockForge GitHub Actions Secrets Setup Helper
 
 Usage:
   ./scripts/setup_github_secrets.sh [options]
@@ -21,7 +21,7 @@ Options:
   --android             Upload Android release keystore + key.properties secrets
   --dockerhub           Upload DOCKERHUB_USERNAME and DOCKERHUB_TOKEN
   --gpg                 Upload GPG_PRIVATE_KEY, GPG_KEY_ID, and WEB_REPO_PAT for APT/RPM repos
-  --aur                 Upload AUR_SSH_PRIVATE_KEY for AUR mineserve-bin
+  --aur                 Upload AUR_SSH_PRIVATE_KEY for AUR blockforge-bin
   --winget              Upload WINGET_PAT for microsoft/winget-pkgs PRs
   --all                 Run all setup prompts interactively
   --help, -h            Show this help message
@@ -90,10 +90,10 @@ setup_gpg() {
     echo "==> Uploading GPG_KEY_ID and GPG_PRIVATE_KEY to $REPO..."
     printf '%s' "$MINESERVE_GPG_KEY" | gh secret set GPG_KEY_ID --repo "$REPO"
     gpg --batch --armor --export-secret-keys "$MINESERVE_GPG_KEY" | gh secret set GPG_PRIVATE_KEY --repo "$REPO"
-    read -r -s -p "GitHub PAT with write access to devwithzachary/MineServe-web (WEB_REPO_PAT): " web_pat
+    read -r -s -p "GitHub PAT with write access to greygrudge/BlockForge-web (WEB_REPO_PAT): " web_pat
     echo ""
     printf '%s' "$web_pat" | gh secret set WEB_REPO_PAT --repo "$REPO"
-    echo "==> GPG & MineServe-web secrets uploaded!"
+    echo "==> GPG & BlockForge-web secrets uploaded!"
 }
 
 setup_aur() {

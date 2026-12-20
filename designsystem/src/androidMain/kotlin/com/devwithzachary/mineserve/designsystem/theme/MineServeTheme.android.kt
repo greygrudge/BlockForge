@@ -1,4 +1,4 @@
-package com.devwithzachary.mineserve.designsystem.theme
+package io.github.greygrudge.blockforge.designsystem.theme
 
 import android.app.Activity
 import android.os.Build

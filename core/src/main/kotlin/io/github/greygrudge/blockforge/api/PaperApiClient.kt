@@ -1,0 +1,104 @@
+package io.github.greygrudge.blockforge.api
+
+import io.github.greygrudge.blockforge.core.CoreLog as Log
+import io.github.greygrudge.blockforge.model.DEFAULT_MINECRAFT_FALLBACK_VERSIONS
+import io.github.greygrudge.blockforge.model.sortedMinecraftVersionsDescending
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.OkHttpClient
+
+class PaperApiClient(
+    private val client: OkHttpClient = MineServeHttpClient.client,
+    private val json: Json = Json { ignoreUnknownKeys = true }
+) {
+    companion object {
+        private const val TAG = "PaperApiClient"
+        private const val V3_BASE_URL = "https://fill.papermc.io/v3"
+    }
+
+    suspend fun getProjectVersions(project: String = "paper"): List<String> = withContext(Dispatchers.IO) {
+        try {
+            val req = MineServeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project")
+            client.newCall(req).execute().use { resp ->
+                if (!resp.isSuccessful) return@withContext DEFAULT_MINECRAFT_FALLBACK_VERSIONS
+                val body = resp.body.string()
+                val obj = json.parseToJsonElement(body).jsonObject
+
+                // In v3, "versions" is a map of major version to list of patch versions
+                val versionsObj = obj["versions"]?.jsonObject
+                if (versionsObj != null) {
+                    val list = mutableListOf<String>()
+                    versionsObj.values.forEach { arr ->
+                        arr.jsonArray.forEach { item ->
+                            val ver = item.jsonPrimitive.content
+                            if (project == "velocity" || (!ver.contains("-rc") && !ver.contains("-pre") && !ver.contains("-snapshot"))) {
+                                list.add(ver)
+                            }
+                        }
+                    }
+                    if (list.isNotEmpty()) {
+                        return@withContext list.sortedMinecraftVersionsDescending()
+                    }
+                }
+
+                // Fallback v2 array
+                val versionsArray = obj["versions"]?.jsonArray
+                if (versionsArray != null) {
+                    return@withContext versionsArray.map { it.jsonPrimitive.content }.sortedMinecraftVersionsDescending()
+                }
+
+                if (project == "velocity") listOf("3.4.0-SNAPSHOT", "3.3.0-SNAPSHOT") else DEFAULT_MINECRAFT_FALLBACK_VERSIONS
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to fetch $project versions", e)
+            if (project == "velocity") listOf("3.4.0-SNAPSHOT", "3.3.0-SNAPSHOT") else DEFAULT_MINECRAFT_FALLBACK_VERSIONS
+        }
+    }
+
+    suspend fun getLatestBuildInfo(project: String = "paper", version: String): Pair<String, String>? = withContext(Dispatchers.IO) {
+        try {
+            val req = MineServeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project/versions/$version")
+            client.newCall(req).execute().use { resp ->
+                if (resp.isSuccessful) {
+                    val body = resp.body.string()
+                    if (!body.isNullOrEmpty()) {
+                        val obj = json.parseToJsonElement(body).jsonObject
+                        val buildsArray = obj["builds"]?.jsonArray
+                        val latestBuild = buildsArray?.firstOrNull()?.jsonPrimitive?.content?.toIntOrNull()
+                            ?: buildsArray?.lastOrNull()?.jsonPrimitive?.content?.toIntOrNull()
+
+                        if (latestBuild != null) {
+                            val buildReq = MineServeHttpClient.newGetRequest("$V3_BASE_URL/projects/$project/versions/$version/builds/$latestBuild")
+                            client.newCall(buildReq).execute().use { buildResp ->
+                                if (buildResp.isSuccessful) {
+                                    val buildBody = buildResp.body.string()
+                                    if (!buildBody.isNullOrEmpty()) {
+                                        val buildObj = json.parseToJsonElement(buildBody).jsonObject
+                                        val downloads = buildObj["downloads"]?.jsonObject
+                                        if (downloads != null) {
+                                            for ((_, dlValue) in downloads) {
+                                                val dlObj = dlValue.jsonObject
+                                                val directUrl = dlObj["url"]?.jsonPrimitive?.content
+                                                if (!directUrl.isNullOrEmpty()) {
+                                                    Log.d(TAG, "Resolved PaperMC direct v3 URL for build $latestBuild: $directUrl")
+                                                    return@withContext Pair(latestBuild.toString(), directUrl)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed resolving build info for $project $version: ${e.message}")
+        }
+        null
+    }
+}

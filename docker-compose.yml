@@ -1,8 +1,8 @@
 services:
-  mineserve:
+  blockforge:
     # build: .  # Uncomment only when building locally from source
-    image: ghcr.io/devwithzachary/mineserve:latest
-    container_name: mineserve
+    image: ghcr.io/greygrudge/blockforge:latest
+    container_name: blockforge
     restart: unless-stopped
     ports:
       - "8080:8080/tcp"
@@ -11,9 +11,9 @@ services:
       - "25565:25565/udp"
       - "19132:19132/udp"
     volumes:
-      - mineserve-data:/data
+      - blockforge-data:/data
     environment:
       - TZ=UTC
 
 volumes:
-  mineserve-data:
+  blockforge-data:
