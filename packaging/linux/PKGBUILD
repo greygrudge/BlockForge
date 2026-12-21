@@ -12,7 +12,7 @@ optdepends=(
     'python-gobject: GLib event loop for native D-Bus system tray'
     'xdg-utils: Open server directories and Web Admin URLs in desktop browser'
 )
-source=("https://github.com/greygrudge/BlockForge/releases/download/${pkgver}/BlockForge-${pkgver}-linux-portable-nojre.tar.gz")
+source=("https://github.com/greygrudge/BlockForge/releases/download/v${pkgver}/BlockForge-${pkgver}-linux-portable-nojre.tar.gz")
 sha256sums=('SKIP')
 
 package() {

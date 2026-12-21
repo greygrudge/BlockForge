@@ -134,7 +134,7 @@ if [ -z "$TARGET_VERSION" ]; then
     LATEST_JSON="$(curl -fsSL "$GITHUB_API_LATEST" 2>/dev/null || true)"
     RAW_TAG="$(printf '%s' "$LATEST_JSON" | grep -m1 '"tag_name"' | sed -E 's/.*"tag_name"\s*:\s*"([^"]+)".*/\1/' || true)"
     if [ -z "$RAW_TAG" ]; then
-        RAW_TAG="1.8.1"
+        RAW_TAG="v1.0.0"
     fi
     TARGET_VERSION="${RAW_TAG#v}"
 else
