@@ -53,13 +53,7 @@ internal class WebAdminSystemHandlers(
 
     suspend fun handleApplyAikarFlags(serverId: String): WebApiResult {
         val server = serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
-        val aikarFlags = "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 " +
-            "-XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch " +
-            "-XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M " +
-            "-XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 " +
-            "-XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 " +
-            "-XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem " +
-            "-XX:MaxTenuringThreshold=1"
+        val aikarFlags = io.github.greygrudge.blockforge.util.JvmArgsValidator.AIKAR_FLAGS
         serverRepository.updateServer(server.copy(jvmArgs = aikarFlags))
         return webApiOk(JSONObject().put("success", true).put("jvmArgs", aikarFlags))
     }
@@ -306,9 +300,15 @@ internal class WebAdminSystemHandlers(
                 "Changed server port to $newPort"
             }
             QuickFixType.DELETE_FILE -> {
-                val target = FileStorageUtils.resolveSafePath(serverDir, payload)
+                val target = FileStorageUtils.resolveSafePath(serverDir, payload, allowRoot = false)
                 if (target == null || !target.exists()) {
                     return webApiBadRequest("File not found: $payload")
+                }
+                val isProtected = target.canonicalPath == File(serverDir.canonicalPath, "server_config.json").canonicalPath ||
+                    target.canonicalPath == File(serverDir.canonicalPath, "server_config.json.tmp").canonicalPath ||
+                    FileStorageUtils.isPathInside(target, File(serverDir, "backups"))
+                if (isProtected) {
+                    return webApiBadRequest("Cannot delete protected file or directory: $payload")
                 }
                 if (target.isDirectory) target.deleteRecursively() else target.delete()
                 "Deleted $payload"

@@ -323,6 +323,8 @@ internal class WebAdminApiHandlers(
         return WebApiResult(202, "Accepted", JSONObject().put("jobId", jobId))
     }
 
+    fun getJobServerId(jobId: String): String? = creationJobs[jobId]?.serverId
+
     fun handleGetCreationJob(jobId: String): WebApiResult {
         val job = creationJobs[jobId] ?: return notFound("Creation job not found")
         val obj = JSONObject()
@@ -399,13 +401,25 @@ internal class WebAdminApiHandlers(
         val newMotd = propJson.optString("motd", existingProps.motd)
         val eulaAccepted = srvJson.optBoolean("eulaAccepted", existingServer.eulaAccepted)
 
+        val newJvmArgs = srvJson.optString("jvmArgs", existingServer.jvmArgs)
+        if (!existingServer.type.isBedrockNative && newJvmArgs.isNotBlank()) {
+            val check = io.github.greygrudge.blockforge.util.JvmArgsValidator.validate(newJvmArgs)
+            if (check.isFailure) {
+                return badRequest(check.exceptionOrNull()?.message ?: "Invalid JVM arguments.")
+            }
+        }
+        val newLevelName = propJson.optString("levelName", existingProps.levelName).trim().ifBlank { existingProps.levelName }
+        if (!FileStorageUtils.isValidWorldName(newLevelName)) {
+            return badRequest("Invalid world level-name. Use letters, digits, spaces, underscores, or hyphens (1-64 chars).")
+        }
+
         val updatedServer = existingServer.copy(
             name = srvJson.optString("name", existingServer.name).trim().ifBlank { existingServer.name },
             allocatedRamMb = srvJson.optInt("allocatedRamMb", existingServer.allocatedRamMb).coerceAtLeast(256),
             javaVersion = srvJson.optInt("javaVersion", existingServer.javaVersion),
             port = newPort,
             motd = newMotd,
-            jvmArgs = srvJson.optString("jvmArgs", existingServer.jvmArgs),
+            jvmArgs = newJvmArgs,
             autoStart = srvJson.optBoolean("autoStart", existingServer.autoStart),
             eulaAccepted = eulaAccepted
         )
@@ -433,7 +447,7 @@ internal class WebAdminApiHandlers(
             allowNether = propJson.optBoolean("allowNether", existingProps.allowNether),
             viewDistance = propJson.optInt("viewDistance", existingProps.viewDistance).coerceIn(2, 32),
             simulationDistance = propJson.optInt("simulationDistance", existingProps.simulationDistance).coerceIn(2, 32),
-            levelName = propJson.optString("levelName", existingProps.levelName).trim().ifBlank { existingProps.levelName },
+            levelName = newLevelName,
             levelSeed = propJson.optString("levelSeed", existingProps.levelSeed),
             forceGamemode = propJson.optBoolean("forceGamemode", existingProps.forceGamemode)
         )
@@ -478,9 +492,11 @@ internal class WebAdminApiHandlers(
         val action = json.optString("action", "add").lowercase()
         val running = processManager.isServerRunning(serverId)
 
+        fun cleanSingleLine(raw: String): String = raw.replace("\r", "").replace("\n", "").trim()
+
         val success = when (endpoint) {
             "whitelist" -> {
-                val name = json.optString("name", "").trim()
+                val name = cleanSingleLine(json.optString("name", ""))
                 if (name.isBlank()) return badRequest("Player name is required")
                 if (action == "remove") {
                     if (running) {
@@ -497,7 +513,7 @@ internal class WebAdminApiHandlers(
                 }
             }
             "ops" -> {
-                val name = json.optString("name", "").trim()
+                val name = cleanSingleLine(json.optString("name", ""))
                 if (name.isBlank()) return badRequest("Player name is required")
                 val level = json.optInt("level", 4).coerceIn(1, 4)
                 if (action == "remove") {
@@ -509,9 +525,9 @@ internal class WebAdminApiHandlers(
                 }
             }
             "ban" -> {
-                val name = json.optString("name", "").trim()
+                val name = cleanSingleLine(json.optString("name", ""))
                 if (name.isBlank()) return badRequest("Player name is required")
-                val reason = json.optString("reason", "").ifBlank { "Banned by an operator." }
+                val reason = cleanSingleLine(json.optString("reason", "")).ifBlank { "Banned by an operator." }
                 if (action == "remove") {
                     if (running) processManager.sendCommand(serverId, "pardon $name")
                     serverRepository.removeBannedPlayer(serverId, name)
@@ -521,9 +537,9 @@ internal class WebAdminApiHandlers(
                 }
             }
             "ban-ip" -> {
-                val ip = json.optString("ip", "").trim()
+                val ip = cleanSingleLine(json.optString("ip", ""))
                 if (ip.isBlank()) return badRequest("IP address is required")
-                val reason = json.optString("reason", "").ifBlank { "Banned by an operator." }
+                val reason = cleanSingleLine(json.optString("reason", "")).ifBlank { "Banned by an operator." }
                 if (action == "remove") {
                     if (running) processManager.sendCommand(serverId, "pardon-ip $ip")
                     serverRepository.removeBannedIp(serverId, ip)
@@ -533,9 +549,9 @@ internal class WebAdminApiHandlers(
                 }
             }
             "kick" -> {
-                val name = json.optString("name", "").trim()
+                val name = cleanSingleLine(json.optString("name", ""))
                 if (name.isBlank()) return badRequest("Player name is required")
-                val reason = json.optString("reason", "Kicked via Web Admin").ifBlank { "Kicked via Web Admin" }
+                val reason = cleanSingleLine(json.optString("reason", "Kicked via Web Admin")).ifBlank { "Kicked via Web Admin" }
                 if (running) {
                     processManager.sendCommand(serverId, "kick $name $reason")
                     true
@@ -544,7 +560,7 @@ internal class WebAdminApiHandlers(
                 }
             }
             "gamemode" -> {
-                val name = json.optString("name", "").trim()
+                val name = cleanSingleLine(json.optString("name", ""))
                 val mode = json.optString("mode", "").trim().lowercase()
                 if (name.isBlank()) return badRequest("Player name is required")
                 if (mode !in setOf("survival", "creative", "adventure", "spectator")) {
@@ -555,8 +571,8 @@ internal class WebAdminApiHandlers(
                 true
             }
             "teleport" -> {
-                val name = json.optString("name", "").trim()
-                val target = json.optString("target", "").trim()
+                val name = cleanSingleLine(json.optString("name", ""))
+                val target = cleanSingleLine(json.optString("target", ""))
                 val x = json.optString("x", "").trim()
                 val y = json.optString("y", "").trim()
                 val z = json.optString("z", "").trim()
@@ -564,7 +580,7 @@ internal class WebAdminApiHandlers(
                 if (!running) return badRequest("Server is not running")
                 val destination = when {
                     target.isNotBlank() -> {
-                        if (target.contains('\n') || target.contains('\r') || target.contains(' ')) {
+                        if (target.contains(' ')) {
                             return badRequest("Invalid teleport target")
                         }
                         target
@@ -582,7 +598,7 @@ internal class WebAdminApiHandlers(
                 true
             }
             "give" -> {
-                val name = json.optString("name", "").trim()
+                val name = cleanSingleLine(json.optString("name", ""))
                 val item = json.optString("item", "").trim()
                 val amount = json.optInt("amount", 1).coerceIn(1, 640)
                 if (name.isBlank()) return badRequest("Player name is required")

@@ -7,6 +7,7 @@ import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.net.http.WebAdminPayloadBuilders
 import io.github.greygrudge.blockforge.net.http.WebHttpUtils
 import io.github.greygrudge.blockforge.util.ContentUploadValidator
+import io.github.greygrudge.blockforge.util.FileStorageUtils
 import java.io.File
 import java.io.OutputStream
 import org.json.JSONArray
@@ -65,20 +66,34 @@ internal class DesktopWebPluginHandlers(
                 )
             }
             sub == "toggle" && method == "POST" -> {
-                val fname = File(DesktopWebJsonUtils.parseJson(body).optString("fileName", "")).name
-                val src = File(dir, fname)
-                if (!src.exists()) {
-                    DesktopWebJsonUtils.sendJson(out, 404, "Not Found", JSONObject().put("error", "File not found"))
+                val fname = DesktopWebJsonUtils.parseJson(body).optString("fileName", "").trim()
+                val src = FileStorageUtils.resolveSafeChild(dir, fname)
+                if (src == null || !src.exists() || !src.isFile ||
+                    (!fname.endsWith(".jar", ignoreCase = true) && !fname.endsWith(".jar.disabled", ignoreCase = true))
+                ) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid plugin/mod file name"))
                     return
                 }
-                val dst = if (fname.endsWith(".disabled")) File(dir, fname.removeSuffix(".disabled")) else File(dir, "$fname.disabled")
+                val targetName = if (fname.endsWith(".disabled")) fname.removeSuffix(".disabled") else "$fname.disabled"
+                val dst = FileStorageUtils.resolveSafeChild(dir, targetName)
+                if (dst == null) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid target file name"))
+                    return
+                }
                 val ok = src.renameTo(dst)
                 if (ok) userRepository.recordAudit(currentUser, "PLUGIN_TOGGLE", server.name, dst.name, effectiveIp)
                 DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", ok))
             }
             sub == "delete" && method == "POST" -> {
-                val fname = File(DesktopWebJsonUtils.parseJson(body).optString("fileName", "")).name
-                val ok = File(dir, fname).delete()
+                val fname = DesktopWebJsonUtils.parseJson(body).optString("fileName", "").trim()
+                val target = FileStorageUtils.resolveSafeChild(dir, fname)
+                if (target == null || !target.exists() || !target.isFile ||
+                    (!fname.endsWith(".jar", ignoreCase = true) && !fname.endsWith(".jar.disabled", ignoreCase = true))
+                ) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid plugin/mod file name"))
+                    return
+                }
+                val ok = target.delete()
                 if (ok) userRepository.recordAudit(currentUser, "PLUGIN_DELETE", server.name, fname, effectiveIp)
                 DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", ok))
             }
@@ -139,6 +154,10 @@ internal class DesktopWebPluginHandlers(
             sub == "install" && method == "POST" -> {
                 val j = DesktopWebJsonUtils.parseJson(body)
                 val projectId = j.optString("projectId", "").ifBlank { j.optString("id", "") }.trim()
+                if (!projectId.matches(Regex("^[A-Za-z0-9_-]{1,128}$"))) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid projectId"))
+                    return
+                }
                 val loaderFilter = server.type.modrinthLoader
                 val fileInfo = runCatching {
                     modrinthApi.resolveDownloadUrl(projectId, isMod, loaderFilter, server.version)
@@ -148,7 +167,11 @@ internal class DesktopWebPluginHandlers(
                     return
                 }
                 val (fileName, downloadUrl) = fileInfo
-                val dest = File(dir, fileName)
+                val dest = FileStorageUtils.resolveSafeChild(dir, fileName)
+                if (dest == null) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid file name returned by Modrinth."))
+                    return
+                }
                 val ok = softwareManager.downloadFile(downloadUrl, dest)
                 if (ok) userRepository.recordAudit(currentUser, "PLUGIN_INSTALL", server.name, fileName, effectiveIp)
                 DesktopWebJsonUtils.sendJson(out, if (ok) 200 else 500, if (ok) "OK" else "Internal Server Error", JSONObject().put("success", ok).put("fileName", fileName))

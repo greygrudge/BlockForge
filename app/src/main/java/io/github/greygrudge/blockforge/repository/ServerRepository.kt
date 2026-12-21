@@ -45,6 +45,26 @@ class ServerRepository(
     val playerListRepository by lazy { PlayerListRepository(serversDir, json) }
     val fileRepository by lazy { ServerFileRepository(context, serversDir) }
 
+    private val configLock = Any()
+
+    private fun resolveServerDir(serverId: String): File? {
+        if (!io.github.greygrudge.blockforge.util.FileStorageUtils.isValidServerId(serverId)) return null
+        return io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafeChild(serversDir, serverId)
+    }
+
+    private fun writeConfigAtomically(serverDir: File, server: MinecraftServer) {
+        synchronized(configLock) {
+            if (!serverDir.exists()) serverDir.mkdirs()
+            val configFile = File(serverDir, "server_config.json")
+            val tmpFile = File(serverDir, "server_config.json.tmp")
+            tmpFile.writeText(json.encodeToString(server))
+            if (!tmpFile.renameTo(configFile)) {
+                tmpFile.copyTo(configFile, overwrite = true)
+                tmpFile.delete()
+            }
+        }
+    }
+
     private val _servers = MutableStateFlow<List<MinecraftServer>>(emptyList())
     val servers: StateFlow<List<MinecraftServer>> = _servers.asStateFlow()
 
@@ -53,11 +73,17 @@ class ServerRepository(
         val list = mutableListOf<MinecraftServer>()
 
         serversDir.listFiles()?.forEach { dir ->
-            if (dir.isDirectory) {
+            if (dir.isDirectory && io.github.greygrudge.blockforge.util.FileStorageUtils.isValidServerId(dir.name)) {
                 val configFile = File(dir, "server_config.json")
                 if (configFile.exists()) {
                     try {
-                        val server = json.decodeFromString<MinecraftServer>(configFile.readText())
+                        val server = synchronized(configLock) {
+                            json.decodeFromString<MinecraftServer>(configFile.readText())
+                        }
+                        if (server.id != dir.name) {
+                            Log.w(TAG, "Skipping server config in ${dir.name}: mismatched id '${server.id}'")
+                            return@forEach
+                        }
                         val propFile = File(dir, "server.properties")
                         val actualPort = if (propFile.exists()) {
                             try {
@@ -120,9 +146,8 @@ class ServerRepository(
             )
         )
 
-        // Save server_config.json
-        val configFile = File(serverDir, "server_config.json")
-        configFile.writeText(json.encodeToString(server))
+        // Save server_config.json atomically
+        writeConfigAtomically(serverDir, server)
 
         // Save initial server.properties
         val properties = ServerProperties(motd = motd, serverPort = port)
@@ -151,12 +176,15 @@ class ServerRepository(
     }
 
     fun getServer(serverId: String): MinecraftServer? {
+        val serverDir = resolveServerDir(serverId) ?: return null
         _servers.value.find { it.id == serverId }?.let { return it }
-        val serverDir = File(serversDir, serverId)
         val configFile = File(serverDir, "server_config.json")
         if (configFile.exists()) {
             return try {
-                json.decodeFromString<MinecraftServer>(configFile.readText())
+                val decoded = synchronized(configLock) {
+                    json.decodeFromString<MinecraftServer>(configFile.readText())
+                }
+                decoded.takeIf { it.id == serverId }
             } catch (_: Exception) {
                 null
             }
@@ -165,16 +193,15 @@ class ServerRepository(
     }
 
     suspend fun updateServer(server: MinecraftServer) = withContext(Dispatchers.IO) {
-        val serverDir = File(serversDir, server.id)
+        val serverDir = resolveServerDir(server.id) ?: return@withContext
         if (serverDir.exists()) {
-            val configFile = File(serverDir, "server_config.json")
-            configFile.writeText(json.encodeToString(server))
+            writeConfigAtomically(serverDir, server)
             loadServers()
         }
     }
 
     suspend fun deleteServer(serverId: String): Boolean = withContext(Dispatchers.IO) {
-        val serverDir = File(serversDir, serverId)
+        val serverDir = resolveServerDir(serverId) ?: return@withContext false
         var result = true
         if (serverDir.exists()) {
             result = serverDir.deleteRecursively()
@@ -188,7 +215,8 @@ class ServerRepository(
     }
 
     suspend fun loadServerProperties(serverId: String): ServerProperties = withContext(Dispatchers.IO) {
-        val propFile = File(File(serversDir, serverId), "server.properties")
+        val serverDir = resolveServerDir(serverId) ?: return@withContext ServerProperties()
+        val propFile = File(serverDir, "server.properties")
         if (propFile.exists()) {
             ServerProperties.parse(propFile.readText())
         } else {
@@ -197,14 +225,13 @@ class ServerRepository(
     }
 
     suspend fun saveServerProperties(serverId: String, properties: ServerProperties) = withContext(Dispatchers.IO) {
-        val serverDir = File(serversDir, serverId)
+        val serverDir = resolveServerDir(serverId) ?: return@withContext
         val server = getServer(serverId)
         val propFile = File(serverDir, "server.properties")
         propFile.writeText(properties.toPropertiesFileContent(server?.version))
         if (server != null && properties.serverPort in 1..65535 && server.port != properties.serverPort) {
             val updated = server.copy(port = properties.serverPort)
-            val configFile = File(serverDir, "server_config.json")
-            configFile.writeText(json.encodeToString(updated))
+            writeConfigAtomically(serverDir, updated)
         }
         loadServers()
     }
@@ -237,6 +264,9 @@ class ServerRepository(
     suspend fun exportFileToDownloads(serverId: String, relativePath: String): Boolean = fileRepository.exportFileToDownloads(serverId, relativePath)
     suspend fun unzipFile(serverId: String, relativePath: String, destinationRelativePath: String = "", deleteZipAfter: Boolean = false): Result<Int> = fileRepository.unzipFile(serverId, relativePath, destinationRelativePath, deleteZipAfter)
     suspend fun searchFiles(serverId: String, query: String): List<FileEntry> = fileRepository.searchFiles(serverId, query)
-    fun getServerDirectory(serverId: String): File = File(serversDir, serverId).apply { if (!exists()) mkdirs() }
+    fun getServerDirectory(serverId: String): File {
+        val dir = requireNotNull(resolveServerDir(serverId)) { "Invalid server identifier: $serverId" }
+        return dir.apply { if (!exists()) mkdirs() }
+    }
     suspend fun getServerStorageBytes(serverId: String): Long = fileRepository.getServerStorageBytes(serverId)
 }

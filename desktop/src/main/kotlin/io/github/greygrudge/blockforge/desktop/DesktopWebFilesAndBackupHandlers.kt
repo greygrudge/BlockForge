@@ -56,9 +56,9 @@ internal class DesktopWebFilesAndBackupHandlers(
         } else if (sub != null && method == "POST") {
             val j = DesktopWebJsonUtils.parseJson(body)
             val act = j.optString("action", "add").lowercase()
-            val name = j.optString("name", "").trim()
-            val ip = j.optString("ip", "").trim()
-            val reason = j.optString("reason", "").ifBlank { "Banned by an operator." }
+            val name = j.optString("name", "").replace("\r", "").replace("\n", "").trim()
+            val ip = j.optString("ip", "").replace("\r", "").replace("\n", "").trim()
+            val reason = j.optString("reason", "").replace("\r", " ").replace("\n", " ").trim().ifBlank { "Banned by an operator." }
             val running = processManager.isServerRunning(server.id)
 
             val success = when (sub) {
@@ -130,7 +130,7 @@ internal class DesktopWebFilesAndBackupHandlers(
                         DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Server is not running"))
                         return
                     }
-                    val kickReason = j.optString("reason", "Kicked via Web Admin").ifBlank { "Kicked via Web Admin" }
+                    val kickReason = j.optString("reason", "Kicked via Web Admin").replace("\r", " ").replace("\n", " ").trim().ifBlank { "Kicked via Web Admin" }
                     processManager.sendCommand(server.id, "kick $name $kickReason")
                     true
                 }
@@ -223,7 +223,12 @@ internal class DesktopWebFilesAndBackupHandlers(
             }
             fileAction == "read" && method == "GET" -> {
                 val targetPath = queryParams["path"] ?: ""
-                DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("path", targetPath).put("content", serverRepository.readFile(server.id, targetPath)))
+                try {
+                    val content = serverRepository.readFile(server.id, targetPath)
+                    DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("path", targetPath).put("content", content))
+                } catch (e: IllegalArgumentException) {
+                    DesktopWebJsonUtils.sendJson(out, 413, "Payload Too Large", JSONObject().put("error", e.message ?: "File exceeds maximum editable size."))
+                }
             }
             fileAction == "write" && method == "POST" -> {
                 val j = DesktopWebJsonUtils.parseJson(body)
@@ -282,11 +287,12 @@ internal class DesktopWebFilesAndBackupHandlers(
             fileAction == "download" && method == "GET" -> {
                 val targetPath = queryParams["path"] ?: ""
                 val root = serverRepository.getServerDirectory(server.id)
-                val file = File(root, targetPath)
-                if (!file.exists() || !file.isFile || !FileStorageUtils.isPathInside(file, root)) {
+                val file = FileStorageUtils.resolveSafePath(root, targetPath, allowRoot = false)
+                val isProtected = file != null && (file.name == "server_config.json" || file.name == "server_config.json.tmp") && file.parentFile?.canonicalPath == root.canonicalPath
+                if (file == null || isProtected || !file.exists() || !file.isFile) {
                     DesktopWebJsonUtils.sendJson(out, 404, "Not Found", JSONObject().put("error", "File not found"))
                 } else {
-                    val safeHeaderName = file.name.replace(Regex("""[\\"\r\n]"""), "_")
+                    val safeHeaderName = WebHttpUtils.sanitizeContentDispositionFilename(file.name)
                     WebHttpUtils.sendFileStreamResponse(out, "application/octet-stream", file, mapOf("Content-Disposition" to "attachment; filename=\"$safeHeaderName\""))
                 }
             }
@@ -308,15 +314,25 @@ internal class DesktopWebFilesAndBackupHandlers(
         }
         val dirPath = queryParams["path"] ?: ""
         val safeName = File(queryParams["name"] ?: "").name.trim()
-        if (safeName.isBlank() || safeName == "." || safeName == "..") {
+        if (safeName.isBlank() || safeName == "." || safeName == ".." || safeName.any { it.code < 0x20 || it.code == 0x7F }) {
             DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid file name."))
             return
         }
         val root = serverRepository.getServerDirectory(serverId)
-        val destDir = if (dirPath.isBlank()) root else File(root, dirPath)
-        val destFile = File(destDir, safeName)
-        if (!FileStorageUtils.isPathInside(destFile, root)) {
+        val destDir = FileStorageUtils.resolveSafePath(root, dirPath, allowRoot = true)
+        if (destDir == null) {
             DesktopWebJsonUtils.sendJson(out, 403, "Forbidden", JSONObject().put("error", "Path outside server directory."))
+            return
+        }
+        val destFile = FileStorageUtils.resolveSafeChild(destDir, safeName)
+        if (destFile == null || !FileStorageUtils.isPathInside(destFile, root)) {
+            DesktopWebJsonUtils.sendJson(out, 403, "Forbidden", JSONObject().put("error", "Path outside server directory."))
+            return
+        }
+        val backupsDir = serverRepository.getBackupsDirectory(serverId)
+        val isProtected = (destFile.name == "server_config.json" || destFile.name == "server_config.json.tmp") && destFile.parentFile?.canonicalPath == root.canonicalPath
+        if (isProtected || FileStorageUtils.isPathInside(destFile, backupsDir)) {
+            DesktopWebJsonUtils.sendJson(out, 403, "Forbidden", JSONObject().put("error", "Cannot upload to protected path."))
             return
         }
         destFile.parentFile?.mkdirs()
@@ -339,8 +355,8 @@ internal class DesktopWebFilesAndBackupHandlers(
         requirePerm: (Permission) -> Boolean
     ) {
         val perm = when {
-            sub == "cloud" -> Permission.SERVER_BACKUPS_MANAGE
-            method == "GET" || sub == "create" -> Permission.SERVER_BACKUPS_CREATE
+            sub == "cloud" || sub == "download" -> Permission.SERVER_BACKUPS_MANAGE
+            (sub == null && method == "GET") || sub == "create" -> Permission.SERVER_BACKUPS_CREATE
             else -> Permission.SERVER_BACKUPS_MANAGE
         }
         if (!requirePerm(perm)) return
@@ -364,6 +380,7 @@ internal class DesktopWebFilesAndBackupHandlers(
             sub == "create" && method == "POST" -> {
                 val j = DesktopWebJsonUtils.parseJson(body)
                 val worldOnly = j.optBoolean("isWorldOnly", j.optBoolean("worldOnly", true))
+                if (!worldOnly && !requirePerm(Permission.SERVER_BACKUPS_MANAGE)) return
                 serverRepository.createBackup(server.id, worldOnly).fold(
                     onSuccess = { b ->
                         userRepository.recordAudit(currentUser, "BACKUP_CREATE", server.name, b.fileName, effectiveIp)
@@ -373,7 +390,7 @@ internal class DesktopWebFilesAndBackupHandlers(
                             b.fileName
                         )
                         val cfg = server.cloudBackupConfig
-                        if (cfg.enabled) {
+                        if (cfg.enabled && cfg.autoSyncOnBackup) {
                             val backupFile = File(serverRepository.getBackupsDirectory(server.id), b.fileName)
                             if (backupFile.exists()) {
                                 scopeProvider()?.launch {
@@ -397,12 +414,12 @@ internal class DesktopWebFilesAndBackupHandlers(
             }
             sub == "download" && method == "GET" -> {
                 val rawName = queryParams["file"] ?: queryParams["fileName"] ?: ""
-                val name = File(rawName).name
-                val f = File(serverRepository.getBackupsDirectory(server.id), name)
-                if (name.isBlank() || !f.exists() || !f.isFile) {
+                val safeChild = FileStorageUtils.resolveSafeChild(serverRepository.getBackupsDirectory(server.id), File(rawName).name)
+                if (safeChild == null || !safeChild.exists() || !safeChild.isFile) {
                     DesktopWebJsonUtils.sendJson(out, 404, "Not Found", JSONObject().put("error", "Backup not found"))
                 } else {
-                    WebHttpUtils.sendFileStreamResponse(out, "application/zip", f, mapOf("Content-Disposition" to "attachment; filename=\"$name\""))
+                    val safeHeaderName = WebHttpUtils.sanitizeContentDispositionFilename(safeChild.name)
+                    WebHttpUtils.sendFileStreamResponse(out, "application/zip", safeChild, mapOf("Content-Disposition" to "attachment; filename=\"$safeHeaderName\""))
                 }
             }
             sub == "restore" && method == "POST" -> {

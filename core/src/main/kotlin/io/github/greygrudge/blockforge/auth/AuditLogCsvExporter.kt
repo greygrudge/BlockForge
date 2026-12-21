@@ -30,7 +30,12 @@ object AuditLogCsvExporter {
     }
 
     private fun escapeCell(value: String): String {
-        val escaped = value.replace("\"", "\"\"")
+        val neutralized = if (value.isNotEmpty() && value[0] in charArrayOf('=', '+', '-', '@', '\t', '\r')) {
+            "'$value"
+        } else {
+            value
+        }
+        val escaped = neutralized.replace("\"", "\"\"")
         return "\"$escaped\""
     }
 }

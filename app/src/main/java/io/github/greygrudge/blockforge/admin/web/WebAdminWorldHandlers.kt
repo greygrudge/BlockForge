@@ -72,12 +72,15 @@ internal class WebAdminWorldHandlers(
             .getOrElse { return webApiBadRequest("Invalid dimension type") }
         val createBackup = json.optBoolean("createBackup", true)
         val serverDir = serverRepository.getServerDirectory(serverId)
-        val props = serverRepository.loadServerProperties(serverId)
+        val levelName = serverRepository.loadServerProperties(serverId).levelName.trim().ifBlank { "world" }
+        if (!io.github.greygrudge.blockforge.util.FileStorageUtils.isValidWorldName(levelName)) {
+            return webApiBadRequest("Invalid world level-name.")
+        }
 
         if (createBackup) {
             backupRepository.createBackup(serverDir, isWorldOnly = true)
         }
-        val success = WorldManager.resetDimension(serverDir, dimType, props.levelName)
+        val success = WorldManager.resetDimension(serverDir, dimType, levelName)
         return webApiOk(JSONObject().put("success", success))
     }
 
@@ -99,7 +102,10 @@ internal class WebAdminWorldHandlers(
                     ?: InhabitedTimeThreshold.UNTOUCHED
             }
         val serverDir = serverRepository.getServerDirectory(serverId)
-        val props = serverRepository.loadServerProperties(serverId)
+        val levelName = serverRepository.loadServerProperties(serverId).levelName.trim().ifBlank { "world" }
+        if (!io.github.greygrudge.blockforge.util.FileStorageUtils.isValidWorldName(levelName)) {
+            return webApiBadRequest("Invalid world level-name.")
+        }
 
         if (createBackup) {
             backupRepository.createBackup(serverDir, isWorldOnly = true)
@@ -110,7 +116,7 @@ internal class WebAdminWorldHandlers(
             pruneEnd = pruneEnd,
             createBackup = createBackup
         )
-        val result = ChunkOptimizer.optimizeWorld(serverDir, options, props.levelName)
+        val result = ChunkOptimizer.optimizeWorld(serverDir, options, levelName)
         return webApiOk(
             JSONObject()
                 .put("success", true)
@@ -131,10 +137,13 @@ internal class WebAdminWorldHandlers(
             return null to webApiBadRequest("Stop the server before exporting the world.")
         }
         val serverDir = serverRepository.getServerDirectory(serverId)
-        val props = serverRepository.loadServerProperties(serverId)
+        val levelName = serverRepository.loadServerProperties(serverId).levelName.trim().ifBlank { "world" }
+        if (!io.github.greygrudge.blockforge.util.FileStorageUtils.isValidWorldName(levelName)) {
+            return null to webApiBadRequest("Invalid world level-name.")
+        }
         val tempFile = File.createTempFile("blockforge_world_${server.id}_", ".zip")
         val success = tempFile.outputStream().use { out ->
-            WorldManager.exportWorld(serverDir, out, props.levelName)
+            WorldManager.exportWorld(serverDir, out, levelName)
         }
         if (!success) {
             tempFile.delete()
@@ -149,11 +158,14 @@ internal class WebAdminWorldHandlers(
             return webApiBadRequest("Stop the server before importing a world.")
         }
         val serverDir = serverRepository.getServerDirectory(serverId)
-        val props = serverRepository.loadServerProperties(serverId)
+        val levelName = serverRepository.loadServerProperties(serverId).levelName.trim().ifBlank { "world" }
+        if (!io.github.greygrudge.blockforge.util.FileStorageUtils.isValidWorldName(levelName)) {
+            return webApiBadRequest("Invalid world level-name.")
+        }
         if (createBackup) {
             backupRepository.createBackup(serverDir, isWorldOnly = true)
         }
-        val result = WorldManager.importWorldFromZip(serverDir, uploadedZip, props.levelName)
+        val result = WorldManager.importWorldFromZip(serverDir, uploadedZip, levelName)
         return result.fold(
             onSuccess = { msg -> webApiOk(JSONObject().put("success", true).put("message", msg)) },
             onFailure = { err -> webApiBadRequest(err.message ?: "Failed to import world archive.") }
@@ -349,7 +361,10 @@ internal class WebAdminWorldHandlers(
         val json = parseWebJsonObject(body)
         val action = json.optString("action", "start").lowercase()
         val dim = json.optString("dimension", "OVERWORLD").uppercase()
-        val levelName = serverRepository.loadServerProperties(serverId).levelName.ifBlank { "world" }
+        val levelName = serverRepository.loadServerProperties(serverId).levelName.trim().ifBlank { "world" }
+        if (!io.github.greygrudge.blockforge.util.FileStorageUtils.isValidWorldName(levelName)) {
+            return webApiBadRequest("Invalid world level-name.")
+        }
         val targetWorld = when (dim) {
             "NETHER" -> "${levelName}_nether"
             "THE_END" -> "${levelName}_the_end"

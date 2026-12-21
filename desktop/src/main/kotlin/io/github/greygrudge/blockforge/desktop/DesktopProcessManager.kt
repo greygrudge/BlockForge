@@ -389,7 +389,12 @@ class DesktopProcessManager(
             "-Dterminal.ansi=true"
         )
         if (server.jvmArgs.isNotBlank()) {
-            args.addAll(server.jvmArgs.trim().split(Regex("\\s+")))
+            val validated = io.github.greygrudge.blockforge.util.JvmArgsValidator.validate(server.jvmArgs)
+            if (validated.isSuccess) {
+                args.addAll(validated.getOrThrow())
+            } else {
+                CoreLog.w(TAG, "Ignoring invalid JVM args for ${server.name}: ${validated.exceptionOrNull()?.message}")
+            }
         }
         val argsFileName = if (DesktopPlatform.isWindows) "win_args.txt" else "unix_args.txt"
         val checkModLoaderArgs = server.type == ServerType.FORGE ||

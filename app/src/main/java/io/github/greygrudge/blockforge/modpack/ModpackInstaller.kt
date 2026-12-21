@@ -4,19 +4,21 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import io.github.greygrudge.blockforge.api.BlockForgeHttpClient
+import io.github.greygrudge.blockforge.util.ModpackSecurityUtils
 import io.github.greygrudge.blockforge.util.ServerModFilter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
-import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 class ModpackInstaller {
     companion object {
         private const val TAG = "ModpackInstaller"
+        private const val MAX_INDEX_BYTES = 4 * 1024 * 1024
         private val json = Json { ignoreUnknownKeys = true }
     }
 
@@ -69,6 +71,10 @@ class ModpackInstaller {
                 if (!target.canonicalPath.startsWith(serverCanonPrefix)) {
                     throw SecurityException("Modpack entry escapes server directory: $relativePath")
                 }
+                val relName = target.canonicalPath.removePrefix(serverCanonPrefix).replace('\\', '/')
+                if (relName == "server_config.json" || relName == "server_config.json.tmp") {
+                    throw SecurityException("Modpack entry cannot overwrite protected file: $relativePath")
+                }
                 return target
             }
 
@@ -80,7 +86,7 @@ class ModpackInstaller {
                     while (entry != null) {
                         val name = entry.name.replace('\\', '/')
                         if (name == "modrinth.index.json") {
-                            val jsonStr = zipIn.bufferedReader(Charsets.UTF_8).readText()
+                            val jsonStr = readBoundedUtf8(zipIn, MAX_INDEX_BYTES)
                             modpackIndex = json.decodeFromString<ModpackIndex>(jsonStr)
                         } else if (name.startsWith("overrides/") && !entry.isDirectory) {
                             val relativePath = name.removePrefix("overrides/")
@@ -113,7 +119,7 @@ class ModpackInstaller {
 
             Log.i(TAG, "Installing Modpack '${index.name}' with ${filesToDownload.size} server mods")
 
-            val modsDir = File(serverDir, "mods").apply { if (!exists()) mkdirs() }
+            File(serverDir, "mods").apply { if (!exists()) mkdirs() }
 
             // Download mod files
             for ((idx, fileEntry) in filesToDownload.withIndex()) {
@@ -133,8 +139,20 @@ class ModpackInstaller {
                     )
                 )
 
+                val sha512 = fileEntry.hashes["sha512"]
+                val sha1 = fileEntry.hashes["sha1"]
+                if (sha512.isNullOrBlank() && sha1.isNullOrBlank()) {
+                    Log.w(TAG, "Skipping $fileName: missing SHA-512/SHA-1 hash in modpack index")
+                    continue
+                }
+
                 var downloaded = false
                 for (downloadUrl in fileEntry.downloads) {
+                    val urlCheck = ModpackSecurityUtils.validateDownloadUrl(downloadUrl)
+                    if (urlCheck.isFailure) {
+                        Log.w(TAG, "Rejected modpack download URL '$downloadUrl': ${urlCheck.exceptionOrNull()?.message}")
+                        continue
+                    }
                     try {
                         val req = BlockForgeHttpClient.newGetRequest(downloadUrl)
                         BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
@@ -146,10 +164,8 @@ class ModpackInstaller {
                                     }
                                 }
 
-                                // Verify SHA-1 / SHA-512 if provided
-                                val expectedSha1 = fileEntry.hashes["sha1"]
-                                if (expectedSha1 != null && !verifyHash(targetFile, "SHA-1", expectedSha1)) {
-                                    Log.w(TAG, "SHA-1 mismatch for $fileName, attempting fallback")
+                                if (!ModpackSecurityUtils.verifyFileHash(targetFile, sha512, sha1)) {
+                                    Log.w(TAG, "Hash mismatch for $fileName, removing file and attempting fallback")
                                     targetFile.delete()
                                     return@use
                                 }
@@ -159,12 +175,13 @@ class ModpackInstaller {
                         }
                         if (downloaded) break
                     } catch (e: Exception) {
+                        targetFile.delete()
                         Log.w(TAG, "Download attempt failed for $downloadUrl: ${e.message}")
                     }
                 }
 
                 if (!downloaded && !targetFile.exists()) {
-                    Log.w(TAG, "Could not download mod $fileName from any mirror")
+                    Log.w(TAG, "Could not download mod $fileName from any permitted mirror")
                 }
             }
 
@@ -184,7 +201,7 @@ class ModpackInstaller {
             var entry = zipIn.nextEntry
             while (entry != null) {
                 if (entry.name.replace('\\', '/') == "modrinth.index.json") {
-                    return zipIn.bufferedReader(Charsets.UTF_8).readText()
+                    return readBoundedUtf8(zipIn, MAX_INDEX_BYTES)
                 }
                 zipIn.closeEntry()
                 entry = zipIn.nextEntry
@@ -193,22 +210,20 @@ class ModpackInstaller {
         return null
     }
 
-    private fun verifyHash(file: File, algorithm: String, expectedHex: String): Boolean {
-        return try {
-            val digest = MessageDigest.getInstance(algorithm)
-            file.inputStream().use { fis ->
-                val buffer = ByteArray(8192)
-                var read: Int
-                while (fis.read(buffer).also { read = it } != -1) {
-                    digest.update(buffer, 0, read)
-                }
+    private fun readBoundedUtf8(input: InputStream, maxBytes: Int): String {
+        val baos = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val read = input.read(buf)
+            if (read == -1) break
+            total += read
+            if (total > maxBytes) {
+                throw SecurityException("modrinth.index.json exceeds maximum allowed size ($maxBytes bytes)")
             }
-            val hashBytes = digest.digest()
-            val computedHex = hashBytes.joinToString("") { "%02x".format(it) }
-            computedHex.equals(expectedHex.trim(), ignoreCase = true)
-        } catch (_: Exception) {
-            true // Don't fail if digest fails
+            baos.write(buf, 0, read)
         }
+        return baos.toString(Charsets.UTF_8.name())
     }
 }
 

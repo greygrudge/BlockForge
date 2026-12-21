@@ -54,40 +54,70 @@ class UpnpClient {
 
                 val startTime = System.currentTimeMillis()
                 val buffer = ByteArray(2048)
+                val locationToSenderIp = linkedMapOf<String, String>()
                 while (System.currentTimeMillis() - startTime < DISCOVERY_TIMEOUT_MS) {
                     try {
                         val responsePacket = DatagramPacket(buffer, buffer.size)
                         socket.receive(responsePacket)
+                        val senderIp = responsePacket.address?.hostAddress ?: continue
                         val response = String(responsePacket.data, 0, responsePacket.length, Charsets.UTF_8)
                         val location = extractHeader(response, "LOCATION")
                         if (!location.isNullOrBlank()) {
-                            locations.add(location.trim())
+                            locationToSenderIp.putIfAbsent(location.trim(), senderIp)
                         }
                     } catch (_: Exception) {
                         // Socket read timeout or no further packet
-                        if (locations.isNotEmpty()) break
+                        if (locationToSenderIp.isNotEmpty()) break
+                    }
+                }
+                for ((loc, senderIp) in locationToSenderIp) {
+                    val gateway = parseDeviceDescription(loc, senderIp)
+                    if (gateway != null) {
+                        return@withContext gateway
                     }
                 }
             }
         } catch (e: Exception) {
             Log.w(TAG, "UPnP SSDP broadcast error: ${e.message}")
         }
-
-        for (loc in locations) {
-            val gateway = parseDeviceDescription(loc)
-            if (gateway != null) {
-                return@withContext gateway
-            }
-        }
         null
     }
 
-    private suspend fun parseDeviceDescription(locationUrl: String): UpnpGateway? = withContext(Dispatchers.IO) {
+    private fun isUrlMatchingResponderIp(rawUrl: String, responderIp: String): Boolean {
+        val uri = runCatching { URI(rawUrl) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase() ?: return false
+        if (scheme != "http" && scheme != "https") return false
+        val host = uri.host?.trim('[', ']') ?: return false
+        return host == responderIp
+    }
+
+    private fun escapeXml(value: String): String {
+        return value
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&apos;")
+    }
+
+    private fun readBoundedBody(resp: okhttp3.Response, maxBytes: Long = 1024L * 1024L): String {
+        val source = resp.body.source()
+        source.request(maxBytes + 1)
+        val buffer = source.buffer
+        val bytesToRead = minOf(buffer.size, maxBytes)
+        return buffer.readString(bytesToRead, Charsets.UTF_8)
+    }
+
+    private suspend fun parseDeviceDescription(locationUrl: String, responderIp: String): UpnpGateway? = withContext(Dispatchers.IO) {
         try {
+            if (!isUrlMatchingResponderIp(locationUrl, responderIp)) {
+                Log.w(TAG, "Ignoring UPnP location whose host does not match SSDP responder $responderIp: $locationUrl")
+                return@withContext null
+            }
             val req = BlockForgeHttpClient.newGetRequest(locationUrl)
             val xml = BlockForgeHttpClient.client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@withContext null
-                resp.body.string()
+                readBoundedBody(resp)
             }
 
             val friendlyName = extractTag(xml, "friendlyName") ?: "UPnP Router"
@@ -104,6 +134,10 @@ class UpnpClient {
                 if (serviceBlock != null) {
                     val rawControlUrl = extractTag(serviceBlock, "controlURL") ?: continue
                     val resolvedControlUrl = resolveUrl(locationUrl, rawControlUrl)
+                    if (!isUrlMatchingResponderIp(resolvedControlUrl, responderIp)) {
+                        Log.w(TAG, "Ignoring UPnP controlURL whose host does not match SSDP responder $responderIp: $resolvedControlUrl")
+                        continue
+                    }
                     Log.i(TAG, "Discovered UPnP Gateway '$friendlyName' with service $st at $resolvedControlUrl")
                     return@withContext UpnpGateway(
                         location = locationUrl,
@@ -147,6 +181,9 @@ class UpnpClient {
         description: String = "BlockForge Server",
         leaseDurationSeconds: Int = 0
     ): Boolean = withContext(Dispatchers.IO) {
+        val safeDescription = escapeXml(description.take(128))
+        val safeProtocol = escapeXml(protocol)
+        val safeInternalIp = escapeXml(internalIp)
         val soapBody = """
             <?xml version="1.0" encoding="utf-8"?>
             <s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
@@ -154,11 +191,11 @@ class UpnpClient {
                     <u:AddPortMapping xmlns:u="${gateway.serviceType}">
                         <NewRemoteHost></NewRemoteHost>
                         <NewExternalPort>$externalPort</NewExternalPort>
-                        <NewProtocol>$protocol</NewProtocol>
+                        <NewProtocol>$safeProtocol</NewProtocol>
                         <NewInternalPort>$internalPort</NewInternalPort>
-                        <NewInternalClient>$internalIp</NewInternalClient>
+                        <NewInternalClient>$safeInternalIp</NewInternalClient>
                         <NewEnabled>1</NewEnabled>
-                        <NewPortMappingDescription>$description</NewPortMappingDescription>
+                        <NewPortMappingDescription>$safeDescription</NewPortMappingDescription>
                         <NewLeaseDuration>$leaseDurationSeconds</NewLeaseDuration>
                     </u:AddPortMapping>
                 </s:Body>

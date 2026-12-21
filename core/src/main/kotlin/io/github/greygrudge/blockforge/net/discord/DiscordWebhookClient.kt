@@ -193,6 +193,9 @@ object DiscordWebhookClient {
     ): String {
         val root = buildJsonObject {
             put("username", "BlockForge")
+            putJsonObject("allowed_mentions") {
+                putJsonArray("parse") {}
+            }
             putJsonArray("embeds") {
                 addJsonObject {
                     put("title", title)

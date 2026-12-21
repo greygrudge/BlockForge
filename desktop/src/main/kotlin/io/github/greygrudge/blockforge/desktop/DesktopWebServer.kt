@@ -135,23 +135,45 @@ class DesktopWebServer(
             }
 
             val headers = mutableMapOf<String, String>()
+            var headerCount = 0
             while (true) {
                 val line = WebHttpUtils.readAsciiLine(rawIn) ?: break
                 if (line.isEmpty()) break
+                headerCount++
+                if (headerCount > 100) {
+                    DesktopWebJsonUtils.sendJson(out, 431, "Request Header Fields Too Large", JSONObject().put("error", "Too many HTTP headers."))
+                    return
+                }
                 val colon = line.indexOf(':')
                 if (colon > 0) {
                     headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
                 }
             }
-            val contentLength = headers["content-length"]?.toLongOrNull() ?: 0L
+            val contentLengthRaw = headers["content-length"]
+            val contentLength = if (contentLengthRaw != null) {
+                val parsed = contentLengthRaw.toLongOrNull()
+                if (parsed == null || parsed < 0L) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid Content-Length header."))
+                    return
+                }
+                parsed
+            } else 0L
 
             if (method == "GET" && !path.startsWith("/api/")) {
                 serveStaticAsset(out, path)
                 return
             }
 
-            val token = WebHttpUtils.extractToken(headers["authorization"], headers["cookie"])
-            val effectiveIp = WebHttpUtils.resolveEffectiveIp(clientIp, headers["x-forwarded-for"])
+            val authHeader = headers["authorization"]
+            val usedCookieAuth = (authHeader.isNullOrBlank() || !authHeader.startsWith("Bearer ", ignoreCase = true)) &&
+                !headers["cookie"].isNullOrBlank()
+            val token = WebHttpUtils.extractToken(authHeader, headers["cookie"])
+            val effectiveIp = WebHttpUtils.resolveEffectiveIp(clientIp, headers["x-forwarded-for"], trustProxy = false)
+
+            if (!WebHttpUtils.isCsrfOriginAllowed(method, headers, usedCookieAuth)) {
+                DesktopWebJsonUtils.sendJson(out, 403, "Forbidden", JSONObject().put("error", "Cross-origin request rejected."))
+                return
+            }
 
             val isFileUpload = method == "POST" && path.startsWith("/api/servers/") && path.endsWith("/files/upload")
             val isPluginUpload = method == "POST" && path.startsWith("/api/servers/") && path.endsWith("/plugins/upload")
@@ -166,6 +188,10 @@ class DesktopWebServer(
                 return
             }
 
+            if (contentLength > 5L * 1024L * 1024L) {
+                DesktopWebJsonUtils.sendJson(out, 413, "Payload Too Large", JSONObject().put("error", "Request body exceeds 5 MB limit."))
+                return
+            }
             val body = if (contentLength in 1..(5L * 1024L * 1024L)) {
                 WebHttpUtils.readFixedBytes(rawIn, contentLength.toInt()).toString(Charsets.UTF_8)
             } else ""
@@ -186,7 +212,11 @@ class DesktopWebServer(
             if (path == "/api/logout" && method == "POST") {
                 sessionManager.invalidateSession(token)
                 userRepository.recordAudit(currentUser, "LOGOUT", currentUser.username, "Signed out", effectiveIp)
-                DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true))
+                WebHttpUtils.sendResponse(
+                    out, 200, "OK", "application/json; charset=utf-8",
+                    JSONObject().put("success", true).toString().toByteArray(Charsets.UTF_8),
+                    mapOf("Set-Cookie" to "session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax")
+                )
                 return
             }
 
@@ -212,8 +242,15 @@ class DesktopWebServer(
                     j.optString("newPassword", "")
                 ).fold(
                     onSuccess = {
+                        sessionManager.revokeUserSessions(currentUser.id)
+                        val newSession = sessionManager.createSession(currentUser.id, currentUser.username, currentUser.role, effectiveIp)
                         userRepository.recordAudit(currentUser, "PASSWORD_CHANGE", currentUser.username, "Changed own password", effectiveIp)
-                        DesktopWebJsonUtils.sendJson(out, 200, "OK", JSONObject().put("success", true))
+                        val payload = JSONObject().put("success", true).put("token", newSession.token)
+                        WebHttpUtils.sendResponse(
+                            out, 200, "OK", "application/json; charset=utf-8",
+                            payload.toString().toByteArray(Charsets.UTF_8),
+                            mapOf("Set-Cookie" to "session=${newSession.token}; Path=/; HttpOnly; SameSite=Lax")
+                        )
                     },
                     onFailure = { err ->
                         DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", err.message ?: "Failed to change password"))
@@ -350,6 +387,7 @@ class DesktopWebServer(
                 return
             }
             if (path == "/api/whats-new" && method == "POST") {
+                if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return
                 val j = DesktopWebJsonUtils.parseJson(body)
                 if (j.optBoolean("markSeen", false)) {
                     DesktopDiagnosticsManager.markWhatsNewSeen(paths)
@@ -439,7 +477,7 @@ class DesktopWebServer(
                 val macros = when (method) {
                     "GET" -> macroStore.getMacros()
                     "POST" -> {
-                        if (!requirePerm(out, currentUser, Permission.SERVER_CONSOLE_WRITE)) return
+                        if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return
                         val parsed = io.github.greygrudge.blockforge.net.http.WebAdminPayloadBuilders.parseConsoleMacrosJson(body)
                         val saved = macroStore.saveMacros(parsed)
                         userRepository.recordAudit(currentUser, "MACROS_UPDATE", "console", "Saved ${saved.size} console macros", effectiveIp)
@@ -461,7 +499,7 @@ class DesktopWebServer(
                 return
             }
             if (path == "/api/macros/reset" && method == "POST") {
-                if (!requirePerm(out, currentUser, Permission.SERVER_CONSOLE_WRITE)) return
+                if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return
                 val macros = macroStore.resetToDefaults()
                 userRepository.recordAudit(currentUser, "MACROS_RESET", "console", "Reset console macros to defaults", effectiveIp)
                 val payload = io.github.greygrudge.blockforge.net.http.WebAdminPayloadBuilders.buildConsoleMacrosJson(macros)
@@ -502,8 +540,14 @@ class DesktopWebServer(
                 return
             }
             if (path.startsWith("/api/servers/jobs/") && method == "GET") {
-                if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return
-                coreHandlers.handleGetJob(out, path.removePrefix("/api/servers/jobs/").trim('/'))
+                val jobId = path.removePrefix("/api/servers/jobs/").trim('/')
+                val jobServerId = coreHandlers.getJobServerId(jobId)
+                if (jobServerId != null) {
+                    if (!requirePerm(out, currentUser, Permission.SERVER_SETTINGS_WRITE, jobServerId)) return
+                } else {
+                    if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return
+                }
+                coreHandlers.handleGetJob(out, jobId)
                 return
             }
 

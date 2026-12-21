@@ -58,7 +58,10 @@ class WebAdminServer(
         private const val TAG = "WebAdminServer"
     }
 
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine error in WebAdminServer", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val apiHandlers = WebAdminApiHandlers(context, scope, serverRepository, processManager, serverSoftwareManager)
     private val extHandlers = WebAdminExtendedHandlers(
         context = context,
@@ -141,11 +144,17 @@ class WebAdminServer(
             val rawQuery = if (rawUri.contains("?")) rawUri.substringAfter("?") else ""
             val queryParams = parseQueryParams(rawQuery)
 
-            // Read Headers
+            // Read Headers (capped at 100)
             val headers = mutableMapOf<String, String>()
+            var headerCount = 0
             while (true) {
                 val headerLine = readHeaderLine(rawIn) ?: break
                 if (headerLine.isEmpty()) break
+                headerCount++
+                if (headerCount > 100) {
+                    sendResponse(out, 431, "Request Header Fields Too Large", "application/json", JSONObject().put("error", "Too many HTTP headers.").toString().toByteArray(Charsets.UTF_8))
+                    return
+                }
                 val colonIdx = headerLine.indexOf(':')
                 if (colonIdx > 0) {
                     val key = headerLine.substring(0, colonIdx).trim().lowercase()
@@ -165,7 +174,16 @@ class WebAdminServer(
                 return
             }
 
-            val contentLength = headers["content-length"]?.toLongOrNull() ?: 0L
+            val contentLengthRaw = headers["content-length"]
+            val contentLength = if (contentLengthRaw != null) {
+                val parsed = contentLengthRaw.toLongOrNull()
+                if (parsed == null || parsed < 0L) {
+                    sendResponse(out, 400, "Bad Request", "application/json", JSONObject().put("error", "Invalid Content-Length header.").toString().toByteArray(Charsets.UTF_8))
+                    return
+                }
+                parsed
+            } else 0L
+
             val isWorldImportUpload = method == "POST" && path.startsWith("/api/servers/") && path.endsWith("/world/import")
             val isPluginJarUpload = method == "POST" && path.startsWith("/api/servers/") && path.endsWith("/plugins/upload")
             val isModpackUpload = method == "POST" && path.startsWith("/api/servers/") && path.endsWith("/modpack/import")
@@ -176,11 +194,14 @@ class WebAdminServer(
             // Extract Auth Token before reading potentially large bodies
             val authHeader = headers["authorization"]
             val cookieHeader = headers["cookie"]
+            val usedCookieAuth = (authHeader.isNullOrBlank() || !authHeader.startsWith("Bearer ", ignoreCase = true)) &&
+                !cookieHeader.isNullOrBlank()
             val token = extractToken(authHeader, cookieHeader)
-            val effectiveIp = if (clientIp == "127.0.0.1" || clientIp == "::1") {
-                headers["x-forwarded-for"]?.substringBefore(",")?.trim()?.takeIf { it.isNotBlank() } ?: clientIp
-            } else {
-                clientIp
+            val effectiveIp = WebHttpUtils.resolveEffectiveIp(clientIp, headers["x-forwarded-for"], trustProxy = false)
+
+            if (!WebHttpUtils.isCsrfOriginAllowed(method, headers, usedCookieAuth)) {
+                sendResponse(out, 403, "Forbidden", "application/json", JSONObject().put("error", "Cross-origin request rejected.").toString().toByteArray(Charsets.UTF_8))
+                return
             }
 
             if (isBinaryUpload) {
@@ -247,12 +268,15 @@ class WebAdminServer(
                                 WebApiResult(400, "Bad Request", JSONObject().put("error", "Invalid file name."))
                             } else {
                                 val serverDir = serverRepository.getServerDirectory(serverId.orEmpty())
-                                val targetDir = if (dirPath.isBlank()) serverDir else File(serverDir, dirPath)
-                                val destFile = File(targetDir, safeName)
-                                val serverCanon = serverDir.canonicalPath
-                                val destCanon = destFile.canonicalPath
-                                if (!destCanon.startsWith(serverCanon + File.separator)) {
-                                    WebApiResult(403, "Forbidden", JSONObject().put("error", "Target path is outside server directory."))
+                                val targetDir = io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafePath(serverDir, dirPath, allowRoot = true)
+                                val destFile = targetDir?.let { io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafeChild(it, safeName) }
+                                val isProtected = destFile != null && (
+                                    destFile.canonicalPath == File(serverDir.canonicalPath, "server_config.json").canonicalPath ||
+                                        destFile.canonicalPath == File(serverDir.canonicalPath, "server_config.json.tmp").canonicalPath ||
+                                        io.github.greygrudge.blockforge.util.FileStorageUtils.isPathInside(destFile, File(serverDir, "backups"))
+                                    )
+                                if (destFile == null || isProtected) {
+                                    WebApiResult(403, "Forbidden", JSONObject().put("error", "Target path is restricted or outside server directory."))
                                 } else {
                                     destFile.parentFile?.mkdirs()
                                     tempFile.copyTo(destFile, overwrite = true)
@@ -281,7 +305,11 @@ class WebAdminServer(
             }
 
             // Read JSON/Text Body if present (Max 5MB)
-            val body = if (contentLength > 0 && contentLength < 5L * 1024 * 1024) {
+            if (contentLength > 5L * 1024L * 1024L) {
+                sendResponse(out, 413, "Payload Too Large", "application/json", JSONObject().put("error", "Request body exceeds 5 MB limit.").toString().toByteArray(Charsets.UTF_8))
+                return
+            }
+            val body = if (contentLength in 1..(5L * 1024L * 1024L)) {
                 readFixedBytes(rawIn, contentLength.toInt()).toString(Charsets.UTF_8)
             } else {
                 ""
@@ -332,7 +360,11 @@ class WebAdminServer(
             security.invalidateSession(token)
             userRepository.recordAudit(currentUser, "LOGOUT", currentUser.username, "Signed out", effectiveIp)
             val resp = JSONObject().put("success", true)
-            sendResponse(out, 200, "OK", "application/json", resp.toString().toByteArray(Charsets.UTF_8))
+            sendResponse(
+                out, 200, "OK", "application/json",
+                resp.toString().toByteArray(Charsets.UTF_8),
+                mapOf("Set-Cookie" to "session=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax")
+            )
             return true
         }
 
@@ -359,8 +391,14 @@ class WebAdminServer(
             val res = userRepository.changeOwnPassword(currentUser.id, currentPass, newPass)
             res.fold(
                 onSuccess = {
+                    security.revokeUserSessions(currentUser.id)
+                    val newSession = security.createSession(currentUser.id, currentUser.username, currentUser.role, effectiveIp)
                     userRepository.recordAudit(currentUser, "PASSWORD_CHANGE", currentUser.username, "Changed own password", effectiveIp)
-                    sendResponse(out, 200, "OK", "application/json", JSONObject().put("success", true).toString().toByteArray(Charsets.UTF_8))
+                    sendResponse(
+                        out, 200, "OK", "application/json",
+                        JSONObject().put("success", true).put("token", newSession.token).toString().toByteArray(Charsets.UTF_8),
+                        mapOf("Set-Cookie" to "session=${newSession.token}; Path=/; HttpOnly; SameSite=Lax")
+                    )
                 },
                 onFailure = { err ->
                     sendResponse(out, 400, "Bad Request", "application/json", JSONObject().put("error", err.message ?: "Failed to change password").toString().toByteArray(Charsets.UTF_8))
@@ -591,6 +629,7 @@ class WebAdminServer(
             val updatePrefs = io.github.greygrudge.blockforge.repository.UpdatePreferences(context)
             val majorVersion = io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog.CURRENT_MAJOR_VERSION
             if (method == "POST") {
+                if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
                 val j = runCatching { JSONObject(body) }.getOrDefault(JSONObject())
                 if (j.optBoolean("markSeen", false)) {
                     updatePrefs.lastSeenWhatsNewVersion = majorVersion
@@ -619,7 +658,7 @@ class WebAdminServer(
             val macros = when (method) {
                 "GET" -> prefs.getMacros()
                 "POST" -> {
-                    if (!requirePerm(out, currentUser, Permission.SERVER_CONSOLE_WRITE)) return true
+                    if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
                     val parsed = io.github.greygrudge.blockforge.net.http.WebAdminPayloadBuilders.parseConsoleMacrosJson(body)
                     prefs.saveMacros(parsed)
                     userRepository.recordAudit(currentUser, "MACROS_UPDATE", "console", "Saved ${parsed.size} console macros", effectiveIp)
@@ -636,7 +675,7 @@ class WebAdminServer(
         }
 
         if (path == "/api/macros/reset" && method == "POST") {
-            if (!requirePerm(out, currentUser, Permission.SERVER_CONSOLE_WRITE)) return true
+            if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
             val prefs = io.github.greygrudge.blockforge.repository.ConsolePreferences(context)
             val macros = prefs.resetMacrosToDefaults()
             userRepository.recordAudit(currentUser, "MACROS_RESET", "console", "Reset console macros to defaults", effectiveIp)
@@ -690,11 +729,12 @@ class WebAdminServer(
                 sendApiResult(out, errResult)
             } else if (zipFile != null) {
                 try {
+                    val safeName = WebHttpUtils.sanitizeContentDispositionFilename(zipFile.name)
                     sendFileStreamResponse(
                         out = out,
                         contentType = "application/zip",
                         file = zipFile,
-                        extraHeaders = mapOf("Content-Disposition" to "attachment; filename=\"${zipFile.name}\"")
+                        extraHeaders = mapOf("Content-Disposition" to "attachment; filename=\"$safeName\"")
                     )
                 } finally {
                     zipFile.delete()
@@ -755,8 +795,18 @@ class WebAdminServer(
             return true
         }
         if (path.startsWith("/api/servers/jobs/") && method == "GET") {
-            if (!requirePerm(out, currentUser, Permission.MANAGE_HOST)) return true
             val jobId = path.removePrefix("/api/servers/jobs/").trim('/')
+            val jobServerId = apiHandlers.getJobServerId(jobId)
+            val allowed = if (jobServerId != null) {
+                userRepository.hasPermission(currentUser, Permission.SERVER_SETTINGS_WRITE, jobServerId) ||
+                    userRepository.hasPermission(currentUser, Permission.MANAGE_HOST)
+            } else {
+                userRepository.hasPermission(currentUser, Permission.MANAGE_HOST)
+            }
+            if (!allowed) {
+                requirePerm(out, currentUser, Permission.MANAGE_HOST)
+                return true
+            }
             sendApiResult(out, apiHandlers.handleGetCreationJob(jobId))
             return true
         }
@@ -937,8 +987,12 @@ class WebAdminServer(
                         }
                         "backups" -> {
                             when {
+                                sub == "download" -> Permission.SERVER_BACKUPS_MANAGE
+                                sub == "create" -> {
+                                    val j = runCatching { JSONObject(if (body.isBlank()) "{}" else body) }.getOrDefault(JSONObject())
+                                    if (j.optBoolean("isWorldOnly", true)) Permission.SERVER_BACKUPS_CREATE else Permission.SERVER_BACKUPS_MANAGE
+                                }
                                 method == "GET" -> Permission.SERVER_BACKUPS_CREATE
-                                sub == "create" -> Permission.SERVER_BACKUPS_CREATE
                                 else -> Permission.SERVER_BACKUPS_MANAGE
                             }
                         }
@@ -965,6 +1019,8 @@ class WebAdminServer(
                         return true
                     } else if (crashSub == "fix" && method == "POST") {
                         if (!requirePerm(out, currentUser, Permission.SERVER_SETTINGS_WRITE, serverId)) return true
+                        val fixType = runCatching { JSONObject(if (body.isBlank()) "{}" else body).optString("actionType", "") }.getOrDefault("")
+                        if (fixType == "DELETE_FILE" && !requirePerm(out, currentUser, Permission.SERVER_FILES_WRITE, serverId)) return true
                         userRepository.recordAudit(currentUser, "CRASH_FIX", server.name, "Applied crash quick fix", effectiveIp)
                         sendApiResult(out, extHandlers.handleApplyCrashFix(serverId, body))
                         return true
@@ -1042,7 +1098,15 @@ class WebAdminServer(
                     // GET /api/servers/{id}/files/read?path=...
                     if (fileAction == "read" && method == "GET") {
                         val targetPath = queryParams["path"] ?: ""
-                        val content = serverRepository.readFile(serverId, targetPath)
+                        val content = try {
+                            serverRepository.readFile(serverId, targetPath)
+                        } catch (e: IllegalArgumentException) {
+                            sendResponse(
+                                out, 413, "Payload Too Large", "application/json",
+                                JSONObject().put("error", e.message ?: "File exceeds 2 MB editor limit.").toString().toByteArray(Charsets.UTF_8)
+                            )
+                            return true
+                        }
                         val resp = JSONObject().put("path", targetPath).put("content", content)
                         sendResponse(out, 200, "OK", "application/json", resp.toString().toByteArray(Charsets.UTF_8))
                         return true
@@ -1161,12 +1225,16 @@ class WebAdminServer(
                     if (fileAction == "download" && method == "GET") {
                         val targetPath = queryParams["path"] ?: ""
                         val serverDir = serverRepository.getServerDirectory(serverId)
-                        val file = File(serverDir, targetPath)
-                        if (!file.exists() || !file.isFile || !file.canonicalPath.startsWith(serverDir.canonicalPath + File.separator)) {
+                        val file = io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafePath(serverDir, targetPath, allowRoot = false)
+                        val isProtected = file != null && (
+                            file.canonicalPath == File(serverDir.canonicalPath, "server_config.json").canonicalPath ||
+                                file.canonicalPath == File(serverDir.canonicalPath, "server_config.json.tmp").canonicalPath
+                            )
+                        if (file == null || isProtected || !file.exists() || !file.isFile) {
                             sendResponse(out, 404, "Not Found", "application/json", JSONObject().put("error", "File not found.").toString().toByteArray(Charsets.UTF_8))
                             return true
                         }
-                        val safeHeaderName = file.name.replace("\"", "_")
+                        val safeHeaderName = WebHttpUtils.sanitizeContentDispositionFilename(file.name)
                         sendFileStreamResponse(
                             out = out,
                             contentType = "application/octet-stream",
@@ -1482,11 +1550,12 @@ class WebAdminServer(
                         errResult
                     } else if (tempFile != null) {
                         try {
+                            val safeName = WebHttpUtils.sanitizeContentDispositionFilename("${serverId}-world.zip")
                             sendFileStreamResponse(
                                 out = out,
                                 contentType = "application/zip",
                                 file = tempFile,
-                                extraHeaders = mapOf("Content-Disposition" to "attachment; filename=\"${serverId}-world.zip\"")
+                                extraHeaders = mapOf("Content-Disposition" to "attachment; filename=\"$safeName\"")
                             )
                         } finally {
                             tempFile.delete()
@@ -1538,7 +1607,7 @@ class WebAdminServer(
                 sub == "download" && method == "GET" -> {
                     val file = extHandlers.getBackupFile(serverId, queryParams["file"] ?: "")
                     if (file != null) {
-                        val safeName = file.name.replace("\"", "_")
+                        val safeName = WebHttpUtils.sanitizeContentDispositionFilename(file.name)
                         sendFileStreamResponse(
                             out, "application/zip", file,
                             extraHeaders = mapOf("Content-Disposition" to "attachment; filename=\"$safeName\"")

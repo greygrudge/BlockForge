@@ -370,7 +370,8 @@ object ChunkOptimizer {
         }
     }
 
-    private fun skipTagPayload(dis: DataInputStream, tagType: Int) {
+    private fun skipTagPayload(dis: DataInputStream, tagType: Int, depth: Int = 0) {
+        if (depth > 64) throw IllegalArgumentException("NBT nesting depth exceeds limit")
         when (tagType) {
             1 -> dis.skipBytes(1) // TAG_Byte
             2 -> dis.skipBytes(2) // TAG_Short
@@ -381,23 +382,25 @@ object ChunkOptimizer {
             7 -> {
                 // TAG_Byte_Array
                 val len = dis.readInt()
-                if (len > 0) dis.skipBytes(len)
+                if (len < 0) throw IllegalArgumentException("Negative NBT byte array length: $len")
+                if (len > 0) skipFully(dis, len.toLong())
             }
             8 -> {
                 // TAG_String
                 val len = dis.readShort().toInt() and 0xFFFF
-                if (len > 0) dis.skipBytes(len)
+                if (len > 0) skipFully(dis, len.toLong())
             }
             9 -> {
                 // TAG_List
                 val elemType = dis.readByte().toInt()
                 val count = dis.readInt()
+                if (count < 0 || count > 1_000_000) throw IllegalArgumentException("Invalid NBT list count: $count")
                 if (count > 0) {
                     for (i in 0 until count) {
                         if (elemType == 10) {
-                            skipCompoundPayload(dis)
+                            skipCompoundPayload(dis, depth + 1)
                         } else {
-                            skipTagPayload(dis, elemType)
+                            skipTagPayload(dis, elemType, depth + 1)
                         }
                     }
                 }
@@ -405,27 +408,40 @@ object ChunkOptimizer {
             11 -> {
                 // TAG_Int_Array
                 val len = dis.readInt()
-                if (len > 0) dis.skipBytes(len * 4)
+                if (len < 0) throw IllegalArgumentException("Negative NBT int array length: $len")
+                if (len > 0) skipFully(dis, len.toLong() * 4L)
             }
             12 -> {
                 // TAG_Long_Array
                 val len = dis.readInt()
-                if (len > 0) dis.skipBytes(len * 8)
+                if (len < 0) throw IllegalArgumentException("Negative NBT long array length: $len")
+                if (len > 0) skipFully(dis, len.toLong() * 8L)
             }
             else -> throw IllegalArgumentException("Unknown NBT tag type: $tagType")
         }
     }
 
-    private fun skipCompoundPayload(dis: DataInputStream) {
+    private fun skipFully(dis: DataInputStream, bytesToSkip: Long) {
+        var remaining = bytesToSkip
+        while (remaining > 0L) {
+            val chunk = minOf(remaining, Int.MAX_VALUE.toLong()).toInt()
+            val skipped = dis.skipBytes(chunk)
+            if (skipped <= 0) break
+            remaining -= skipped.toLong()
+        }
+    }
+
+    private fun skipCompoundPayload(dis: DataInputStream, depth: Int = 0) {
+        if (depth > 64) throw IllegalArgumentException("NBT compound depth exceeds limit")
         while (true) {
             val type = dis.readByte().toInt()
             if (type == 0) break
             val nameLen = dis.readShort().toInt() and 0xFFFF
-            dis.skipBytes(nameLen)
+            if (nameLen > 0) skipFully(dis, nameLen.toLong())
             if (type == 10) {
-                skipCompoundPayload(dis)
+                skipCompoundPayload(dis, depth + 1)
             } else {
-                skipTagPayload(dis, type)
+                skipTagPayload(dis, type, depth + 1)
             }
         }
     }

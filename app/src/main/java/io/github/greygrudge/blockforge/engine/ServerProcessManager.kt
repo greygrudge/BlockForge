@@ -378,7 +378,22 @@ class ServerProcessManager private constructor(
         val installerMemArg = "-Xms512M -Xmx${server.allocatedRamMb.coerceAtLeast(1536)}M"
         val deviceTz = try { java.util.TimeZone.getDefault().id.takeIf { it.isNotBlank() } ?: "UTC" } catch (_: Exception) { "UTC" }
         val safeJar = "'" + jarName.replace("'", "'\\''") + "'"
-        val baseFlags = server.jvmArgs.trim().ifBlank {
+        val validatedArgs = if (!server.type.isBedrockNative && server.jvmArgs.isNotBlank()) {
+            val res = io.github.greygrudge.blockforge.util.JvmArgsValidator.validate(server.jvmArgs)
+            if (res.isFailure) {
+                val msg = res.exceptionOrNull()?.message ?: "Invalid JVM arguments"
+                val errMsg = "\r\n\u001B[31m[BlockForge] Refusing to start server: $msg\u001B[0m\r\n"
+                session.emulator.appendBytes(errMsg.toByteArray(Charsets.UTF_8), errMsg.length)
+                triggerRefresh(server.id)
+                sessions.remove(server.id)
+                updateStatus(server.id, ServerStatus.ERROR, onStatusChanged)
+                return
+            }
+            res.getOrDefault(emptyList()).joinToString(" ")
+        } else {
+            ""
+        }
+        val baseFlags = validatedArgs.ifBlank {
             "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch"
         }
         val flags = "$baseFlags -Dblockforge.server_id=${server.id} -Dfile.encoding=UTF-8 -Duser.timezone=$deviceTz -Dterminal.jline=false -Dterminal.ansi=true -Duser.name=blockforge -Duser.home=/home/blockforge"
@@ -399,7 +414,7 @@ class ServerProcessManager private constructor(
                 append("fi")
             } else {
                 append("export PATH=\"$(dirname $javaBin):\$PATH\"; ")
-                if (server.type == ServerType.NEOFORGE || server.type == ServerType.FORGE || jarName.contains("installer")) {
+                if (server.type == ServerType.NEOFORGE || server.type == ServerType.FORGE) {
                     append("if [ ! -f run.sh ] && [ -z \"\$(ls forge-*.jar 2>/dev/null | grep -v installer)\" ]; then ")
                     append("  echo -e '\\033[33m[BlockForge] Running initial ${server.type.displayName} server installation & library download...\\033[0m'; ")
                     append("  echo -e '\\033[36m[BlockForge] Unpacking libraries and applying binary patches. This can take 2 to 4 minutes on Android devices. Please wait...\\033[0m'; ")
@@ -430,12 +445,7 @@ class ServerProcessManager private constructor(
                     append("  fi; ")
                     append("fi")
                 } else {
-                    append("if [ -f run.sh ]; then ")
-                    append("  chmod +x run.sh; ")
-                    append("  exec bash run.sh nogui; ")
-                    append("else ")
-                    append("  exec $javaBin $memArg $flags -jar $safeJar nogui; ")
-                    append("fi")
+                    append("exec $javaBin $memArg $flags -jar $safeJar nogui")
                 }
             }
         }
