@@ -131,29 +131,33 @@ class DesktopSchedulerManager(
         }
         val label = if (worldOnly) "World Backup" else "Full Server Backup"
         val kind = if (worldOnly) "world" else "full"
-        val res = serverRepository.createBackup(
-            serverId = server.id,
-            worldOnly = worldOnly,
-            retentionLimit = task.backupRetentionCount
-        )
-        val backupEntry = res.getOrNull()
-        if (backupEntry != null) {
-            DiscordWebhookClient.notifyBackupCompleted(server, label, backupEntry.fileName)
-            val backupFile = File(serverRepository.getBackupsDirectory(server.id), backupEntry.fileName)
-            maybeAutoSyncBackup(server, backupFile)
-        }
-        if (isRunning) {
-            processManager.sendCommand(server.id, "save-on")
-            processManager.appendSystemMessage(
-                server.id,
-                "[BlockForge Scheduler] Automated $kind backup completed: ${backupEntry?.fileName ?: "done"}"
+        var backupEntry: io.github.greygrudge.blockforge.model.BackupEntry? = null
+        try {
+            val res = serverRepository.createBackup(
+                serverId = server.id,
+                worldOnly = worldOnly,
+                retentionLimit = task.backupRetentionCount
             )
+            backupEntry = res.getOrNull()
+            if (backupEntry != null) {
+                DiscordWebhookClient.notifyBackupCompleted(server, label, backupEntry.fileName)
+                val backupFile = File(serverRepository.getBackupsDirectory(server.id), backupEntry.fileName)
+                maybeAutoSyncBackup(server, backupFile)
+            }
+        } finally {
+            if (isRunning) {
+                processManager.sendCommand(server.id, "save-on")
+                processManager.appendSystemMessage(
+                    server.id,
+                    "[BlockForge Scheduler] Automated $kind backup completed: ${backupEntry?.fileName ?: "failed"}"
+                )
+            }
         }
     }
 
     private suspend fun maybeAutoSyncBackup(server: MinecraftServer, backupFile: File) {
         val cfg = server.cloudBackupConfig
-        if (!cfg.enabled || !backupFile.exists()) return
+        if (!cfg.enabled || !cfg.autoSyncOnBackup || !backupFile.exists()) return
         when (cfg.provider) {
             CloudProviderType.WEBDAV -> {
                 if (cfg.webDavUrl.isNotBlank()) {

@@ -40,6 +40,7 @@ class WebAdminManager private constructor(
         private const val TAG = "WebAdminManager"
         private const val TUNNEL_ID = "web_admin"
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: WebAdminManager? = null
 
@@ -68,7 +69,10 @@ class WebAdminManager private constructor(
         }
     }
 
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine error in WebAdminManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val prefs = WebAdminPreferences(context)
     val security = WebAdminSecurity()
     val userRepository = UserRepository(context.filesDir)

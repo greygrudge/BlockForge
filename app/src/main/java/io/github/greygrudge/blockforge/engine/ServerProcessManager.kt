@@ -16,11 +16,11 @@ import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,6 +54,7 @@ class ServerProcessManager private constructor(
         private const val TAG = "ServerProcessManager"
         private val WHITESPACE_REGEX = Regex("\\s+")
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: ServerProcessManager? = null
 
@@ -73,7 +74,10 @@ class ServerProcessManager private constructor(
     }
 
     private val rootfsManager = RootfsManager(context, pRootEngine)
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine error in ServerProcessManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val sessions = ConcurrentHashMap<String, ActiveServerSession>()
     private val emulators = ConcurrentHashMap<String, TerminalEmulator>()
 
@@ -689,7 +693,7 @@ class ServerProcessManager private constructor(
                     var match = false
                     try {
                         val cmdline = File(f, "cmdline").readText()
-                        if (cmdline.contains(serverId) || cmdline.contains("/servers/$serverId")) {
+                        if (cmdline.contains("-Dblockforge.server_id=$serverId") || cmdline.contains("/servers/$serverId")) {
                             match = true
                         }
                     } catch (_: Exception) { /* Process exited or /proc entry unreadable */ }
@@ -810,15 +814,14 @@ class ServerProcessManager private constructor(
     }
 
     private fun triggerRefresh(serverId: String) {
-        val m = _refreshTriggers.value.toMutableMap()
-        m[serverId] = System.currentTimeMillis()
-        _refreshTriggers.value = m
+        _refreshTriggers.update { it + (serverId to System.currentTimeMillis()) }
     }
 
     private fun updateStatus(serverId: String, status: ServerStatus, callback: ((ServerStatus) -> Unit)? = null) {
-        val current = _serverStatuses.value.toMutableMap()
-        current[serverId] = status
-        _serverStatuses.value = current
+        var currentSnapshot: Map<String, ServerStatus> = emptyMap()
+        _serverStatuses.update { prev ->
+            (prev + (serverId to status)).also { currentSnapshot = it }
+        }
         callback?.invoke(status)
 
         if (status == ServerStatus.RUNNING) {
@@ -837,7 +840,7 @@ class ServerProcessManager private constructor(
         if (status == ServerStatus.RUNNING || status == ServerStatus.STARTING || status == ServerStatus.STANDBY) {
             BlockForgeForegroundService.start(context)
         } else if (status == ServerStatus.STOPPED || status == ServerStatus.ERROR) {
-            val remaining = current.count { it.value == ServerStatus.RUNNING || it.value == ServerStatus.STARTING || it.value == ServerStatus.STANDBY }
+            val remaining = currentSnapshot.count { it.value == ServerStatus.RUNNING || it.value == ServerStatus.STARTING || it.value == ServerStatus.STANDBY }
             if (remaining == 0 && StandbyPingManager.instance.getStandbyCount() == 0 && !BlockForgeForegroundService.isWebAdminActive) {
                 BlockForgeForegroundService.stop(context)
             }
@@ -847,88 +850,97 @@ class ServerProcessManager private constructor(
     private fun startMetricsMonitor() {
         scope.launch {
             while (isActive) {
-                val now = System.currentTimeMillis()
-                val metricsMap = mutableMapOf<String, ServerMetrics>()
-                for ((serverId, session) in sessions) {
-                    val isRunning = isServerRunning(serverId)
-                    if (isRunning && session.pid > 0) {
-                        val uptimeSec = (now - session.startTimeMillis) / 1000
-                        val pids = getServerPids(serverId, session.pid)
-                        val ramUsed = estimateMemoryMb(pids, session)
-                        val cpuPct = estimateCpuPercentage(pids)
+                try {
+                    val now = System.currentTimeMillis()
+                    val metricsMap = mutableMapOf<String, ServerMetrics>()
+                    val activePids = mutableSetOf<Int>()
+                    for ((serverId, session) in sessions) {
+                        val isRunning = isServerRunning(serverId)
+                        if (isRunning && session.pid > 0) {
+                            val uptimeSec = (now - session.startTimeMillis) / 1000
+                            val pids = getServerPids(serverId, session.pid)
+                            activePids.addAll(pids)
+                            val ramUsed = estimateMemoryMb(pids, session)
+                            val cpuPct = estimateCpuPercentage(pids)
 
-                        // Check Idle Auto-Sleep
-                        if (session.server.automationConfig.idleSleepEnabled && session.onlinePlayers.isEmpty()) {
-                            val idleStart = session.idleStartTimeMillis ?: now.also { session.idleStartTimeMillis = it }
-                            val timeoutMs = session.server.automationConfig.idleSleepTimeoutMinutes * 60 * 1000L
-                            if (now - idleStart >= timeoutMs && !session.isAutoSleeping) {
-                                session.isAutoSleeping = true
-                                val timeoutMin = session.server.automationConfig.idleSleepTimeoutMinutes
-                                val notice = "\r\n\u001B[33m[BlockForge Auto-Sleep] 0 players connected for ${timeoutMin}m. Entering sleep mode to save battery...\u001B[0m\r\n"
-                                session.emulator.appendBytes(notice.toByteArray(Charsets.UTF_8), notice.length)
-                                triggerRefresh(serverId)
-                                stopServer(serverId)
+                            // Check Idle Auto-Sleep
+                            if (session.server.automationConfig.idleSleepEnabled && session.onlinePlayers.isEmpty()) {
+                                val idleStart = session.idleStartTimeMillis ?: now.also { session.idleStartTimeMillis = it }
+                                val timeoutMs = session.server.automationConfig.idleSleepTimeoutMinutes * 60 * 1000L
+                                if (now - idleStart >= timeoutMs && !session.isAutoSleeping) {
+                                    session.isAutoSleeping = true
+                                    val timeoutMin = session.server.automationConfig.idleSleepTimeoutMinutes
+                                    val notice = "\r\n\u001B[33m[BlockForge Auto-Sleep] 0 players connected for ${timeoutMin}m. Entering sleep mode to save battery...\u001B[0m\r\n"
+                                    session.emulator.appendBytes(notice.toByteArray(Charsets.UTF_8), notice.length)
+                                    triggerRefresh(serverId)
+                                    stopServer(serverId)
+                                }
                             }
-                        }
 
-                        // Calculate dynamic TPS & MSPT
-                        val isRecentLag = (now - session.lastLagWarningTime) < 30_000
-                        if (isRecentLag) {
-                            // Smoothly recover from lag back towards target over 30s
-                            val targetTps = if (cpuPct > 85f) (20.0 - (cpuPct - 85f) * 0.15).coerceIn(14.0, 20.0) else 20.0
-                            session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.15).coerceIn(1.0, 20.0)
-                            session.currentMspt = if (session.currentTps >= 19.9) {
-                                (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
+                            // Calculate dynamic TPS & MSPT
+                            val isRecentLag = (now - session.lastLagWarningTime) < 30_000
+                            if (isRecentLag) {
+                                // Smoothly recover from lag back towards target over 30s
+                                val targetTps = if (cpuPct > 85f) (20.0 - (cpuPct - 85f) * 0.15).coerceIn(14.0, 20.0) else 20.0
+                                session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.15).coerceIn(1.0, 20.0)
+                                session.currentMspt = if (session.currentTps >= 19.9) {
+                                    (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
+                                } else {
+                                    (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
+                                }
+                            } else if (cpuPct > 85f) {
+                                // High CPU contention causes tick drops
+                                val targetTps = (20.0 - (cpuPct - 85f) * 0.12).coerceIn(14.0, 20.0)
+                                session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.2).coerceIn(1.0, 20.0)
+                                session.currentMspt = if (session.currentTps >= 19.9) {
+                                    (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
+                                } else {
+                                    (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
+                                }
                             } else {
-                                (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
+                                // Normal smooth operation: recover to 20.0 TPS with realistic MSPT based on CPU usage
+                                session.currentTps = (session.currentTps + (20.0 - session.currentTps) * 0.25).coerceIn(1.0, 20.0)
+                                session.currentMspt = (10.0 + (cpuPct / 100f) * 32.0).coerceIn(8.0, 48.0)
                             }
-                        } else if (cpuPct > 85f) {
-                            // High CPU contention causes tick drops
-                            val targetTps = (20.0 - (cpuPct - 85f) * 0.12).coerceIn(14.0, 20.0)
-                            session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.2).coerceIn(1.0, 20.0)
-                            session.currentMspt = if (session.currentTps >= 19.9) {
-                                (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
-                            } else {
-                                (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
-                            }
+
+                            // Record rolling telemetry history
+                            session.tpsHistory.addLast(session.currentTps.toFloat())
+                            if (session.tpsHistory.size > 30) session.tpsHistory.removeFirst()
+
+                            session.msptHistory.addLast(session.currentMspt.toFloat())
+                            if (session.msptHistory.size > 30) session.msptHistory.removeFirst()
+
+                            metricsMap[serverId] = ServerMetrics(
+                                serverId = serverId,
+                                isRunning = true,
+                                cpuPercentage = cpuPct,
+                                ramUsedMb = ramUsed,
+                                ramMaxMb = session.server.allocatedRamMb.toLong(),
+                                onlinePlayerCount = session.onlinePlayers.size,
+                                onlinePlayers = session.onlinePlayers.toList(),
+                                tps = session.currentTps,
+                                mspt = session.currentMspt,
+                                tpsHistory = session.tpsHistory.toList(),
+                                msptHistory = session.msptHistory.toList(),
+                                lagWarningsCount = session.totalLagWarnings,
+                                uptimeSeconds = uptimeSec,
+                                pid = session.pid
+                            )
                         } else {
-                            // Normal smooth operation: recover to 20.0 TPS with realistic MSPT based on CPU usage
-                            session.currentTps = (session.currentTps + (20.0 - session.currentTps) * 0.25).coerceIn(1.0, 20.0)
-                            session.currentMspt = (10.0 + (cpuPct / 100f) * 32.0).coerceIn(8.0, 48.0)
+                            metricsMap[serverId] = ServerMetrics(
+                                serverId = serverId,
+                                isRunning = false,
+                                ramMaxMb = session.server.allocatedRamMb.toLong()
+                            )
                         }
-
-                        // Record rolling telemetry history
-                        session.tpsHistory.addLast(session.currentTps.toFloat())
-                        if (session.tpsHistory.size > 30) session.tpsHistory.removeFirst()
-
-                        session.msptHistory.addLast(session.currentMspt.toFloat())
-                        if (session.msptHistory.size > 30) session.msptHistory.removeFirst()
-
-                        metricsMap[serverId] = ServerMetrics(
-                            serverId = serverId,
-                            isRunning = true,
-                            cpuPercentage = cpuPct,
-                            ramUsedMb = ramUsed,
-                            ramMaxMb = session.server.allocatedRamMb.toLong(),
-                            onlinePlayerCount = session.onlinePlayers.size,
-                            onlinePlayers = session.onlinePlayers.toList(),
-                            tps = session.currentTps,
-                            mspt = session.currentMspt,
-                            tpsHistory = session.tpsHistory.toList(),
-                            msptHistory = session.msptHistory.toList(),
-                            lagWarningsCount = session.totalLagWarnings,
-                            uptimeSeconds = uptimeSec,
-                            pid = session.pid
-                        )
-                    } else {
-                        metricsMap[serverId] = ServerMetrics(
-                            serverId = serverId,
-                            isRunning = false,
-                            ramMaxMb = session.server.allocatedRamMb.toLong()
-                        )
                     }
+                    cpuStats.keys.retainAll(activePids)
+                    _serverMetrics.value = metricsMap
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error in ServerProcessManager metrics monitor", e)
                 }
-                _serverMetrics.value = metricsMap
                 delay(2000)
             }
         }

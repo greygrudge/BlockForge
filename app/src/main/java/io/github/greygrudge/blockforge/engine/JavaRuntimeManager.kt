@@ -185,51 +185,64 @@ class JavaRuntimeManager(
                     process.outputStream.close()
                 } catch (_: Exception) { /* Stdin already closed */ }
 
-                val reader = BufferedReader(InputStreamReader(process.inputStream))
-                val recentLines = ArrayDeque<String>()
-                val errorLines = ArrayDeque<String>()
-                var line: String?
+                val exitCode = try {
+                    BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                        val recentLines = ArrayDeque<String>()
+                        val errorLines = ArrayDeque<String>()
+                        var line: String?
 
-                while (reader.readLine().also { line = it } != null) {
-                    val currentLine = line ?: break
-                    Log.d(TAG, "[Java $version Install] $currentLine")
-                    val trimmed = currentLine.trim()
-                    if (trimmed.isNotEmpty()) {
-                        if (recentLines.size >= 10) recentLines.removeFirst()
-                        recentLines.addLast(trimmed)
-                        if (trimmed.startsWith("E:") ||
-                            trimmed.startsWith("Err:") ||
-                            trimmed.startsWith("dpkg:") ||
-                            trimmed.contains("error", ignoreCase = true) ||
-                            trimmed.contains("failed", ignoreCase = true) ||
-                            trimmed.contains("cannot", ignoreCase = true)
-                        ) {
-                            if (errorLines.size >= 6) errorLines.removeFirst()
-                            errorLines.addLast(trimmed)
+                        while (reader.readLine().also { line = it } != null) {
+                            val currentLine = line ?: break
+                            Log.d(TAG, "[Java $version Install] $currentLine")
+                            val trimmed = currentLine.trim()
+                            if (trimmed.isNotEmpty()) {
+                                if (recentLines.size >= 10) recentLines.removeFirst()
+                                recentLines.addLast(trimmed)
+                                if (trimmed.startsWith("E:") ||
+                                    trimmed.startsWith("Err:") ||
+                                    trimmed.startsWith("dpkg:") ||
+                                    trimmed.contains("error", ignoreCase = true) ||
+                                    trimmed.contains("failed", ignoreCase = true) ||
+                                    trimmed.contains("cannot", ignoreCase = true)
+                                ) {
+                                    if (errorLines.size >= 6) errorLines.removeFirst()
+                                    errorLines.addLast(trimmed)
+                                }
+                            }
+                            emit(JavaInstallState.Progress(version, currentLine))
                         }
+
+                        val code = process.waitFor()
+                        if (code == 0 && isJavaInstalled(version)) {
+                            emit(JavaInstallState.Success(version, getJavaExecutablePath(version)))
+                        } else if (isJavaInstalled(version)) {
+                            emit(JavaInstallState.Success(version, getJavaExecutablePath(version)))
+                        } else {
+                            val detail = errorLines.takeLast(3).joinToString(" | ").ifBlank {
+                                recentLines.takeLast(3).joinToString(" | ")
+                            }
+                            val errorMsg = if (detail.isNotBlank()) {
+                                "Java installation exited with code $code ($detail)"
+                            } else {
+                                "Java installation exited with code $code"
+                            }
+                            emit(JavaInstallState.Error(version, errorMsg))
+                        }
+                        code
                     }
-                    emit(JavaInstallState.Progress(version, currentLine))
+                } finally {
+                    try {
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                            if (process.isAlive) process.destroyForcibly()
+                        } else {
+                            process.destroy()
+                        }
+                    } catch (_: Exception) { /* Ignore process cleanup error */ }
                 }
+                Log.d(TAG, "Java $version installer finished with exit code $exitCode")
 
-                val exitCode = process.waitFor()
-                reader.close()
-
-                if (exitCode == 0 && isJavaInstalled(version)) {
-                    emit(JavaInstallState.Success(version, getJavaExecutablePath(version)))
-                } else if (isJavaInstalled(version)) {
-                    emit(JavaInstallState.Success(version, getJavaExecutablePath(version)))
-                } else {
-                    val detail = errorLines.takeLast(3).joinToString(" | ").ifBlank {
-                        recentLines.takeLast(3).joinToString(" | ")
-                    }
-                    val errorMsg = if (detail.isNotBlank()) {
-                        "Java installation exited with code $exitCode ($detail)"
-                    } else {
-                        "Java installation exited with code $exitCode"
-                    }
-                    emit(JavaInstallState.Error(version, errorMsg))
-                }
-
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Failed installing Java $version", e)
                 emit(JavaInstallState.Error(version, e.localizedMessage ?: "Unknown installation error"))

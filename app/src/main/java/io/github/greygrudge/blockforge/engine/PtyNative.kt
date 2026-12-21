@@ -12,13 +12,13 @@ class PtyProcess(
     val inputStream: FileInputStream = FileInputStream(parcelFd.fileDescriptor)
     val outputStream: FileOutputStream = FileOutputStream(parcelFd.fileDescriptor)
 
+    private val destroyed = java.util.concurrent.atomic.AtomicBoolean(false)
+
     fun updateWindowSize(cols: Int, rows: Int) {
-        if (masterFdInt >= 0) {
+        if (!destroyed.get() && masterFdInt >= 0) {
             PtyNative.setPtyWindowSize(masterFdInt, cols, rows)
         }
     }
-
-    private val destroyed = java.util.concurrent.atomic.AtomicBoolean(false)
 
     fun destroy() {
         if (!destroyed.compareAndSet(false, true)) return

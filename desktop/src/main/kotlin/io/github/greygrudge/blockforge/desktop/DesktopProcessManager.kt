@@ -19,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,7 +72,10 @@ class DesktopProcessManager(
         val msptHistory: ArrayDeque<Float> = ArrayDeque(30)
     )
 
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        CoreLog.e(TAG, "Unhandled coroutine error in DesktopProcessManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val sessions = ConcurrentHashMap<String, RunningSession>()
     private val consoleBuffers = ConcurrentHashMap<String, ArrayDeque<String>>()
     private val crashTimestamps = ConcurrentHashMap<String, MutableList<Long>>()
@@ -528,88 +530,94 @@ class DesktopProcessManager(
     private fun startMetricsLoop() {
         scope.launch {
             while (isActive) {
-                val now = System.currentTimeMillis()
-                val next = mutableMapOf<String, ServerMetrics>()
-                for ((id, session) in sessions) {
-                    if (session.process?.isAlive == true) {
-                        val ramUsed = DesktopHostTelemetry.getProcessRssMb(session.pid)
-                        val cpuPct = DesktopHostTelemetry.getProcessCpuPercent(session.pid)
-                        val latestServer = serverRepository.getServer(id) ?: session.server
+                try {
+                    val now = System.currentTimeMillis()
+                    val next = mutableMapOf<String, ServerMetrics>()
+                    for ((id, session) in sessions) {
+                        if (session.process?.isAlive == true) {
+                            val ramUsed = DesktopHostTelemetry.getProcessRssMb(session.pid)
+                            val cpuPct = DesktopHostTelemetry.getProcessCpuPercent(session.pid)
+                            val latestServer = serverRepository.getServer(id) ?: session.server
 
-                        // Idle Auto-Sleep check
-                        if (getServerStatus(id) == ServerStatus.RUNNING &&
-                            latestServer.automationConfig.idleSleepEnabled &&
-                            session.onlinePlayers.isEmpty()
-                        ) {
-                            val idleStart = session.idleStartTimeMillis ?: now.also { session.idleStartTimeMillis = it }
-                            val timeoutMin = latestServer.automationConfig.idleSleepTimeoutMinutes.coerceAtLeast(1)
-                            val timeoutMs = timeoutMin * 60_000L
-                            if (now - idleStart >= timeoutMs && !session.isAutoSleeping) {
-                                session.isAutoSleeping = true
-                                appendConsoleLine(
-                                    id,
-                                    "[BlockForge Auto-Sleep] 0 players connected for ${timeoutMin}m. Stopping server and entering standby..."
-                                )
-                                stopServer(id)
+                            // Idle Auto-Sleep check
+                            if (getServerStatus(id) == ServerStatus.RUNNING &&
+                                latestServer.automationConfig.idleSleepEnabled &&
+                                session.onlinePlayers.isEmpty()
+                            ) {
+                                val idleStart = session.idleStartTimeMillis ?: now.also { session.idleStartTimeMillis = it }
+                                val timeoutMin = latestServer.automationConfig.idleSleepTimeoutMinutes.coerceAtLeast(1)
+                                val timeoutMs = timeoutMin * 60_000L
+                                if (now - idleStart >= timeoutMs && !session.isAutoSleeping) {
+                                    session.isAutoSleeping = true
+                                    appendConsoleLine(
+                                        id,
+                                        "[BlockForge Auto-Sleep] 0 players connected for ${timeoutMin}m. Stopping server and entering standby..."
+                                    )
+                                    stopServer(id)
+                                }
+                            } else if (session.onlinePlayers.isNotEmpty()) {
+                                session.idleStartTimeMillis = null
                             }
-                        } else if (session.onlinePlayers.isNotEmpty()) {
-                            session.idleStartTimeMillis = null
-                        }
-                        val hasRecentSample = (now - session.lastTpsLogTime) < 15_000L
-                        val isRecentLag = (now - session.lastLagWarningTime) < 30_000L
-                        if (hasRecentSample) {
-                            // Keep recent /tps, /tick query, or lag-drop sample
-                        } else if (isRecentLag) {
-                            val targetTps = if (cpuPct > 85f) (20.0 - (cpuPct - 85f) * 0.15).coerceIn(14.0, 20.0) else 20.0
-                            session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.15).coerceIn(1.0, 20.0)
-                            session.currentMspt = if (session.currentTps >= 19.9) {
-                                (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
+                            val hasRecentSample = (now - session.lastTpsLogTime) < 15_000L
+                            val isRecentLag = (now - session.lastLagWarningTime) < 30_000L
+                            if (hasRecentSample) {
+                                // Keep recent /tps, /tick query, or lag-drop sample
+                            } else if (isRecentLag) {
+                                val targetTps = if (cpuPct > 85f) (20.0 - (cpuPct - 85f) * 0.15).coerceIn(14.0, 20.0) else 20.0
+                                session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.15).coerceIn(1.0, 20.0)
+                                session.currentMspt = if (session.currentTps >= 19.9) {
+                                    (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
+                                } else {
+                                    (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
+                                }
+                            } else if (cpuPct > 85f) {
+                                val targetTps = (20.0 - (cpuPct - 85f) * 0.12).coerceIn(14.0, 20.0)
+                                session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.2).coerceIn(1.0, 20.0)
+                                session.currentMspt = if (session.currentTps >= 19.9) {
+                                    (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
+                                } else {
+                                    (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
+                                }
                             } else {
-                                (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
+                                session.currentTps = (session.currentTps + (20.0 - session.currentTps) * 0.25).coerceIn(1.0, 20.0)
+                                session.currentMspt = (10.0 + (cpuPct / 100f) * 32.0).coerceIn(8.0, 48.0)
                             }
-                        } else if (cpuPct > 85f) {
-                            val targetTps = (20.0 - (cpuPct - 85f) * 0.12).coerceIn(14.0, 20.0)
-                            session.currentTps = (session.currentTps + (targetTps - session.currentTps) * 0.2).coerceIn(1.0, 20.0)
-                            session.currentMspt = if (session.currentTps >= 19.9) {
-                                (12.0 + (cpuPct / 100f) * 35.0).coerceIn(8.0, 48.0)
-                            } else {
-                                (1000.0 / session.currentTps).coerceIn(50.0, 500.0)
+
+                            synchronized(session.tpsHistory) {
+                                session.tpsHistory.addLast(session.currentTps.toFloat())
+                                if (session.tpsHistory.size > 30) session.tpsHistory.removeFirst()
+                                session.msptHistory.addLast(session.currentMspt.toFloat())
+                                if (session.msptHistory.size > 30) session.msptHistory.removeFirst()
                             }
-                        } else {
-                            session.currentTps = (session.currentTps + (20.0 - session.currentTps) * 0.25).coerceIn(1.0, 20.0)
-                            session.currentMspt = (10.0 + (cpuPct / 100f) * 32.0).coerceIn(8.0, 48.0)
-                        }
 
-                        synchronized(session.tpsHistory) {
-                            session.tpsHistory.addLast(session.currentTps.toFloat())
-                            if (session.tpsHistory.size > 30) session.tpsHistory.removeFirst()
-                            session.msptHistory.addLast(session.currentMspt.toFloat())
-                            if (session.msptHistory.size > 30) session.msptHistory.removeFirst()
-                        }
+                            val (tpsSnap, msptSnap) = synchronized(session.tpsHistory) {
+                                session.tpsHistory.toList() to session.msptHistory.toList()
+                            }
 
-                        val (tpsSnap, msptSnap) = synchronized(session.tpsHistory) {
-                            session.tpsHistory.toList() to session.msptHistory.toList()
+                            next[id] = ServerMetrics(
+                                serverId = id,
+                                isRunning = true,
+                                cpuPercentage = cpuPct,
+                                ramUsedMb = ramUsed,
+                                ramMaxMb = session.server.allocatedRamMb.toLong(),
+                                onlinePlayerCount = session.onlinePlayers.size,
+                                onlinePlayers = session.onlinePlayers.toList(),
+                                tps = session.currentTps,
+                                mspt = session.currentMspt,
+                                tpsHistory = tpsSnap,
+                                msptHistory = msptSnap,
+                                lagWarningsCount = session.totalLagWarnings,
+                                uptimeSeconds = (now - session.startTimeMillis) / 1000L,
+                                pid = session.pid.toInt()
+                            )
                         }
-
-                        next[id] = ServerMetrics(
-                            serverId = id,
-                            isRunning = true,
-                            cpuPercentage = cpuPct,
-                            ramUsedMb = ramUsed,
-                            ramMaxMb = session.server.allocatedRamMb.toLong(),
-                            onlinePlayerCount = session.onlinePlayers.size,
-                            onlinePlayers = session.onlinePlayers.toList(),
-                            tps = session.currentTps,
-                            mspt = session.currentMspt,
-                            tpsHistory = tpsSnap,
-                            msptHistory = msptSnap,
-                            lagWarningsCount = session.totalLagWarnings,
-                            uptimeSeconds = (now - session.startTimeMillis) / 1000L,
-                            pid = session.pid.toInt()
-                        )
                     }
+                    _serverMetrics.value = next
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    CoreLog.e(TAG, "Error in DesktopProcessManager metrics loop", e)
                 }
-                _serverMetrics.value = next
                 delay(2000)
             }
         }
