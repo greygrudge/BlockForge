@@ -103,6 +103,9 @@
 }
 
 .server-item {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
   padding: 10px 14px;
   border-radius: var(--md-sys-shape-large);
   border: none;

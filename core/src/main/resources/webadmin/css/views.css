@@ -771,9 +771,9 @@
   width: 184px;
   height: 184px;
   padding: 12px;
-  border-radius: var(--md-sys-shape-corner-large);
-  background: var(--md-sys-color-surface-container-lowest);
-  color: var(--md-sys-color-primary);
+  border-radius: var(--md-sys-shape-large);
+  background: var(--bf-qr-bg);
+  color: var(--bf-qr-fg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -794,7 +794,7 @@
 .share-warning {
   padding: 10px 12px;
   margin-bottom: 12px;
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: var(--md-sys-shape-medium);
   background: var(--md-sys-color-warning-container);
   color: var(--md-sys-color-on-warning-container);
   font-size: 0.8rem;
@@ -802,7 +802,7 @@
 }
 
 .share-info-card {
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: var(--md-sys-shape-medium);
   background: var(--md-sys-color-surface-container);
   padding: 4px 12px;
   margin-bottom: 14px;
@@ -862,7 +862,7 @@
 .modrinth-details-icon {
   width: 42px;
   height: 42px;
-  border-radius: var(--md-sys-shape-corner-small);
+  border-radius: var(--md-sys-shape-small);
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -886,7 +886,7 @@
   overflow-y: auto;
   padding: 12px;
   margin-bottom: 12px;
-  border-radius: var(--md-sys-shape-corner-medium);
+  border-radius: var(--md-sys-shape-medium);
   background: var(--md-sys-color-surface-container);
   color: var(--md-sys-color-on-surface-variant);
   font-size: 0.82rem;
@@ -925,7 +925,7 @@
 .modrinth-details-body img {
   max-width: 100%;
   height: auto;
-  border-radius: var(--md-sys-shape-corner-small);
+  border-radius: var(--md-sys-shape-small);
   margin: 4px 0;
 }
 
@@ -934,7 +934,7 @@
   font-family: var(--md-sys-typescale-font-mono);
   background: var(--md-sys-color-surface-container-lowest);
   color: var(--md-sys-color-on-surface);
-  border-radius: var(--md-sys-shape-corner-extra-small);
+  border-radius: var(--md-sys-shape-extra-small);
 }
 
 .modrinth-details-body code {

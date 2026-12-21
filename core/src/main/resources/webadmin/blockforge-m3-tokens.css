@@ -126,6 +126,10 @@
   --md-sys-shape-large: 16px;
   --md-sys-shape-extra-large: 28px;
   --md-sys-shape-full: 999px;
+
+  /* QR Code High-Contrast Tokens (always dark-on-white for reliable scanning) */
+  --bf-qr-bg: #FFFFFF;
+  --bf-qr-fg: #10141C;
 }
 
 [data-theme="light"] {
@@ -184,6 +188,10 @@
   --ms-chart-tertiary-fill: rgba(4, 120, 87, 0.14);
   --ms-chart-grid: rgba(148, 163, 184, 0.35);
   --ms-elevation-popover: 0 10px 28px rgba(16, 20, 28, 0.18);
+
+  /* QR Code High-Contrast Tokens */
+  --bf-qr-bg: #FFFFFF;
+  --bf-qr-fg: #10141C;
 }
 
 /* Reusable Material Design 3 Component Primitives */

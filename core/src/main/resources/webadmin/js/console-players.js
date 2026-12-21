@@ -122,6 +122,7 @@ function renderConsoleAutocomplete() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "console-suggest-chip";
+    btn.setAttribute("role", "option");
     btn.textContent = item;
     btn.addEventListener("click", () => {
       inputEl.value = applyConsoleCommandSuggestion(inputEl.value, item);
@@ -248,7 +249,7 @@ function renderMacroEditorList() {
 
 function openMacroEditorModal() {
   renderMacroEditorList();
-  $("macro-editor-modal")?.showModal();
+  openDialog("macro-editor-modal");
 }
 
 async function loadCrashReport(explicitClick = false) {
@@ -295,8 +296,7 @@ async function loadCrashReport(explicitClick = false) {
 async function applyCrashFix(fix) {
   if (!state.selectedServerId) return;
   if (fix.actionType === "OPEN_FILE_EDITOR") {
-    setActiveTab("content");
-    setSubTab("content", "files");
+    setActiveTab("content", "files");
     openFileEditor(fix.payload || "");
     return;
   }

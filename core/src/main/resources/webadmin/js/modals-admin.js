@@ -12,12 +12,13 @@ function renderSoftwareCards(selectedType) {
   const grid = $("create-software-grid");
   if (!grid) return;
   grid.innerHTML = (state.softwareTypes || []).map((t) => `
-    <button type="button" class="software-tile ${t.name === selectedType ? "active" : ""}" data-sw-type="${escapeHtml(t.name)}">
-      <span class="software-tile-title">${escapeHtml(t.displayName)}</span>
+    <button type="button" class="software-tile ${t.name === selectedType ? "active" : ""}" data-sw-type="${escapeHtml(t.name)}"${t.unsupportedOnHost ? " disabled" : ""}>
+      <span class="software-tile-title">${escapeHtml(t.displayName)}${t.unsupportedOnHost ? " (Unavailable)" : ""}</span>
       <span class="software-tile-desc">${escapeHtml(t.description || t.category || "Server Software")}</span>
     </button>
   `).join("");
   grid.querySelectorAll(".software-tile").forEach((tile) => {
+    if (tile.disabled) return;
     tile.addEventListener("click", () => {
       const type = tile.dataset.swType;
       $("create-type").value = type;
@@ -53,7 +54,9 @@ async function openCreateModal() {
       $("create-error").classList.remove("hidden");
     }
   }
-  const currentType = $("create-type").value || state.softwareTypes[0]?.name || "PAPER";
+  const currentType = state.softwareTypes.find((t) => t.name === $("create-type").value && !t.unsupportedOnHost)?.name
+    || state.softwareTypes.find((t) => !t.unsupportedOnHost)?.name
+    || "PAPER";
   $("create-type").value = currentType;
   renderSoftwareCards(currentType);
   await loadVersionsForType(currentType);
@@ -89,8 +92,9 @@ async function loadVersionsForType(type) {
 }
 
 async function pollCreationJob(jobId) {
-  while (true) {
+  while (state.wasAuthenticated) {
     await new Promise((r) => setTimeout(r, 700));
+    if (!state.wasAuthenticated) return;
     const job = await apiFetch(`/api/servers/jobs/${encodeURIComponent(jobId)}`);
     $("create-progress-msg").textContent = job.message || "Working...";
     $("create-progress-pct").textContent = `${job.progress || 0}%`;
@@ -98,16 +102,9 @@ async function pollCreationJob(jobId) {
 
     if (job.status === "done") {
       closeDialog("create-modal");
-      showToast("Server created! Click the green Start button above to launch it.");
+      showToast("Server created! Click the Start button above to launch it.");
       await loadServers();
       if (job.serverId) selectServer(job.serverId);
-      const startBtn = $("btn-start");
-      if (startBtn) {
-        startBtn.classList.remove("btn-pulse-highlight");
-        void startBtn.offsetWidth;
-        startBtn.classList.add("btn-pulse-highlight");
-        setTimeout(() => startBtn.classList.remove("btn-pulse-highlight"), 6000);
-      }
       return;
     }
     if (job.status === "error") {
@@ -152,14 +149,29 @@ function renderWhatsNewModal(data) {
 async function loadWhatsNewData(openModalIfAutoOrForced = false, forceOpen = false) {
   try {
     const data = await apiFetch("/api/whats-new");
-    renderWhatsNewModal(data);
-    if (forceOpen || (openModalIfAutoOrForced && data.shouldAutoShow)) {
+    let localSeen = false;
+    let localAutoShow = null;
+    try {
+      localSeen = localStorage.getItem("blockforge_whatsnew_seen") === (data.displayVersion || "v1.0");
+      const rawAuto = localStorage.getItem("blockforge_whatsnew_autoshow");
+      if (rawAuto !== null) localAutoShow = rawAuto === "1";
+    } catch (_) { /* Ignore unavailable localStorage */ }
+    const effective = localAutoShow === null ? data : { ...data, showOnUpdateEnabled: localAutoShow };
+    renderWhatsNewModal(effective);
+    const shouldAuto = openModalIfAutoOrForced && effective.shouldAutoShow && !localSeen && effective.showOnUpdateEnabled !== false;
+    if (forceOpen || shouldAuto) {
       openDialog("whatsnew-modal");
-      // Immediately mark seen on the host so neither Desktop/Android nor Web UI auto-pops it again
-      await apiFetch("/api/whats-new", {
-        method: "POST",
-        body: JSON.stringify({ markSeen: true })
-      });
+      if (hasPerm("MANAGE_HOST")) {
+        try {
+          await apiFetch("/api/whats-new", {
+            method: "POST",
+            body: JSON.stringify({ markSeen: true })
+          });
+        } catch (err) {
+          if (err.status !== 403) console.warn("WebUI background request failed", err);
+        }
+      }
+      try { localStorage.setItem("blockforge_whatsnew_seen", data.displayVersion || "v1.0"); } catch (_) { /* Ignore unavailable localStorage */ }
     }
   } catch (err) { console.warn("WebUI background request failed", err); }
 }

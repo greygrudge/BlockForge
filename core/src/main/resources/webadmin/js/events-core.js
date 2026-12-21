@@ -90,7 +90,7 @@ function bindCoreEvents() {
       });
     });
 
-    $("macro-modal-close-btn")?.addEventListener("click", () => $("macro-editor-modal")?.close());
+    $("macro-modal-close-btn")?.addEventListener("click", () => closeDialog("macro-editor-modal"));
     $("macro-reset-btn")?.addEventListener("click", async () => {
       const ok = await showConfirmDialog({
         title: "Reset Console Macros",
@@ -213,7 +213,7 @@ function bindCoreEvents() {
       setActiveTab("management", "settings");
     });
     $("btn-share-server")?.addEventListener("click", openShareModal);
-    $("share-modal-close-btn")?.addEventListener("click", () => $("share-server-modal")?.close());
+    $("share-modal-close-btn")?.addEventListener("click", () => closeDialog("share-server-modal"));
     $("share-tab-public")?.addEventListener("click", () => {
       state.shareTab = "public";
       renderShareModal();
@@ -235,7 +235,7 @@ function bindCoreEvents() {
       if (endpoint?.inviteText) copyTextToClipboard(endpoint.inviteText, "server invite");
     });
     $("share-open-network-btn")?.addEventListener("click", () => {
-      $("share-server-modal")?.close();
+      closeDialog("share-server-modal");
       setActiveTab("management", "settings");
     });
     $("set-ram")?.addEventListener("input", (e) => {
@@ -402,7 +402,7 @@ function bindCoreEvents() {
     document.querySelectorAll("dialog.m3-dialog-native").forEach((dlg) => {
       if (dlg.id === "session-expired-modal") return;
       dlg.addEventListener("click", (e) => {
-        if (e.target === dlg) dlg.close();
+        if (e.target === dlg) closeDialog(dlg.id);
       });
     });
 

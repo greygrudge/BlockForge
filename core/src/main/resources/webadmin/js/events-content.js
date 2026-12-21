@@ -450,30 +450,35 @@ function bindContentEvents() {
         const jobId = startData.jobId;
         btn.textContent = "Importing...";
         const pollJob = async () => {
+          if (!state.wasAuthenticated) return;
           try {
-            const job = await apiFetch(`/api/servers/${serverId}/modpack/jobs/${jobId}`);
+            const job = await apiFetch(`/api/servers/${encodeURIComponent(serverId)}/modpack/jobs/${encodeURIComponent(jobId)}`);
             statusEl.textContent = `${job.message || "Importing..."} ${job.currentFile ? "(" + job.currentFile + ")" : ""} - ${job.progressPercent || 0}%`;
             if (job.status === "DONE") {
+              state.modpackPollTimer = null;
               showToast(job.message || "Modpack imported!");
               input.value = "";
               loadPlugins();
               btn.disabled = false;
               btn.textContent = "Import .mrpack";
             } else if (job.status === "ERROR") {
+              state.modpackPollTimer = null;
               showToast(job.error || "Modpack import failed", "error");
               btn.disabled = false;
               btn.textContent = "Import .mrpack";
             } else {
-              setTimeout(pollJob, 1000);
+              state.modpackPollTimer = setTimeout(pollJob, 1000);
             }
           } catch (err) {
+            state.modpackPollTimer = null;
             statusEl.textContent = err.message;
             showToast(err.message, "error");
             btn.disabled = false;
             btn.textContent = "Import .mrpack";
           }
         };
-        setTimeout(pollJob, 800);
+        if (state.modpackPollTimer) clearTimeout(state.modpackPollTimer);
+        state.modpackPollTimer = setTimeout(pollJob, 800);
       } catch (err) {
         statusEl.textContent = err.message;
         showToast(err.message, "error");
@@ -541,8 +546,8 @@ function bindContentEvents() {
       }
     });
 
-    $("md-modal-close-btn")?.addEventListener("click", () => $("modrinth-details-modal")?.close());
-    $("md-close-footer-btn")?.addEventListener("click", () => $("modrinth-details-modal")?.close());
+    $("md-modal-close-btn")?.addEventListener("click", () => closeDialog("modrinth-details-modal"));
+    $("md-close-footer-btn")?.addEventListener("click", () => closeDialog("modrinth-details-modal"));
     $("md-install-btn")?.addEventListener("click", async () => {
       const proj = state.activeModrinthProject;
       if (!proj || !state.selectedServerId) return;

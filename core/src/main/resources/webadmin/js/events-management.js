@@ -60,7 +60,9 @@ function bindManagementEvents() {
 
     const switchHostTab = (tabName) => {
       document.querySelectorAll("[data-host-tab]").forEach((b) => {
-        b.classList.toggle("active", b.dataset.hostTab === tabName);
+        const active = b.dataset.hostTab === tabName;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
       });
       ["appearance", "java", "diagnostics", "updates"].forEach((name) => {
         $(`host-pane-${name}`)?.classList.toggle("active", name === tabName);
@@ -171,7 +173,7 @@ function bindManagementEvents() {
 
     $("host-headless-copy-cli-btn")?.addEventListener("click", () => {
       const cmd = hostHeadlessData?.cliHeadlessCommand || "blockforge --headless";
-      copyText(cmd, "Copied --headless CLI command");
+      copyTextToClipboard(cmd, "Copied --headless CLI command");
     });
 
     $("host-headless-copy-svc-btn")?.addEventListener("click", () => {
@@ -180,7 +182,7 @@ function bindManagementEvents() {
         showToast("Service config not loaded yet", "error");
         return;
       }
-      copyText(cfg, "Copied background service config");
+      copyTextToClipboard(cfg, "Copied background service config");
     });
 
     const openHostToolsModal = () => {
@@ -208,19 +210,30 @@ function bindManagementEvents() {
     $("open-host-tools-btn")?.addEventListener("click", openHostToolsModal);
 
     // What's New Feature Guide Modal (Synced with Desktop & Android UI)
-    const closeWhatsNewModal = async () => {
-      closeDialog("whatsnew-modal");
-      const neverShow = !!$("whatsnew-never-show-chk")?.checked;
+    const saveWhatsNewPrefs = async (payload) => {
+      try {
+        const badge = $("whatsnew-version-badge")?.textContent || "v1.0";
+        if (payload.markSeen) localStorage.setItem("blockforge_whatsnew_seen", badge);
+        if (typeof payload.showOnUpdateEnabled === "boolean") {
+          localStorage.setItem("blockforge_whatsnew_autoshow", payload.showOnUpdateEnabled ? "1" : "0");
+        }
+      } catch (_) { /* Ignore unavailable localStorage */ }
+      if (!hasPerm("MANAGE_HOST")) return;
       try {
         await apiFetch("/api/whats-new", {
           method: "POST",
-          body: JSON.stringify({
-            markSeen: true,
-            showOnUpdateEnabled: !neverShow
-          })
+          body: JSON.stringify(payload)
         });
-        if ($("settings-whatsnew-autoshow")) $("settings-whatsnew-autoshow").checked = !neverShow;
-      } catch (err) { console.warn("WebUI background request failed", err); }
+      } catch (err) {
+        if (err.status !== 403) console.warn("WebUI background request failed", err);
+      }
+    };
+
+    const closeWhatsNewModal = async () => {
+      closeDialog("whatsnew-modal");
+      const neverShow = !!$("whatsnew-never-show-chk")?.checked;
+      if ($("settings-whatsnew-autoshow")) $("settings-whatsnew-autoshow").checked = !neverShow;
+      await saveWhatsNewPrefs({ markSeen: true, showOnUpdateEnabled: !neverShow });
     };
 
     $("close-whatsnew-modal")?.addEventListener("click", closeWhatsNewModal);
@@ -228,23 +241,13 @@ function bindManagementEvents() {
     $("whatsnew-never-show-chk")?.addEventListener("change", async (e) => {
       const showOnUpdateEnabled = !e.target.checked;
       if ($("settings-whatsnew-autoshow")) $("settings-whatsnew-autoshow").checked = showOnUpdateEnabled;
-      try {
-        await apiFetch("/api/whats-new", {
-          method: "POST",
-          body: JSON.stringify({ markSeen: true, showOnUpdateEnabled })
-        });
-      } catch (err) { console.warn("WebUI background request failed", err); }
+      await saveWhatsNewPrefs({ markSeen: true, showOnUpdateEnabled });
     });
     $("settings-whatsnew-autoshow")?.addEventListener("change", async (e) => {
       const showOnUpdateEnabled = !!e.target.checked;
       if ($("whatsnew-never-show-chk")) $("whatsnew-never-show-chk").checked = !showOnUpdateEnabled;
-      try {
-        await apiFetch("/api/whats-new", {
-          method: "POST",
-          body: JSON.stringify({ showOnUpdateEnabled })
-        });
-        showToast(showOnUpdateEnabled ? "What's New guide will show after major updates" : "What's New auto-popup disabled");
-      } catch (err) { console.warn("WebUI background request failed", err); }
+      await saveWhatsNewPrefs({ showOnUpdateEnabled });
+      showToast(showOnUpdateEnabled ? "What's New guide will show after major updates" : "What's New auto-popup disabled");
     });
     $("open-whatsnew-from-settings-btn")?.addEventListener("click", () => {
       loadWhatsNewData(false, true);
@@ -267,7 +270,7 @@ function bindManagementEvents() {
         const res = await apiFetch("/api/updates/check");
         if (res.status === "UPDATE_AVAILABLE") {
           statusEl.textContent = `Update Available: ${res.latestTag} (Current: v${res.currentVersion})`;
-          if (res.htmlUrl && $("web-update-link-btn")) {
+          if (res.htmlUrl && /^https?:\/\//i.test(res.htmlUrl) && $("web-update-link-btn")) {
             $("web-update-link-btn").href = res.htmlUrl;
           }
           if (res.releaseNotes && notesEl) {
@@ -303,12 +306,12 @@ function bindManagementEvents() {
       }
     });
 
-    $("gh-update-close-btn")?.addEventListener("click", () => $("github-update-modal")?.close());
-    $("gh-update-later-btn")?.addEventListener("click", () => $("github-update-modal")?.close());
+    $("gh-update-close-btn")?.addEventListener("click", () => closeDialog("github-update-modal"));
+    $("gh-update-later-btn")?.addEventListener("click", () => closeDialog("github-update-modal"));
     $("gh-update-skip-btn")?.addEventListener("click", async () => {
       const tag = state.pendingUpdateTag;
       if (!tag) {
-        $("github-update-modal")?.close();
+        closeDialog("github-update-modal");
         return;
       }
       try {
@@ -316,7 +319,7 @@ function bindManagementEvents() {
           method: "POST",
           body: JSON.stringify({ ignoredVersion: tag })
         });
-        $("github-update-modal")?.close();
+        closeDialog("github-update-modal");
         showToast(`Skipped version ${tag}`);
       } catch (err) {
         showToast(err.message, "error");
@@ -333,7 +336,9 @@ function bindManagementEvents() {
       const credits = (cachedAboutData.credits || []).filter((c) =>
         selectedCreditCategory === "ALL" || c.category === selectedCreditCategory
       );
-      listEl.innerHTML = credits.map((c) => `
+      listEl.innerHTML = credits.map((c) => {
+        const safeUrl = c.url && /^https?:\/\//i.test(c.url) ? c.url : "#";
+        return `
         <div class="m3-table-row" style="align-items:flex-start;">
           <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -343,14 +348,17 @@ function bindManagementEvents() {
             </div>
             <div class="player-sub" style="margin-top:4px;">${escapeHtml(c.description || "")}</div>
           </div>
-          <a href="${escapeHtml(c.url || "#")}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Open Project ↗</a>
+          <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" style="white-space:nowrap;">Open Project ↗</a>
         </div>
-      `).join("");
+      `;
+      }).join("");
     };
 
     const switchAboutTab = (tabName) => {
       document.querySelectorAll("[data-about-tab]").forEach((b) => {
-        b.classList.toggle("active", b.dataset.aboutTab === tabName);
+        const active = b.dataset.aboutTab === tabName;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
       });
       $("about-changelog-section")?.classList.toggle("hidden", tabName !== "changelog");
       $("about-credits-section")?.classList.toggle("hidden", tabName !== "credits");
@@ -625,7 +633,9 @@ function bindManagementEvents() {
     const switchUsersModalTab = async (tabName) => {
       const showAudit = tabName === "audit";
       $("users-subtab-btn")?.classList.toggle("active", !showAudit);
+      $("users-subtab-btn")?.setAttribute("aria-selected", !showAudit ? "true" : "false");
       $("audit-subtab-btn")?.classList.toggle("active", showAudit);
+      $("audit-subtab-btn")?.setAttribute("aria-selected", showAudit ? "true" : "false");
       $("users-tab-users")?.classList.toggle("hidden", showAudit);
       $("users-tab-audit")?.classList.toggle("hidden", !showAudit);
       if (showAudit) {
@@ -691,14 +701,21 @@ function bindManagementEvents() {
           body: JSON.stringify({ newVersion, createBackup })
         });
         const jobId = res.jobId;
-        const pollUpgrade = setInterval(async () => {
+        if (state.upgradePollTimer) clearInterval(state.upgradePollTimer);
+        state.upgradePollTimer = setInterval(async () => {
+          if (!state.wasAuthenticated) {
+            clearInterval(state.upgradePollTimer);
+            state.upgradePollTimer = null;
+            return;
+          }
           try {
-            const job = await apiFetch(`/api/servers/jobs/${jobId}`);
+            const job = await apiFetch(`/api/servers/jobs/${encodeURIComponent(jobId)}`);
             $("upgrade-progress-msg").textContent = job.message || "Updating...";
             $("upgrade-progress-pct").textContent = `${job.progress || 0}%`;
             $("upgrade-progress-fill").style.width = `${job.progress || 0}%`;
             if (job.status === "done") {
-              clearInterval(pollUpgrade);
+              clearInterval(state.upgradePollTimer);
+              state.upgradePollTimer = null;
               if (btn) btn.disabled = false;
               if (buildBtn) buildBtn.disabled = false;
               showToast(job.message || "Update complete!");
@@ -706,13 +723,15 @@ function bindManagementEvents() {
               loadSettings();
               loadUpgradeVersions();
             } else if (job.status === "error") {
-              clearInterval(pollUpgrade);
+              clearInterval(state.upgradePollTimer);
+              state.upgradePollTimer = null;
               if (btn) btn.disabled = false;
               if (buildBtn) buildBtn.disabled = false;
               showToast(job.message || "Update failed", "error");
             }
           } catch (err) {
-            clearInterval(pollUpgrade);
+            clearInterval(state.upgradePollTimer);
+            state.upgradePollTimer = null;
             if (btn) btn.disabled = false;
             if (buildBtn) buildBtn.disabled = false;
             showToast(err.message, "error");
@@ -937,7 +956,7 @@ async function checkAutoGitHubUpdate() {
     if (openBtn && res.htmlUrl && /^https?:\/\//i.test(res.htmlUrl)) {
       openBtn.href = res.htmlUrl;
     }
-    $("github-update-modal")?.showModal();
+    openDialog("github-update-modal");
   } catch (err) {
     console.warn("Auto GitHub update check skipped", err);
   }

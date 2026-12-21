@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/css/responsive.css">
 </head>
 <body>
-  <div id="toast-container" class="toast-container"></div>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
 
   <!-- Login View -->
   <div id="login-view" class="login-container">
@@ -37,7 +37,7 @@
             </button>
           </div>
         </div>
-        <div id="login-error" class="error-banner hidden"></div>
+        <div id="login-error" class="error-banner hidden" role="alert"></div>
         <button type="submit" id="login-btn" class="btn btn-primary btn-full">Sign In</button>
       </form>
     </div>
@@ -231,13 +231,13 @@
         </div>
 
         <!-- Canonical 6-Tab Workspace Bar -->
-        <nav class="tabs-bar" aria-label="Server workspace tabs">
-          <button class="tab-btn active" data-tab="console" type="button">Console</button>
-          <button class="tab-btn" data-tab="performance" type="button">Performance</button>
-          <button class="tab-btn" data-tab="players" type="button">Players</button>
-          <button class="tab-btn" data-tab="content" type="button">Content</button>
-          <button class="tab-btn" data-tab="worldmap" type="button">World &amp; Map</button>
-          <button class="tab-btn" data-tab="management" type="button">Management</button>
+        <nav class="tabs-bar" role="tablist" aria-label="Server workspace tabs">
+          <button class="tab-btn active" data-tab="console" type="button" role="tab" aria-selected="true">Console</button>
+          <button class="tab-btn" data-tab="performance" type="button" role="tab" aria-selected="false">Performance</button>
+          <button class="tab-btn" data-tab="players" type="button" role="tab" aria-selected="false">Players</button>
+          <button class="tab-btn" data-tab="content" type="button" role="tab" aria-selected="false">Content</button>
+          <button class="tab-btn" data-tab="worldmap" type="button" role="tab" aria-selected="false">World &amp; Map</button>
+          <button class="tab-btn" data-tab="management" type="button" role="tab" aria-selected="false">Management</button>
         </nav>
 
         <!-- Tab 1: Console -->
@@ -262,7 +262,7 @@
             <div id="console-quick-chips" class="console-quick-chips"></div>
             <div id="console-autocomplete" class="console-autocomplete hidden" role="listbox" aria-label="Command suggestions"></div>
             <form id="console-form" class="console-input-bar">
-              <input type="text" id="console-input" placeholder="Enter server command (e.g. say Hello, list, op Steve, save-all)..." autocomplete="off">
+              <input type="text" id="console-input" aria-label="Server command" placeholder="Enter server command (e.g. say Hello, list, op Steve, save-all)..." autocomplete="off">
               <button type="submit" class="btn btn-primary" aria-label="Send command">
                 <svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-6l8-2l-8-2V4l19 8z"/></svg>
                 <span>Send</span>
@@ -373,8 +373,8 @@
         <section id="tab-content" class="tab-panel">
           <div class="subtab-toolbar">
             <div class="m3-segmented-row" role="tablist" aria-label="Content sections">
-              <button type="button" class="m3-segmented-btn active" data-parent-tab="content" data-subtab="plugins">Plugins / Mods</button>
-              <button type="button" class="m3-segmented-btn" data-parent-tab="content" data-subtab="files">Files</button>
+              <button type="button" class="m3-segmented-btn active" data-parent-tab="content" data-subtab="plugins" role="tab" aria-selected="true">Plugins / Mods</button>
+              <button type="button" class="m3-segmented-btn" data-parent-tab="content" data-subtab="files" role="tab" aria-selected="false">Files</button>
             </div>
           </div>
 
@@ -385,7 +385,7 @@
                   <div class="files-toolbar" style="margin-bottom:10px;">
                     <h3 style="margin:0;">Installed Plugins / Mods</h3>
                   </div>
-                  <input type="search" id="plugins-filter-input" placeholder="Filter installed plugins or mods..." style="margin-bottom:10px;">
+                  <input type="search" id="plugins-filter-input" aria-label="Filter installed plugins or mods" placeholder="Filter installed plugins or mods..." style="margin-bottom:10px;">
                   <div id="plugins-installed-list" class="m3-table" style="max-height:46vh;overflow-y:auto;"></div>
                 </div>
 
@@ -395,14 +395,14 @@
                     <h3>Upload Custom .jar</h3>
                     <p class="player-sub">Upload a custom plugin or mod .jar file directly into this server's plugins/ or mods/ directory.</p>
                     <form id="plugin-upload-form" class="inline-form" style="margin-bottom:0;">
-                      <input type="file" id="plugin-upload-file" accept=".jar" required>
+                      <input type="file" id="plugin-upload-file" aria-label="Select plugin or mod jar file" accept=".jar" required>
                       <button type="submit" id="plugin-upload-btn" class="btn btn-primary btn-sm">Upload .jar</button>
                     </form>
                     <div id="modpack-import-section" style="margin-top:14px;">
                       <h3>Import Modrinth Modpack (.mrpack)</h3>
                       <p class="player-sub">Upload a Modrinth .mrpack archive to extract overrides and download all server-compatible mods. Stop the server first.</p>
                       <form id="modpack-import-form" class="inline-form" style="margin-bottom:0;">
-                        <input type="file" id="modpack-import-file" accept=".mrpack" required>
+                        <input type="file" id="modpack-import-file" aria-label="Select Modrinth modpack file" accept=".mrpack" required>
                         <button type="submit" id="modpack-import-btn" class="btn btn-primary btn-sm">Import .mrpack</button>
                       </form>
                       <div id="modpack-import-status" class="player-sub" style="margin-top:8px;"></div>
@@ -416,7 +416,7 @@
                   <h3 style="margin:0;">Modrinth Marketplace</h3>
                 </div>
                 <form id="modrinth-search-form" class="inline-form">
-                  <input type="text" id="modrinth-query" placeholder="Search Modrinth (Geyser, LuckPerms, Lithium, WorldEdit)..." required>
+                  <input type="text" id="modrinth-query" aria-label="Search Modrinth" placeholder="Search Modrinth (Geyser, LuckPerms, Lithium, WorldEdit)..." required>
                   <button type="submit" class="btn btn-primary btn-sm">Search</button>
                 </form>
                 <div id="modrinth-results-list" style="display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto;">
@@ -466,14 +466,14 @@
                 </div>
                 <div id="editor-find-bar" class="editor-find-bar hidden">
                   <div class="editor-find-row">
-                    <input type="text" id="editor-find-input" placeholder="Find...">
+                    <input type="text" id="editor-find-input" aria-label="Find text in file" placeholder="Find...">
                     <span id="editor-find-count" class="player-sub mono">0/0</span>
                     <button type="button" id="editor-find-prev-btn" class="btn btn-ghost btn-sm" title="Previous match">Prev</button>
                     <button type="button" id="editor-find-next-btn" class="btn btn-ghost btn-sm" title="Next match">Next</button>
                     <button type="button" id="editor-find-close-btn" class="btn btn-ghost btn-sm" aria-label="Close find">Close</button>
                   </div>
                   <div class="editor-find-row">
-                    <input type="text" id="editor-replace-input" placeholder="Replace with...">
+                    <input type="text" id="editor-replace-input" aria-label="Replace text" placeholder="Replace with...">
                     <button type="button" id="editor-replace-btn" class="btn btn-secondary btn-sm">Replace</button>
                     <button type="button" id="editor-replace-all-btn" class="btn btn-secondary btn-sm">Replace All</button>
                   </div>
@@ -482,7 +482,7 @@
                   <div id="editor-gutter" class="code-editor-gutter" aria-hidden="true">1</div>
                   <div class="code-editor-stage">
                     <pre id="editor-highlight" class="code-editor-highlight" aria-hidden="true"></pre>
-                    <textarea id="editor-textarea" class="code-editor-input" spellcheck="false" wrap="off"></textarea>
+                    <textarea id="editor-textarea" aria-label="File editor" class="code-editor-input" spellcheck="false" wrap="off"></textarea>
                   </div>
                 </div>
               </div>
@@ -494,8 +494,8 @@
         <section id="tab-worldmap" class="tab-panel">
           <div class="subtab-toolbar">
             <div class="m3-segmented-row" role="tablist" aria-label="World and map sections">
-              <button type="button" class="m3-segmented-btn active" data-parent-tab="worldmap" data-subtab="world">World</button>
-              <button type="button" class="m3-segmented-btn" data-parent-tab="worldmap" data-subtab="livemap">Live Map</button>
+              <button type="button" class="m3-segmented-btn active" data-parent-tab="worldmap" data-subtab="world" role="tab" aria-selected="true">World</button>
+              <button type="button" class="m3-segmented-btn" data-parent-tab="worldmap" data-subtab="livemap" role="tab" aria-selected="false">Live Map</button>
             </div>
           </div>
 
@@ -557,7 +557,7 @@
                     <button type="button" id="world-export-btn" class="btn btn-secondary btn-sm">Export World (.zip)</button>
                   </div>
                   <form id="world-import-form" class="inline-form">
-                    <input type="file" id="world-import-file" accept=".zip,.mcworld" required>
+                    <input type="file" id="world-import-file" aria-label="Select world archive to import" accept=".zip,.mcworld" required>
                     <label class="checkbox-label"><input type="checkbox" id="world-import-backup" checked><span>Backup before import</span></label>
                     <button type="submit" id="world-import-btn" class="btn btn-primary btn-sm">Import World</button>
                   </form>
@@ -674,9 +674,9 @@
         <section id="tab-management" class="tab-panel">
           <div class="subtab-toolbar">
             <div class="m3-segmented-row" role="tablist" aria-label="Management sections">
-              <button type="button" class="m3-segmented-btn active" data-parent-tab="management" data-subtab="settings">Network &amp; JVM</button>
-              <button type="button" class="m3-segmented-btn" data-parent-tab="management" data-subtab="backups">Backups</button>
-              <button type="button" class="m3-segmented-btn" data-parent-tab="management" data-subtab="automation">Automation</button>
+              <button type="button" class="m3-segmented-btn active" data-parent-tab="management" data-subtab="settings" role="tab" aria-selected="true">Network &amp; JVM</button>
+              <button type="button" class="m3-segmented-btn" data-parent-tab="management" data-subtab="backups" role="tab" aria-selected="false">Backups</button>
+              <button type="button" class="m3-segmented-btn" data-parent-tab="management" data-subtab="automation" role="tab" aria-selected="false">Automation</button>
             </div>
           </div>
 
@@ -1085,7 +1085,7 @@
           </div>
         </div>
 
-        <div id="create-error" class="error-banner hidden"></div>
+        <div id="create-error" class="error-banner hidden" role="alert"></div>
 
         <div class="modal-footer">
           <button type="button" id="create-back-btn" class="btn btn-secondary">Back</button>
@@ -1112,10 +1112,10 @@
 
     <div class="subtab-toolbar">
       <div class="m3-segmented-row" role="tablist" aria-label="App Settings sections">
-        <button type="button" class="m3-segmented-btn active" data-host-tab="appearance">Appearance &amp; Host</button>
-        <button type="button" class="m3-segmented-btn" data-host-tab="java">Java Runtimes</button>
-        <button type="button" class="m3-segmented-btn" data-host-tab="diagnostics">Diagnostics</button>
-        <button type="button" class="m3-segmented-btn" data-host-tab="updates">Updates</button>
+        <button type="button" class="m3-segmented-btn active" data-host-tab="appearance" role="tab" aria-selected="true">Appearance &amp; Host</button>
+        <button type="button" class="m3-segmented-btn" data-host-tab="java" role="tab" aria-selected="false">Java Runtimes</button>
+        <button type="button" class="m3-segmented-btn" data-host-tab="diagnostics" role="tab" aria-selected="false">Diagnostics</button>
+        <button type="button" class="m3-segmented-btn" data-host-tab="updates" role="tab" aria-selected="false">Updates</button>
       </div>
     </div>
 
@@ -1252,7 +1252,7 @@
               <div id="web-update-status" class="player-sub" style="margin-top:4px;">Check GitHub Releases for new BlockForge versions.</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button type="button" id="open-whatsnew-from-settings-btn" class="btn btn-secondary btn-sm">What's New in v2.0</button>
+              <button type="button" id="open-whatsnew-from-settings-btn" class="btn btn-secondary btn-sm">What's New in v1.0</button>
               <button type="button" id="web-update-check-btn" class="btn btn-primary btn-sm">Check for Updates</button>
               <a id="web-update-link-btn" href="https://github.com/greygrudge/BlockForge/releases" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">GitHub Releases ↗</a>
             </div>
@@ -1303,8 +1303,8 @@
 
       <div class="files-toolbar" style="margin-bottom:0;">
         <div class="m3-segmented-row" role="tablist" aria-label="About sections">
-          <button type="button" id="about-tab-changelog-btn" class="m3-segmented-btn active" data-about-tab="changelog">Changelog</button>
-          <button type="button" id="about-tab-credits-btn" class="m3-segmented-btn" data-about-tab="credits">Open-Source Credits</button>
+          <button type="button" id="about-tab-changelog-btn" class="m3-segmented-btn active" data-about-tab="changelog" role="tab" aria-selected="true">Changelog</button>
+          <button type="button" id="about-tab-credits-btn" class="m3-segmented-btn" data-about-tab="credits" role="tab" aria-selected="false">Open-Source Credits</button>
         </div>
         <button type="button" id="open-whatsnew-from-about-btn" class="btn btn-secondary btn-sm">View What's New Guide</button>
       </div>
@@ -1336,7 +1336,7 @@
       <div style="display:flex;align-items:center;gap:10px;">
         <img src="/logo.png" alt="BlockForge" style="width:28px;height:28px;border-radius:6px;">
         <h3 id="whatsnew-title" style="margin:0;">What's New in BlockForge 1.0</h3>
-        <span id="whatsnew-version-badge" class="status-badge RUNNING">v1.8</span>
+        <span id="whatsnew-version-badge" class="status-badge RUNNING">v1.0</span>
       </div>
       <button id="close-whatsnew-modal" class="btn-icon" type="button" aria-label="Close">
         <svg class="ms-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
@@ -1361,8 +1361,8 @@
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
         <h3>Users &amp; Audit</h3>
         <div class="m3-segmented-row" role="tablist" aria-label="Users and Audit sections">
-          <button type="button" id="users-subtab-btn" class="m3-segmented-btn active" data-users-tab="users">Users &amp; Sessions</button>
-          <button type="button" id="audit-subtab-btn" class="m3-segmented-btn" data-users-tab="audit">Audit Log</button>
+          <button type="button" id="users-subtab-btn" class="m3-segmented-btn active" data-users-tab="users" role="tab" aria-selected="true">Users &amp; Sessions</button>
+          <button type="button" id="audit-subtab-btn" class="m3-segmented-btn" data-users-tab="audit" role="tab" aria-selected="false">Audit Log</button>
         </div>
       </div>
       <button id="close-users-modal-btn" class="btn-icon" type="button" aria-label="Close">
@@ -1439,8 +1439,8 @@
         </div>
       </div>
       <div class="audit-filters-bar">
-        <input type="search" id="audit-search-input" placeholder="Search user, action, target, command, or IP..." style="flex:2;min-width:220px;">
-        <select id="audit-category-filter" style="flex:1;min-width:170px;">
+        <input type="search" id="audit-search-input" aria-label="Search audit log" placeholder="Search user, action, target, command, or IP..." style="flex:2;min-width:220px;">
+        <select id="audit-category-filter" aria-label="Filter audit log by category" style="flex:1;min-width:170px;">
           <option value="ALL">All Categories</option>
           <option value="AUTH">Auth (Login / Logout / Password)</option>
           <option value="SERVER">Server Lifecycle</option>
@@ -1450,10 +1450,10 @@
           <option value="SETTINGS">Settings &amp; Safeguards</option>
           <option value="USERS">Users &amp; Sessions</option>
         </select>
-        <select id="audit-user-filter" style="flex:1;min-width:140px;">
+        <select id="audit-user-filter" aria-label="Filter audit log by user" style="flex:1;min-width:140px;">
           <option value="ALL">All Users</option>
         </select>
-        <select id="audit-limit-select" style="width:120px;flex:none;">
+        <select id="audit-limit-select" aria-label="Audit log entry limit" style="width:120px;flex:none;">
           <option value="100">Last 100</option>
           <option value="250" selected>Last 250</option>
           <option value="500">Last 500</option>
@@ -1528,7 +1528,7 @@
         </div>
         <div class="form-group span-2">
           <label for="import-srv-file">Server Archive (.zip)</label>
-          <input type="file" id="import-srv-file" accept=".zip" required>
+          <input type="file" id="import-srv-file" aria-label="Select server zip archive" accept=".zip" required>
         </div>
       </div>
       <label class="checkbox-label eula-box">
@@ -1661,9 +1661,9 @@
       </button>
     </div>
 
-    <div class="m3-segmented-group" role="tablist" style="margin-bottom:14px;width:100%;">
-      <button type="button" id="share-tab-public" class="m3-segmented-btn" style="flex:1;">Public Online</button>
-      <button type="button" id="share-tab-lan" class="m3-segmented-btn" style="flex:1;">Local LAN</button>
+    <div class="m3-segmented-row" role="tablist" aria-label="Share mode" style="margin-bottom:14px;width:100%;">
+      <button type="button" id="share-tab-public" class="m3-segmented-btn" role="tab" aria-selected="false" style="flex:1;">Public Online</button>
+      <button type="button" id="share-tab-lan" class="m3-segmented-btn" role="tab" aria-selected="false" style="flex:1;">Local LAN</button>
     </div>
 
     <div id="share-active-content">
