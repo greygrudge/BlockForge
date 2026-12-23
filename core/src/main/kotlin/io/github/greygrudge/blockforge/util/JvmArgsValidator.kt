@@ -48,7 +48,7 @@ object JvmArgsValidator {
             }
             val lower = token.lowercase()
             if (BLOCKED_PREFIXES.any { prefix ->
-                    lower == prefix || lower.startsWith("$prefix:") || lower.startsWith("$prefix=")
+                    lower == prefix || lower.startsWith("$prefix:") || lower.startsWith("$prefix=") || lower.startsWith("$prefix/")
                 }
             ) {
                 return Result.failure(IllegalArgumentException("Disallowed JVM flag for security reasons: $token"))

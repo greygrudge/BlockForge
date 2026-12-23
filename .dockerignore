@@ -13,3 +13,7 @@ local.properties
 *.jks
 *.apk
 *.aab
+.kotlin
+docs
+packaging
+scripts

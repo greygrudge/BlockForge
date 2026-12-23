@@ -157,7 +157,7 @@ docker run --rm \
         export PATH="$HOME/.cargo/bin:$PATH"
         if ! command -v cargo >/dev/null 2>&1; then
             echo "Installing Rust & Cargo via rustup..."
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.99.0 --profile minimal >/dev/null
+            curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.99.0 --profile minimal >/dev/null
             export PATH="$HOME/.cargo/bin:$PATH"
         fi
         rustup default 1.99.0 >/dev/null
@@ -210,6 +210,9 @@ if [ -f "$APK_SOURCE" ]; then
     cp "$APK_SOURCE" "$APK_TARGET"
 elif [ -f "$APK_UNSIGNED_SOURCE" ]; then
     cp "$APK_UNSIGNED_SOURCE" "$APK_UNSIGNED_TARGET"
+else
+    echo "Error: No release APK was produced!" >&2
+    exit 1
 fi
 
 sha256_file() {

@@ -1,5 +1,6 @@
+# syntax=docker/dockerfile:1
 # Stage 1: Build BlockForge Linux Engine & Web Admin
-FROM eclipse-temurin:21-jdk AS builder
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk AS builder
 WORKDIR /workspace
 
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
@@ -8,9 +9,9 @@ COPY core ./core
 COPY designsystem ./designsystem
 COPY desktop ./desktop
 COPY app/build.gradle.kts ./app/build.gradle.kts
-COPY app/src/main/res/drawable/ic_launcher_logo.png ./app/src/main/res/drawable/ic_launcher_logo.png
 
-RUN chmod +x ./gradlew && ./gradlew :desktop:installDist -PexcludeAndroid=true --no-daemon
+RUN --mount=type=cache,target=/root/.gradle \
+    chmod +x ./gradlew && ./gradlew :desktop:installDist -PexcludeAndroid=true --no-daemon
 
 # Stage 2: Lightweight Production Web-Only Container
 FROM eclipse-temurin:21-jre

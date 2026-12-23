@@ -58,12 +58,12 @@ if [ "$SKIP_LINUX" -eq 0 ]; then
 fi
 
 if [ "$SKIP_MACOS" -eq 0 ]; then
-    echo "==> [3/4] Building macOS Beta (.dmg & portable .tar.gz) on Mac Studio..."
+    echo "==> [3/4] Building macOS (.dmg & portable .tar.gz) on Mac Studio..."
     ./scripts/build_macos_remote.sh --package --out release
 fi
 
 if [ "$SKIP_WINDOWS" -eq 0 ]; then
-    echo "==> [4/4] Building Windows Beta (.msi, .exe, portable .zip) on Windows 11 VM..."
+    echo "==> [4/4] Building Windows (.msi, .exe, portable .zip) on Windows 11 VM..."
     ./scripts/build_windows_remote.sh --package --out release
 fi
 

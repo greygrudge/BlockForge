@@ -15,18 +15,25 @@ import org.junit.Test
 
 class DesktopWebServerIntegrationTest {
 
-    private data class HttpResponse(val code: Int, val body: String, val bytes: ByteArray)
+    private data class HttpResponse(
+        val code: Int,
+        val body: String,
+        val bytes: ByteArray,
+        val headers: Map<String, List<String>> = emptyMap()
+    )
 
     private fun request(
         baseUrl: String,
         method: String,
         path: String,
         token: String? = null,
-        jsonBody: String? = null
+        jsonBody: String? = null,
+        extraHeaders: Map<String, String> = emptyMap()
     ): HttpResponse {
         val conn = (java.net.URI("$baseUrl$path").toURL().openConnection() as HttpURLConnection).apply {
             requestMethod = method
             if (token != null) setRequestProperty("Authorization", "Bearer $token")
+            extraHeaders.forEach { (k, v) -> setRequestProperty(k, v) }
             if (jsonBody != null) {
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json")
@@ -36,7 +43,8 @@ class DesktopWebServerIntegrationTest {
         val code = conn.responseCode
         val stream = if (code in 200..399) conn.inputStream else (conn.errorStream ?: conn.inputStream)
         val bytes = stream?.readBytes() ?: ByteArray(0)
-        return HttpResponse(code, bytes.toString(Charsets.UTF_8), bytes)
+        val hdrs = conn.headerFields.filterKeys { it != null }.mapKeys { it.key.lowercase() }
+        return HttpResponse(code, bytes.toString(Charsets.UTF_8), bytes, hdrs)
     }
 
     private fun login(baseUrl: String, username: String, password: String): String {
@@ -51,6 +59,7 @@ class DesktopWebServerIntegrationTest {
         val paths = DesktopDataPaths(tempRoot)
         val userRepo = UserRepository(paths.rootDir)
         userRepo.ensureDefaultOwner("admin", "OwnerPass123!")
+        assertTrue(userRepo.createUser("srvadmin", "AdminPass123!", UserRole.ADMIN).isSuccess)
         assertTrue(userRepo.createUser("operator", "OpPass123!", UserRole.MODERATOR).isSuccess)
         assertTrue(userRepo.createUser("viewer", "ViewPass123!", UserRole.VIEWER).isSuccess)
 
@@ -85,6 +94,7 @@ class DesktopWebServerIntegrationTest {
             val baseUrl = "http://127.0.0.1:${web.actualPort}"
 
             val ownerToken = login(baseUrl, "admin", "OwnerPass123!")
+            val adminToken = login(baseUrl, "srvadmin", "AdminPass123!")
             val opToken = login(baseUrl, "operator", "OpPass123!")
             val viewerToken = login(baseUrl, "viewer", "ViewPass123!")
 
@@ -192,17 +202,19 @@ class DesktopWebServerIntegrationTest {
             assertEquals(400, request(baseUrl, "POST", "/api/servers/${server.id}/livemap/render", ownerToken, """{"action":"invalid"}""").code)
             assertEquals(400, request(baseUrl, "POST", "/api/servers/${server.id}/livemap/render", ownerToken, """{"action":"start","dimension":"OVERWORLD"}""").code)
 
-            // 9. Console Macros CRUD & Reset
+            // 9. Console Macros CRUD & Reset (global host config requires MANAGE_HOST)
             val defaultMacros = JSONObject(request(baseUrl, "GET", "/api/macros", viewerToken).body).getJSONArray("macros")
             assertEquals(10, defaultMacros.length())
             val customPayload = JSONObject().put(
                 "macros",
                 JSONArray().put(JSONObject().put("id", "m1").put("label", "Ping").put("command", "/list").put("autoExecute", true))
             ).toString()
-            val savedMacros = JSONObject(request(baseUrl, "POST", "/api/macros", opToken, customPayload).body).getJSONArray("macros")
+            assertEquals(403, request(baseUrl, "POST", "/api/macros", opToken, customPayload).code)
+            assertEquals(403, request(baseUrl, "POST", "/api/macros/reset", opToken).code)
+            val savedMacros = JSONObject(request(baseUrl, "POST", "/api/macros", ownerToken, customPayload).body).getJSONArray("macros")
             assertEquals(1, savedMacros.length())
             assertEquals("Ping", savedMacros.getJSONObject(0).getString("label"))
-            val resetMacros = JSONObject(request(baseUrl, "POST", "/api/macros/reset", opToken).body).getJSONArray("macros")
+            val resetMacros = JSONObject(request(baseUrl, "POST", "/api/macros/reset", ownerToken).body).getJSONArray("macros")
             assertEquals(10, resetMacros.length())
 
             // 10. Update Preferences CRUD
@@ -214,7 +226,70 @@ class DesktopWebServerIntegrationTest {
             assertTrue(updatedPrefs.getBoolean("autoCheckEnabled"))
             assertEquals("v9.9.9", updatedPrefs.getString("ignoredVersion"))
 
-            // 11. Static WebUI Assets
+            // 11. Security Regression Checks
+            // 11a. CSRF cross-origin cookie request blocked (use raw Socket since HttpURLConnection strips Origin)
+            val csrfStatusLine = java.net.Socket("127.0.0.1", web.actualPort).use { sock ->
+                val rawBody = "{}"
+                val rawReq = buildString {
+                    append("POST /api/servers/${server.id}/console/clear HTTP/1.1\r\n")
+                    append("Host: 127.0.0.1:${web.actualPort}\r\n")
+                    append("Cookie: session=$ownerToken\r\n")
+                    append("Origin: https://evil.example\r\n")
+                    append("Content-Type: application/json\r\n")
+                    append("Content-Length: ${rawBody.toByteArray(Charsets.UTF_8).size}\r\n")
+                    append("Connection: close\r\n\r\n")
+                    append(rawBody)
+                }
+                sock.getOutputStream().write(rawReq.toByteArray(Charsets.UTF_8))
+                sock.getOutputStream().flush()
+                sock.getInputStream().bufferedReader(Charsets.ISO_8859_1).readLine() ?: ""
+            }
+            assertTrue("Expected 403 for cross-origin cookie POST, got: $csrfStatusLine", csrfStatusLine.contains("403"))
+
+            // 11b. levelName traversal rejected
+            val badLevelRes = request(
+                baseUrl,
+                "POST",
+                "/api/servers/${server.id}/settings",
+                ownerToken,
+                """{"properties":{"levelName":"../evil"}}"""
+            )
+            assertEquals(400, badLevelRes.code)
+
+            // 11c. Protected server_config.json blocked via File Manager
+            val cfgRead = JSONObject(request(baseUrl, "GET", "/api/servers/${server.id}/files/read?path=server_config.json", ownerToken).body)
+            assertEquals("", cfgRead.getString("content"))
+            assertEquals(404, request(baseUrl, "GET", "/api/servers/${server.id}/files/download?path=server_config.json", ownerToken).code)
+            assertEquals(400, request(baseUrl, "POST", "/api/servers/${server.id}/files/delete", ownerToken, """{"path":"server_config.json"}""").code)
+            assertEquals(400, request(baseUrl, "POST", "/api/servers/${server.id}/files/rename", ownerToken, """{"path":"server_config.json","newName":"stolen.json"}""").code)
+            assertEquals(400, request(baseUrl, "POST", "/api/servers/${server.id}/files/write", ownerToken, """{"path":"server_config.json","content":"{}"}""").code)
+
+            // 11d. Crash quick-fix DELETE_FILE with "." rejected
+            assertEquals(400, request(baseUrl, "POST", "/api/servers/${server.id}/crash/fix", ownerToken, """{"actionType":"DELETE_FILE","payload":"."}""").code)
+
+            // 11e. Scoped server upgrade job polling: ADMIN allowed, MODERATOR forbidden
+            val upgRes = request(baseUrl, "POST", "/api/servers/${server.id}/upgrade", adminToken, """{"newVersion":"invalid-ver","createBackup":false}""")
+            assertEquals(202, upgRes.code)
+            val jobId = JSONObject(upgRes.body).getString("jobId")
+            assertEquals(200, request(baseUrl, "GET", "/api/servers/jobs/$jobId", adminToken).code)
+            assertEquals(403, request(baseUrl, "GET", "/api/servers/jobs/$jobId", opToken).code)
+
+            // 11f. Logout clears cookie with Max-Age=0
+            val tempUserToken = login(baseUrl, "viewer", "ViewPass123!")
+            val logoutRes = request(baseUrl, "POST", "/api/logout", tempUserToken)
+            assertEquals(200, logoutRes.code)
+            val setCookie = logoutRes.headers["set-cookie"]?.joinToString(";") ?: ""
+            assertTrue("Expected Max-Age=0 in logout Set-Cookie header, got: $setCookie", setCookie.contains("Max-Age=0"))
+            assertEquals(401, request(baseUrl, "GET", "/api/me", tempUserToken).code)
+
+            // 11g. Password change invalidates prior session token
+            val pwRes = request(baseUrl, "POST", "/api/me/password", opToken, """{"currentPassword":"OpPass123!","newPassword":"OpNewPass456!"}""")
+            assertEquals(200, pwRes.code)
+            val rotatedToken = JSONObject(pwRes.body).getString("token")
+            assertEquals(401, request(baseUrl, "GET", "/api/me", opToken).code)
+            assertEquals(200, request(baseUrl, "GET", "/api/me", rotatedToken).code)
+
+            // 12. Static WebUI Assets
             listOf(
                 "/",
                 "/blockforge-m3-tokens.css",

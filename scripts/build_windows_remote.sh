@@ -167,7 +167,7 @@ Set-Location 'C:\Build\BlockForge'
 .\gradlew.bat :desktop:packageMsi :desktop:packageExe :desktop:installDist -PexcludeAndroid=true --no-daemon
 if (\$LASTEXITCODE -ne 0) { exit \$LASTEXITCODE }
 \$verLine = Select-String -Path 'app\build.gradle.kts' -Pattern 'versionName\s*=\s*"([^"]+)"' | Select-Object -First 1
-\$ver = if (\$verLine) { \$verLine.Matches[0].Groups[1].Value } else { '1.8.1' }
+\$ver = if (\$verLine) { \$verLine.Matches[0].Groups[1].Value } else { '1.0.0' }
 \$outDir = '\\host.lan\Data\\$out_win'
 New-Item -ItemType Directory -Force -Path \$outDir | Out-Null
 Copy-Item -Force 'desktop\build\compose\binaries\main\msi\*.msi' \$outDir -ErrorAction SilentlyContinue
@@ -217,8 +217,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location 'C:\Build\BlockForge'
 .\gradlew.bat :desktop:installDist -PexcludeAndroid=true --no-daemon
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-schtasks /Create /TN 'BlockForgeBetaGUI' /TR 'C:\Build\BlockForge\desktop\build\install\desktop\bin\blockforge.bat' /SC ONCE /ST 00:00 /IT /F | Out-Null
-schtasks /Run /TN 'BlockForgeBetaGUI' | Out-Null
+schtasks /Create /TN 'BlockForgeGUI' /TR 'C:\Build\BlockForge\desktop\build\install\desktop\bin\blockforge.bat' /SC ONCE /ST 00:00 /IT /F | Out-Null
+schtasks /Run /TN 'BlockForgeGUI' | Out-Null
 Write-Host 'Launched BlockForge GUI in interactive Windows desktop session!'
 EOF
 }

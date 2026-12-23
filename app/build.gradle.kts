@@ -33,7 +33,7 @@ android {
             val keyPropertiesFile = rootProject.file("key.properties")
             if (keyPropertiesFile.exists()) {
                 val properties = Properties()
-                properties.load(keyPropertiesFile.inputStream())
+                keyPropertiesFile.inputStream().use { properties.load(it) }
                 val storePath = properties.getProperty("storeFile", "release.keystore")
                 val keystoreFile = file(storePath)
                 if (keystoreFile.exists()) {
