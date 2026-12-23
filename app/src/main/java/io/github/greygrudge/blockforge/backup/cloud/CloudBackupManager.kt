@@ -3,7 +3,6 @@ package io.github.greygrudge.blockforge.backup.cloud
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,17 +15,21 @@ class CloudBackupManager private constructor(
     companion object {
         private const val TAG = "CloudBackupManager"
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: CloudBackupManager? = null
 
         fun getInstance(context: Context): CloudBackupManager {
             return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: CloudBackupManager(context.applicationContext ?: context).also { INSTANCE = it }
+                INSTANCE ?: CloudBackupManager(context.applicationContext).also { INSTANCE = it }
             }
         }
     }
 
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        android.util.Log.e(TAG, "Unhandled coroutine error in CloudBackupManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val webDavClient = WebDavClient()
     private val safStorage = SafBackupStorage(context)
 

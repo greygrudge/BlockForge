@@ -209,18 +209,24 @@ class DesktopNetworkManager(
                     tunnelStates[serverId] = DesktopTunnelState.Connected(displayHostname ?: relayHost, assignedPort, fullAddress, panelUrl, bedrockPort)
                 }
 
-                while (scope.isActive && !stopped.get()) {
-                    val msg = BoreProtocolSupport.readNullTerminatedMessage(input) ?: break
-                    if (msg.startsWith("{")) {
-                        val j = JSONObject(msg)
-                        if (j.has("Connection")) {
-                            val connId = j.getString("Connection")
-                            CoreLog.d(TAG, "[Bore] Proxying incoming player connection $connId")
-                            launchBoreProxy(relayHost, relayPort, connId, localPort, secret)
-                        } else if (j.has("Error")) {
-                            throw IllegalStateException(j.getString("Error"))
+                val proxySupervisor = kotlinx.coroutines.SupervisorJob(kotlin.coroutines.coroutineContext[Job])
+                val proxyScope = CoroutineScope(kotlin.coroutines.coroutineContext + proxySupervisor)
+                try {
+                    while (scope.isActive && !stopped.get()) {
+                        val msg = BoreProtocolSupport.readNullTerminatedMessage(input) ?: break
+                        if (msg.startsWith("{")) {
+                            val j = JSONObject(msg)
+                            if (j.has("Connection")) {
+                                val connId = j.getString("Connection")
+                                CoreLog.d(TAG, "[Bore] Proxying incoming player connection $connId")
+                                launchBoreProxy(proxyScope, relayHost, relayPort, connId, localPort, secret)
+                            } else if (j.has("Error")) {
+                                throw IllegalStateException(j.getString("Error"))
+                            }
                         }
                     }
+                } finally {
+                    proxySupervisor.cancel()
                 }
                 if (stopped.get()) break
                 throw IllegalStateException("Bore control connection closed")
@@ -255,8 +261,8 @@ class DesktopNetworkManager(
         BoreProtocolSupport.writeNullTerminatedMessage(output, JSONObject().put("Authenticate", tag).toString())
     }
 
-    private fun launchBoreProxy(relayHost: String, relayPort: Int, connId: String, localPort: Int, secret: String) {
-        scope.launch {
+    private fun launchBoreProxy(proxyScope: CoroutineScope, relayHost: String, relayPort: Int, connId: String, localPort: Int, secret: String) {
+        proxyScope.launch {
             var relaySock: Socket? = null
             var localSock: Socket? = null
             try {
@@ -279,10 +285,18 @@ class DesktopNetworkManager(
                 val lIn = localSock.getInputStream()
                 val lOut = localSock.getOutputStream()
 
-                val j1 = launch { BoreProtocolSupport.pipeStreams(rIn, lOut) }
-                val j2 = launch { BoreProtocolSupport.pipeStreams(lIn, rOut) }
+                val j1 = launch {
+                    BoreProtocolSupport.pipeStreams(rIn, lOut)
+                    runCatching { localSock.shutdownOutput() }
+                }
+                val j2 = launch {
+                    BoreProtocolSupport.pipeStreams(lIn, rOut)
+                    runCatching { relaySock.shutdownOutput() }
+                }
                 j1.join()
                 j2.join()
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 CoreLog.d(TAG, "[Bore] Proxy stream $connId ended: ${e.message}")
             } finally {
@@ -413,59 +427,66 @@ class DesktopNetworkManager(
 
     fun startPortForward(server: MinecraftServer) {
         scope.launch {
-            val localIp = DesktopHostTelemetry.getLocalIpAddress()
-            if (localIp.isNullOrBlank()) {
-                pfStates[server.id] = DesktopPortForwardState.Failed("Could not detect LAN IP address")
-                return@launch
-            }
-            pfStates[server.id] = DesktopPortForwardState.Discovering("Discovering UPnP / NAT-PMP router...")
-            CoreLog.i(TAG, "[UPnP] Discovering gateway for ${server.name} ($localIp:${server.port})")
-
-            val protocols = when (server.portForwardConfig.protocol) {
-                PortForwardProtocol.TCP -> listOf("TCP")
-                PortForwardProtocol.UDP -> listOf("UDP")
-                PortForwardProtocol.BOTH -> listOf("TCP", "UDP")
-            }
-            val lease = server.portForwardConfig.leaseDurationSeconds
-
-            val gw = upnpClient.discoverGateway()
-            if (gw != null) {
-                var allOk = true
-                for (proto in protocols) {
-                    val ok = upnpClient.addPortMapping(gw, server.port, server.port, localIp, proto, "BlockForge (${server.name})", lease)
-                    if (!ok) allOk = false
-                }
-                if (allOk) {
-                    val extIp = upnpClient.getExternalIp(gw) ?: "Public-IP"
-                    val direct = "$extIp:${server.port}"
-                    activeMappings[server.id] = ActivePortMapping(gw, server.port, protocols)
-                    pfStates[server.id] = DesktopPortForwardState.Mapped(extIp, server.port, direct, gw.friendlyName)
-                    CoreLog.i(TAG, "[UPnP] Port mapped: $direct via ${gw.friendlyName}")
+            try {
+                val localIp = DesktopHostTelemetry.getLocalIpAddress()
+                if (localIp.isNullOrBlank()) {
+                    pfStates[server.id] = DesktopPortForwardState.Failed("Could not detect LAN IP address")
                     return@launch
                 }
-            }
+                pfStates[server.id] = DesktopPortForwardState.Discovering("Discovering UPnP / NAT-PMP router...")
+                CoreLog.i(TAG, "[UPnP] Discovering gateway for ${server.name} ($localIp:${server.port})")
 
-            // NAT-PMP fallback
-            val gwIp = DesktopHostTelemetry.getDefaultGatewayIp()
-            if (gwIp != null) {
-                val gwAddr = InetAddress.getByName(gwIp)
-                val extIp = natPmpClient.getExternalIp(gwAddr)
-                if (extIp != null) {
-                    var mappedPort: Int? = null
+                val protocols = when (server.portForwardConfig.protocol) {
+                    PortForwardProtocol.TCP -> listOf("TCP")
+                    PortForwardProtocol.UDP -> listOf("UDP")
+                    PortForwardProtocol.BOTH -> listOf("TCP", "UDP")
+                }
+                val lease = server.portForwardConfig.leaseDurationSeconds
+
+                val gw = upnpClient.discoverGateway()
+                if (gw != null) {
+                    var allOk = true
                     for (proto in protocols) {
-                        mappedPort = natPmpClient.mapPort(gwAddr, server.port, server.port, proto == "UDP", if (lease > 0) lease else 7200)
+                        val ok = upnpClient.addPortMapping(gw, server.port, server.port, localIp, proto, "BlockForge (${server.name})", lease)
+                        if (!ok) allOk = false
                     }
-                    if (mappedPort != null) {
-                        val direct = "$extIp:$mappedPort"
-                        activeMappings[server.id] = ActivePortMapping(null, mappedPort, protocols, natPmpGateway = gwAddr)
-                        pfStates[server.id] = DesktopPortForwardState.Mapped(extIp, mappedPort, direct, "NAT-PMP ($gwIp)")
-                        CoreLog.i(TAG, "[NAT-PMP] Port mapped: $direct")
+                    if (allOk) {
+                        val extIp = upnpClient.getExternalIp(gw) ?: "Public-IP"
+                        val direct = "$extIp:${server.port}"
+                        activeMappings[server.id] = ActivePortMapping(gw, server.port, protocols)
+                        pfStates[server.id] = DesktopPortForwardState.Mapped(extIp, server.port, direct, gw.friendlyName)
+                        CoreLog.i(TAG, "[UPnP] Port mapped: $direct via ${gw.friendlyName}")
                         return@launch
                     }
                 }
-            }
 
-            pfStates[server.id] = DesktopPortForwardState.Failed("No UPnP or NAT-PMP router responded. Ensure UPnP is enabled on your router, or use Bore / Playit.gg.")
+                // NAT-PMP fallback
+                val gwIp = DesktopHostTelemetry.getDefaultGatewayIp()
+                if (gwIp != null) {
+                    val gwAddr = InetAddress.getByName(gwIp)
+                    val extIp = natPmpClient.getExternalIp(gwAddr)
+                    if (extIp != null) {
+                        var mappedPort: Int? = null
+                        for (proto in protocols) {
+                            mappedPort = natPmpClient.mapPort(gwAddr, server.port, server.port, proto == "UDP", if (lease > 0) lease else 7200)
+                        }
+                        if (mappedPort != null) {
+                            val direct = "$extIp:$mappedPort"
+                            activeMappings[server.id] = ActivePortMapping(null, mappedPort, protocols, natPmpGateway = gwAddr)
+                            pfStates[server.id] = DesktopPortForwardState.Mapped(extIp, mappedPort, direct, "NAT-PMP ($gwIp)")
+                            CoreLog.i(TAG, "[NAT-PMP] Port mapped: $direct")
+                            return@launch
+                        }
+                    }
+                }
+
+                pfStates[server.id] = DesktopPortForwardState.Failed("No UPnP or NAT-PMP router responded. Ensure UPnP is enabled on your router, or use Bore / Playit.gg.")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CoreLog.w(TAG, "[PortForward] Failed for ${server.name}: ${e.message}")
+                pfStates[server.id] = DesktopPortForwardState.Failed(e.message ?: "Port forwarding failed")
+            }
         }
     }
 

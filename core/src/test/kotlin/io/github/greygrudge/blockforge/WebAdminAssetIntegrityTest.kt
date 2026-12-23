@@ -23,14 +23,15 @@ class WebAdminAssetIntegrityTest {
         val assetRefs = Regex("""(?:src|href)="(/[^\"]+)"""")
             .findAll(html)
             .map { it.groupValues[1] }
-            .filter { it != "/logo.png" }
             .toList()
         assertTrue("Expected local script/css references in index.html", assetRefs.isNotEmpty())
 
         assetRefs.forEach { ref ->
             val assetName = WebHttpUtils.resolveStaticAssetName(ref)
             assertNotNull("Path '$ref' should resolve via WebHttpUtils.resolveStaticAssetName", assetName)
-            loadUtf8(assetName!!)
+            val bytes = WebHttpUtils.loadWebAdminAsset(assetName!!)
+            assertNotNull("Expected webadmin asset '$assetName' to exist in :core resources", bytes)
+            assertTrue("Expected webadmin asset '$assetName' to be non-empty", bytes!!.isNotEmpty())
         }
 
         val idCounts = Regex("""\bid="([^"]+)"""")
@@ -45,6 +46,7 @@ class WebAdminAssetIntegrityTest {
     @Test
     fun allJsDomIdLookupsExistAndNoRawHexOrAiDashesInWebUi() {
         val html = loadUtf8("index.html")
+        val tokensCss = loadUtf8("blockforge-m3-tokens.css")
         val jsFiles = listOf(
             "js/core.js",
             "js/console-players.js",
@@ -87,6 +89,23 @@ class WebAdminAssetIntegrityTest {
             assertFalse("Raw hex literal '${match?.value}' found in $name (use blockforge-m3-tokens.css)", match != null)
         }
 
+        val definedVars = buildSet {
+            val defRegex = Regex("""(--[a-zA-Z0-9-]+)\s*:""")
+            defRegex.findAll(tokensCss).forEach { add(it.groupValues[1]) }
+            cssSources.values.forEach { css ->
+                defRegex.findAll(css).forEach { add(it.groupValues[1]) }
+            }
+        }
+        val varUseRegex = Regex("""var\(\s*(--[a-zA-Z0-9-]+)""")
+        val undefinedVars = cssSources.flatMap { (name, css) ->
+            varUseRegex.findAll(css)
+                .map { it.groupValues[1] }
+                .filterNot { it in definedVars }
+                .map { "$name: $it" }
+                .toList()
+        }.distinct()
+        assertTrue("Undefined CSS custom properties referenced: $undefinedVars", undefinedVars.isEmpty())
+
         val allWebUiText = listOf("index.html" to html) + jsSources.toList() + cssSources.toList()
         allWebUiText.forEach { (name, content) ->
             assertFalse("Em-dash found in $name", content.contains('\u2014'))
@@ -97,6 +116,8 @@ class WebAdminAssetIntegrityTest {
             val openBraces = js.count { it == '{' }
             val closeBraces = js.count { it == '}' }
             assertEquals("Unbalanced curly braces in $name", openBraces, closeBraces)
+            assertFalse("Undefined helper call setSubTab( found in $name", js.contains("setSubTab("))
+            assertFalse("Undefined helper call copyText( found in $name", Regex("""\bcopyText\(""").containsMatchIn(js))
         }
     }
 }

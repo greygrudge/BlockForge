@@ -98,12 +98,16 @@ else
 fi
 docker buildx inspect --bootstrap >/dev/null
 
+SECONDARY_TAG="latest"
+if [[ "$VERSION_NAME" == *-* ]]; then
+    SECONDARY_TAG="beta"
+fi
 TAG_ARGS=()
 if [ "$MODE" = "ghcr" ] || [ "$MODE" = "all" ]; then
-    TAG_ARGS+=(-t "ghcr.io/greygrudge/blockforge:${VERSION_NAME}" -t "ghcr.io/greygrudge/blockforge:latest")
+    TAG_ARGS+=(-t "ghcr.io/greygrudge/blockforge:${VERSION_NAME}" -t "ghcr.io/greygrudge/blockforge:${SECONDARY_TAG}")
 fi
 if [ "$MODE" = "dockerhub" ] || [ "$MODE" = "all" ]; then
-    TAG_ARGS+=(-t "docker.io/greygrudge/blockforge:${VERSION_NAME}" -t "docker.io/greygrudge/blockforge:latest")
+    TAG_ARGS+=(-t "docker.io/greygrudge/blockforge:${VERSION_NAME}" -t "docker.io/greygrudge/blockforge:${SECONDARY_TAG}")
 fi
 
 echo "==> Building and pushing multi-arch Docker images ($PLATFORMS)..."

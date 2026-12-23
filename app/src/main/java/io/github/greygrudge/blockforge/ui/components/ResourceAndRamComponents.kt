@@ -2,21 +2,18 @@ package io.github.greygrudge.blockforge.ui.components
 
 import android.app.ActivityManager
 import android.content.Context
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -27,80 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.R
-import androidx.compose.material3.ShapeDefaults
 import io.github.greygrudge.blockforge.designsystem.theme.LocalBlockForgeMonoFontFamily
-import io.github.greygrudge.blockforge.ui.theme.EmeraldPrimary
-import io.github.greygrudge.blockforge.ui.theme.GoldYellow
-import io.github.greygrudge.blockforge.ui.theme.RedstoneRed
-import io.github.greygrudge.blockforge.ui.theme.Slate800
-
-@Composable
-fun ResourceBar(
-    label: String,
-    currentValue: String,
-    percentage: Float,
-    modifier: Modifier = Modifier,
-    activeColor: Color? = null
-) {
-    val animatedPercent by animateFloatAsState(
-        targetValue = percentage.coerceIn(0f, 1f),
-        label = "resourceBarPercent"
-    )
-
-    val barColor = activeColor ?: when {
-        percentage > 0.85f -> RedstoneRed
-        percentage > 0.70f -> GoldYellow
-        else -> EmeraldPrimary
-    }
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = currentValue,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(8.dp)
-                .clip(CircleShape)
-                .background(Slate800)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(animatedPercent)
-                    .fillMaxHeight()
-                    .clip(CircleShape)
-                    .background(barColor)
-            )
-        }
-    }
-}
 
 @Composable
 fun RamSlider(
@@ -111,13 +41,13 @@ fun RamSlider(
 ) {
     val context = LocalContext.current
     val totalDeviceRamMb = getDeviceTotalMemoryMb(context)
-    val maxAllocatableMb = getMaxAllocatableRamMb(totalDeviceRamMb)
+    val maxAllocatableMb = getMaxAllocatableRamMb(totalDeviceRamMb).coerceAtLeast(512)
 
     var textValue by remember(allocatedMb) { mutableStateOf(allocatedMb.toString()) }
 
     val colorScheme = MaterialTheme.colorScheme
     val monoFont = LocalBlockForgeMonoFontFamily.current
-    val steps = ((maxAllocatableMb - 512) / 256).coerceAtLeast(0)
+    val steps = (((maxAllocatableMb - 512) / 256) - 1).coerceAtLeast(0)
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -152,7 +82,7 @@ fun RamSlider(
         Slider(
             value = allocatedMb.coerceIn(512, maxAllocatableMb).toFloat(),
             onValueChange = {
-                val rounded = (it.toInt() / 256) * 256
+                val rounded = (((it + 128f).toInt() / 256) * 256).coerceIn(512, maxAllocatableMb)
                 onValueChange(rounded)
             },
             valueRange = 512f..maxAllocatableMb.toFloat(),
@@ -172,9 +102,10 @@ fun RamSlider(
                 textValue = newText
                 val parsed = newText.toIntOrNull()
                 if (parsed != null && parsed >= 256) {
-                    onValueChange(parsed)
+                    onValueChange(parsed.coerceIn(256, maxAllocatableMb))
                 }
             },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             label = { Text(stringResource(R.string.ram_manual_label)) },
             placeholder = { Text(stringResource(R.string.ram_manual_placeholder)) },
             textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = monoFont),

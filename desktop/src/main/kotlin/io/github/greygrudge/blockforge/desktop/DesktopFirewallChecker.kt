@@ -199,18 +199,28 @@ object DesktopFirewallChecker {
     }
 
     private fun runQuickCommand(vararg cmd: String): String? {
+        var proc: Process? = null
         return try {
-            val proc = ProcessBuilder(*cmd)
+            proc = ProcessBuilder(*cmd)
                 .redirectErrorStream(true)
                 .start()
-            val finished = proc.waitFor(1500, TimeUnit.MILLISECONDS)
+            val p = proc
+            val outputFuture = java.util.concurrent.CompletableFuture.supplyAsync {
+                p.inputStream.bufferedReader().use { it.readText() }
+            }
+            val finished = p.waitFor(1500, TimeUnit.MILLISECONDS)
             if (!finished) {
-                proc.destroyForcibly()
+                p.destroyForcibly()
+                outputFuture.cancel(true)
                 return null
             }
-            if (proc.exitValue() != 0) return null
-            proc.inputStream.bufferedReader().readText()
+            if (p.exitValue() != 0) {
+                outputFuture.cancel(true)
+                return null
+            }
+            runCatching { outputFuture.get(500, TimeUnit.MILLISECONDS) }.getOrNull()
         } catch (_: Exception) {
+            runCatching { proc?.destroyForcibly() }
             null
         }
     }

@@ -122,31 +122,32 @@ class BoreTunnelClient(
                 val proc = pb.start()
                 nativeProcess = proc
 
-                val reader = BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8))
-                while (parentScope.isActive && !isExplicitlyStopped.get()) {
-                    val rawLine = reader.readLine() ?: break
-                    val line = ANSI_REGEX.replace(rawLine, "").trim()
-                    if (line.isNotBlank()) lastOutputLine = line
-                    Log.d(TAG, "[bore] $line")
+                BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8)).use { reader ->
+                    while (parentScope.isActive && !isExplicitlyStopped.get()) {
+                        val rawLine = reader.readLine() ?: break
+                        val line = ANSI_REGEX.replace(rawLine, "").trim()
+                        if (line.isNotBlank()) lastOutputLine = line
+                        Log.d(TAG, "[bore] $line")
 
-                    val match = LISTENING_REGEX.find(line)
-                    if (match != null) {
-                        val host = match.groupValues[1]
-                        val port = match.groupValues[2].toIntOrNull() ?: 0
-                        assignedPort = port
-                        val fullAddress = "$host:$port"
-                        retryDelayMs = 2000L
-                        everConnected = true
-                        Log.i(TAG, "Native Bore tunnel connected: $fullAddress")
-                        onStateChanged(
-                            TunnelState.Connected(
-                                publicHost = host,
-                                publicPort = port,
-                                fullAddress = fullAddress,
-                                provider = provider,
-                                assignedAt = System.currentTimeMillis()
+                        val match = LISTENING_REGEX.find(line)
+                        if (match != null) {
+                            val host = match.groupValues[1]
+                            val port = match.groupValues[2].toIntOrNull() ?: 0
+                            assignedPort = port
+                            val fullAddress = "$host:$port"
+                            retryDelayMs = 2000L
+                            everConnected = true
+                            Log.i(TAG, "Native Bore tunnel connected: $fullAddress")
+                            onStateChanged(
+                                TunnelState.Connected(
+                                    publicHost = host,
+                                    publicPort = port,
+                                    fullAddress = fullAddress,
+                                    provider = provider,
+                                    assignedAt = System.currentTimeMillis()
+                                )
                             )
-                        )
+                        }
                     }
                 }
 

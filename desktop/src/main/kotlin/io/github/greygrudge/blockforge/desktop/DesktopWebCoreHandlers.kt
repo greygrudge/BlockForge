@@ -5,6 +5,7 @@ import io.github.greygrudge.blockforge.auth.Permission
 import io.github.greygrudge.blockforge.auth.UserRepository
 import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.MinecraftServer
+import io.github.greygrudge.blockforge.util.FileStorageUtils
 import java.io.File
 import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
@@ -272,6 +273,17 @@ internal class DesktopWebCoreHandlers(
             val sObj = j.optJSONObject("server") ?: JSONObject()
             val pObj = j.optJSONObject("properties") ?: JSONObject()
             val existingProps = serverRepository.loadServerProperties(server.id)
+            val newJvmArgs = sObj.optString("jvmArgs", server.jvmArgs)
+            val jvmValidation = io.github.greygrudge.blockforge.util.JvmArgsValidator.validate(newJvmArgs)
+            if (jvmValidation.isFailure) {
+                DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", jvmValidation.exceptionOrNull()?.message ?: "Invalid JVM arguments."))
+                return
+            }
+            val newLevelName = pObj.optString("levelName", existingProps.levelName).trim().ifBlank { existingProps.levelName }
+            if (!FileStorageUtils.isValidWorldName(newLevelName)) {
+                DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid world level-name. Use only letters, numbers, spaces, underscores, or hyphens."))
+                return
+            }
             val newPort = pObj.optInt("serverPort", sObj.optInt("port", existingProps.serverPort)).coerceIn(1, 65535)
             val newMotd = pObj.optString("motd", existingProps.motd)
             val eula = sObj.optBoolean("eulaAccepted", server.eulaAccepted)
@@ -282,7 +294,7 @@ internal class DesktopWebCoreHandlers(
                     javaVersion = sObj.optInt("javaVersion", server.javaVersion),
                     port = newPort,
                     motd = newMotd,
-                    jvmArgs = sObj.optString("jvmArgs", server.jvmArgs),
+                    jvmArgs = newJvmArgs,
                     autoStart = sObj.optBoolean("autoStart", server.autoStart),
                     eulaAccepted = eula
                 )
@@ -309,7 +321,7 @@ internal class DesktopWebCoreHandlers(
                     allowNether = pObj.optBoolean("allowNether", existingProps.allowNether),
                     viewDistance = pObj.optInt("viewDistance", existingProps.viewDistance).coerceIn(2, 32),
                     simulationDistance = pObj.optInt("simulationDistance", existingProps.simulationDistance).coerceIn(2, 32),
-                    levelName = pObj.optString("levelName", existingProps.levelName).trim().ifBlank { existingProps.levelName },
+                    levelName = newLevelName,
                     levelSeed = pObj.optString("levelSeed", existingProps.levelSeed),
                     forceGamemode = pObj.optBoolean("forceGamemode", existingProps.forceGamemode)
                 )
@@ -326,6 +338,7 @@ internal class DesktopWebCoreHandlers(
     suspend fun handleSoftwareVersions(out: OutputStream, typeParam: String?) = provisioning.handleSoftwareVersions(out, typeParam)
     fun handleCreateServer(out: OutputStream, body: String, currentUser: PanelUser, effectiveIp: String) =
         provisioning.handleCreateServer(out, body, currentUser, effectiveIp)
+    fun getJobServerId(jobId: String): String? = provisioning.getJobServerId(jobId)
     fun handleGetJob(out: OutputStream, jobId: String) = provisioning.handleGetJob(out, jobId)
     suspend fun handleBuildStatus(out: OutputStream, server: MinecraftServer) = provisioning.handleBuildStatus(out, server)
     fun handleUpgradeServer(out: OutputStream, server: MinecraftServer, body: String, currentUser: PanelUser, effectiveIp: String) =

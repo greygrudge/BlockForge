@@ -231,10 +231,22 @@ class DesktopServerRepository(
         return FileStorageUtils.resolveSafePath(getServerDirectory(serverId), relativePath, allowRoot = true)
     }
 
+    private fun isProtectedFile(serverId: String, file: File): Boolean {
+        val root = getServerDirectory(serverId)
+        val rel = runCatching { file.canonicalFile.relativeTo(root.canonicalFile).path.replace('\\', '/') }.getOrDefault("")
+        return rel == "server_config.json" || rel == "server_config.json.tmp"
+    }
+
+    private fun isInsideBackupsDir(serverId: String, file: File): Boolean {
+        val backupsDir = getBackupsDirectory(serverId)
+        return FileStorageUtils.isPathInside(file, backupsDir)
+    }
+
     fun listDirectory(serverId: String, relativePath: String = ""): List<FileEntry> {
         val dir = resolveSafeFile(serverId, relativePath) ?: return emptyList()
         if (!dir.exists() || !dir.isDirectory) return emptyList()
         return (dir.listFiles() ?: emptyArray())
+            .filterNot { isProtectedFile(serverId, it) }
             .map { f ->
                 val rel = if (relativePath.isBlank()) f.name else "$relativePath/${f.name}"
                 val ext = f.extension.lowercase()
@@ -251,13 +263,17 @@ class DesktopServerRepository(
             .sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
     }
 
-    fun readFile(serverId: String, relativePath: String): String {
+    fun readFile(serverId: String, relativePath: String, maxBytes: Long = 2L * 1024L * 1024L): String {
         val f = resolveSafeFile(serverId, relativePath) ?: return ""
-        return if (f.exists() && f.isFile) runCatching { f.readText() }.getOrDefault("") else ""
+        if (isProtectedFile(serverId, f)) return ""
+        if (!f.exists() || !f.isFile) return ""
+        if (f.length() > maxBytes) throw IllegalArgumentException("File exceeds maximum editable size (2 MB).")
+        return runCatching { f.readText() }.getOrDefault("")
     }
 
     fun writeFile(serverId: String, relativePath: String, content: String): Boolean {
         val f = resolveSafeFile(serverId, relativePath) ?: return false
+        if (isProtectedFile(serverId, f) || isInsideBackupsDir(serverId, f)) return false
         return runCatching {
             f.parentFile?.mkdirs()
             f.writeText(content)
@@ -270,6 +286,7 @@ class DesktopServerRepository(
         if (safeName.isBlank() || safeName == "." || safeName == "..") return false
         val rel = if (dirPath.isBlank()) safeName else "$dirPath/$safeName"
         val f = resolveSafeFile(serverId, rel) ?: return false
+        if (isProtectedFile(serverId, f) || isInsideBackupsDir(serverId, f)) return false
         if (f.exists()) return false
         return runCatching {
             f.parentFile?.mkdirs()
@@ -283,6 +300,7 @@ class DesktopServerRepository(
         if (safeName.isBlank() || safeName == "." || safeName == "..") return false
         val rel = if (dirPath.isBlank()) safeName else "$dirPath/$safeName"
         val f = resolveSafeFile(serverId, rel) ?: return false
+        if (isProtectedFile(serverId, f)) return false
         return f.mkdirs()
     }
 
@@ -290,21 +308,23 @@ class DesktopServerRepository(
         val safeName = File(newName).name.trim()
         if (safeName.isBlank() || safeName == "." || safeName == "..") return false
         val src = resolveSafeFile(serverId, relativePath) ?: return false
-        if (!src.exists()) return false
+        if (!src.exists() || isProtectedFile(serverId, src) || isInsideBackupsDir(serverId, src)) return false
         val dst = File(src.parentFile, safeName)
         val root = getServerDirectory(serverId)
-        if (!FileStorageUtils.isPathInside(dst, root)) return false
+        if (!FileStorageUtils.isPathInside(dst, root) || isProtectedFile(serverId, dst) || isInsideBackupsDir(serverId, dst)) return false
         return src.renameTo(dst)
     }
 
     fun duplicateFile(serverId: String, relativePath: String): File? {
         val src = resolveSafeFile(serverId, relativePath) ?: return null
+        if (isProtectedFile(serverId, src) || isInsideBackupsDir(serverId, src)) return null
         return FileStorageUtils.duplicateFileSafe(getServerDirectory(serverId), src)
     }
 
     fun deleteFileOrDirectory(serverId: String, relativePath: String): Boolean {
         val target = resolveSafeFile(serverId, relativePath) ?: return false
         if (target.canonicalPath == getServerDirectory(serverId).canonicalPath) return false
+        if (isProtectedFile(serverId, target)) return false
         if (!target.exists()) return false
         return if (target.isDirectory) target.deleteRecursively() else target.delete()
     }
@@ -312,6 +332,9 @@ class DesktopServerRepository(
     fun unzipFile(serverId: String, relativePath: String, deleteZipAfter: Boolean = false): Result<Int> {
         val zip = resolveSafeFile(serverId, relativePath)
             ?: return Result.failure(SecurityException("Path outside server directory"))
+        if (isProtectedFile(serverId, zip) || isInsideBackupsDir(serverId, zip)) {
+            return Result.failure(SecurityException("Cannot unzip inside protected directory"))
+        }
         val destDir = zip.parentFile ?: getServerDirectory(serverId)
         return FileStorageUtils.extractZipSafe(zip, destDir, deleteZipAfter)
     }
@@ -349,7 +372,9 @@ class DesktopServerRepository(
 
             val sourceDir = if (worldOnly) {
                 val levelName = loadServerProperties(serverId).levelName.ifBlank { "world" }
-                File(serverDir, levelName).takeIf { it.exists() } ?: serverDir
+                val safeWorld = FileStorageUtils.resolveSafeWorldDir(serverDir, levelName)
+                    ?: return@withContext Result.failure(IllegalArgumentException("Invalid world level-name: $levelName"))
+                safeWorld.takeIf { it.exists() } ?: serverDir
             } else {
                 serverDir
             }
@@ -358,7 +383,10 @@ class DesktopServerRepository(
                 FileStorageUtils.zipDirectoryToStream(
                     sourceDir = sourceDir,
                     zipOut = zos,
-                    excludeFilter = { f -> f.isDirectory && f.name == "backups" }
+                    excludeFilter = { f ->
+                        (f.isDirectory && f.name == "backups") ||
+                            (f.isFile && (f.name == "server_config.json" || f.name == "server_config.json.tmp"))
+                    }
                 )
             }
 
@@ -389,12 +417,15 @@ class DesktopServerRepository(
     }
 
     suspend fun restoreBackup(serverId: String, fileName: String): Result<Int> = withContext(Dispatchers.IO) {
-        val zipFile = File(getBackupsDirectory(serverId), File(fileName).name)
+        val zipFile = FileStorageUtils.resolveSafeChild(getBackupsDirectory(serverId), File(fileName).name)
+            ?: return@withContext Result.failure(IllegalArgumentException("Invalid backup name"))
         if (!zipFile.exists()) return@withContext Result.failure(IllegalArgumentException("Backup not found"))
         val serverDir = getServerDirectory(serverId)
         val targetDir = if (fileName.contains("world", ignoreCase = true)) {
             val levelName = loadServerProperties(serverId).levelName.ifBlank { "world" }
-            File(serverDir, levelName).apply { mkdirs() }
+            val safeWorld = FileStorageUtils.resolveSafeWorldDir(serverDir, levelName)
+                ?: return@withContext Result.failure(IllegalArgumentException("Invalid world level-name: $levelName"))
+            safeWorld.apply { mkdirs() }
         } else {
             serverDir
         }

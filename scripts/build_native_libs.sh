@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-# LinuxOnAndroid Native Libraries Build & Rebuild Script
+# BlockForge Native Libraries Build & Rebuild Script
 # Builds libproot.so, libproot_loader.so, libproot_loader32.so, libtalloc.so, libandroid-shmem.so
 # Supports: arm64-v8a, armeabi-v7a, x86_64
 # Compatible with local macOS/Linux developer environments and F-Droid CI build servers.
@@ -257,7 +257,8 @@ for ABI in "${ABIS[@]}"; do
     rm -rf "$PROOT_SRC_COPY"
     mkdir -p "$PROOT_SRC_COPY"
     cp -R "$EXTERNAL_DIR/proot/." "$PROOT_SRC_COPY/"
-    sed -i -e "s/VERSION=.*;/VERSION=${VERSION_NAME};/" "$PROOT_SRC_COPY/GNUmakefile"
+    sed -i.bak -e "s/VERSION=.*;/VERSION=${VERSION_NAME};/" "$PROOT_SRC_COPY/GNUmakefile"
+    rm -f "$PROOT_SRC_COPY/GNUmakefile.bak"
 
     # Ensure clean state in source and copy
     find "$EXTERNAL_DIR" \( -name "*.o" -o -name "*.d" \) -delete 2>/dev/null || true

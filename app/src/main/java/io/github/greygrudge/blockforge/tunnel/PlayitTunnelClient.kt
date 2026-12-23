@@ -118,10 +118,7 @@ class PlayitTunnelClient(
                 onStateChanged(TunnelState.Connecting("Initializing Playit.gg agent..."))
 
                 val cmd = mutableListOf(bundledPlayit.absolutePath, "--stdout")
-                if (secret.isNotBlank()) {
-                    cmd.add("--secret")
-                    cmd.add(secret.trim())
-                } else {
+                if (secret.isBlank()) {
                     cmd.add("--secret_path")
                     cmd.add(configFile.absolutePath)
                 }
@@ -143,182 +140,185 @@ class PlayitTunnelClient(
                 val proc = pb.start()
                 process = proc
 
-                val reader = BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8))
                 var assignedAddress: String? = null
                 var hasClaimed = false
+                var apiPollJob: Job? = null
 
-                // Parallel coroutine to query Playit REST API using the secret key
-                val apiPollJob = parentScope.launch(Dispatchers.IO) {
-                    while (isActive && !isExplicitlyStopped.get()) {
-                        val currentSecret = findSecretKey()
-                        if (currentSecret != null) {
-                            val runData = fetchPlayitTunnels(currentSecret)
-                            if (runData != null) {
-                                hasClaimed = true
-                                if (runData.tunnels.isNotEmpty()) {
-                                    val matchingTunnel = runData.tunnels.firstOrNull { it.localPort == effectiveLocalPort }
-                                        ?: runData.tunnels.first()
+                try {
+                    apiPollJob = parentScope.launch(Dispatchers.IO) {
+                        while (isActive && !isExplicitlyStopped.get()) {
+                            val currentSecret = findSecretKey()
+                            if (currentSecret != null) {
+                                val runData = fetchPlayitTunnels(currentSecret)
+                                if (runData != null) {
+                                    hasClaimed = true
+                                    if (runData.tunnels.isNotEmpty()) {
+                                        val matchingTunnel = runData.tunnels.firstOrNull { it.localPort == effectiveLocalPort }
+                                            ?: runData.tunnels.first()
 
-                                    val host = matchingTunnel.customDomain?.ifBlank { null }
-                                        ?: matchingTunnel.assignedDomain
-                                    val port = matchingTunnel.portFrom
-                                    val full = if (port == 25565 && host.endsWith("joinmc.link")) host else "$host:$port"
+                                        val host = matchingTunnel.customDomain?.ifBlank { null }
+                                            ?: matchingTunnel.assignedDomain
+                                        val port = matchingTunnel.portFrom
+                                        val full = if (port == 25565 && host.endsWith("joinmc.link")) host else "$host:$port"
 
-                                    if (assignedAddress != full) {
-                                        assignedAddress = full
-                                        Log.i(TAG, "Playit tunnel active from REST API: $full")
-                                        onStateChanged(
-                                            TunnelState.Connected(
-                                                publicHost = host,
-                                                publicPort = port,
-                                                fullAddress = full,
-                                                provider = TunnelProvider.PLAYIT
+                                        if (assignedAddress != full) {
+                                            assignedAddress = full
+                                            Log.i(TAG, "Playit tunnel active from REST API: $full")
+                                            onStateChanged(
+                                                TunnelState.Connected(
+                                                    publicHost = host,
+                                                    publicPort = port,
+                                                    fullAddress = full,
+                                                    provider = TunnelProvider.PLAYIT
+                                                )
                                             )
-                                        )
-                                    }
-                                } else {
-                                    if (assignedAddress == null) {
-                                        onStateChanged(
-                                            TunnelState.Connecting(
-                                                message = "Playit online: No tunnel created on playit.gg",
-                                                claimUrl = null
+                                        }
+                                    } else {
+                                        if (assignedAddress == null) {
+                                            onStateChanged(
+                                                TunnelState.Connecting(
+                                                    message = "Playit online: No tunnel created on playit.gg",
+                                                    claimUrl = null
+                                                )
                                             )
-                                        )
+                                        }
                                     }
                                 }
                             }
+                            delay(2500L)
                         }
-                        delay(2500L)
-                    }
-                }
-
-                while (parentScope.isActive && !isExplicitlyStopped.get()) {
-                    val rawLine = reader.readLine() ?: break
-                    val line = stripAnsi(rawLine).trim()
-                    Log.d(TAG, "[playit] $line")
-
-                    // Check for Claim URL
-                    val claimMatch = CLAIM_URL_REGEX.find(line)
-                    if (claimMatch != null && !hasClaimed && assignedAddress == null) {
-                        val claimUrl = claimMatch.value
-                        onStateChanged(
-                            TunnelState.Connecting(
-                                message = "Playit setup: Claim tunnel to connect",
-                                claimUrl = claimUrl
-                            )
-                        )
-                        continue
                     }
 
-                    // Check for Claim Authorization / Setup Complete indicators
-                    if (!hasClaimed && (
-                        line.contains("Loaded secret", ignoreCase = true) ||
-                        line.contains("Registered agent", ignoreCase = true) ||
-                        line.contains("Agent registered", ignoreCase = true) ||
-                        line.contains("Authenticated with playit", ignoreCase = true) ||
-                        line.contains("starting up tunnel connection", ignoreCase = true) ||
-                        line.contains("tunnel running", ignoreCase = true) ||
-                        line.contains("TUNNELS", ignoreCase = true) ||
-                        line.contains("setup, secret written", ignoreCase = true)
-                    )) {
-                        hasClaimed = true
-                        if (assignedAddress == null) {
-                            onStateChanged(
-                                TunnelState.Connecting(
-                                    message = "Playit agent claimed! Loading tunnels...",
-                                    claimUrl = null
+                    BufferedReader(InputStreamReader(proc.inputStream, Charsets.UTF_8)).use { reader ->
+                        while (parentScope.isActive && !isExplicitlyStopped.get()) {
+                            val rawLine = reader.readLine() ?: break
+                            val line = stripAnsi(rawLine).trim()
+                            Log.d(TAG, "[playit] $line")
+
+                            // Check for Claim URL
+                            val claimMatch = CLAIM_URL_REGEX.find(line)
+                            if (claimMatch != null && !hasClaimed && assignedAddress == null) {
+                                val claimUrl = claimMatch.value
+                                onStateChanged(
+                                    TunnelState.Connecting(
+                                        message = "Playit setup: Claim tunnel to connect",
+                                        claimUrl = claimUrl
+                                    )
                                 )
-                            )
+                                continue
+                            }
+
+                            // Check for Claim Authorization / Setup Complete indicators
+                            if (!hasClaimed && (
+                                line.contains("Loaded secret", ignoreCase = true) ||
+                                line.contains("Registered agent", ignoreCase = true) ||
+                                line.contains("Agent registered", ignoreCase = true) ||
+                                line.contains("Authenticated with playit", ignoreCase = true) ||
+                                line.contains("starting up tunnel connection", ignoreCase = true) ||
+                                line.contains("tunnel running", ignoreCase = true) ||
+                                line.contains("TUNNELS", ignoreCase = true) ||
+                                line.contains("setup, secret written", ignoreCase = true)
+                            )) {
+                                hasClaimed = true
+                                if (assignedAddress == null) {
+                                    onStateChanged(
+                                        TunnelState.Connecting(
+                                            message = "Playit agent claimed! Loading tunnels...",
+                                            claimUrl = null
+                                        )
+                                    )
+                                }
+                            }
+
+                            // Check for Mapping Arrow (e.g. "abc.ply.gg:12345 => 127.0.0.1:25565")
+                            val arrowMatch = MAPPING_ARROW_REGEX.find(line)
+                            if (arrowMatch != null) {
+                                val fullHostPort = arrowMatch.groupValues[1]
+                                val host = if (fullHostPort.contains(':')) fullHostPort.substringBefore(':') else fullHostPort
+                                val port = if (fullHostPort.contains(':')) {
+                                    fullHostPort.substringAfter(':').toIntOrNull() ?: 25565
+                                } else 25565
+
+                                assignedAddress = "$host:$port"
+                                hasClaimed = true
+                                Log.i(TAG, "Playit public tunnel connected via arrow mapping: $assignedAddress")
+                                onStateChanged(
+                                    TunnelState.Connected(
+                                        publicHost = host,
+                                        publicPort = port,
+                                        fullAddress = assignedAddress,
+                                        provider = TunnelProvider.PLAYIT
+                                    )
+                                )
+                                continue
+                            }
+
+                            // Check for Domain Match (e.g. "subdomain.ply.gg:12345" or "foo.joinmc.link")
+                            val domainMatch = DOMAIN_ADDR_REGEX.find(line)
+                            if (domainMatch != null && assignedAddress == null) {
+                                val host = domainMatch.groupValues[1]
+                                val portStr = domainMatch.groupValues.getOrNull(2)
+                                val port = if (!portStr.isNullOrBlank()) portStr.toIntOrNull() ?: 25565 else 25565
+                                assignedAddress = "$host:$port"
+                                hasClaimed = true
+                                Log.i(TAG, "Playit public tunnel connected via domain match: $assignedAddress")
+                                onStateChanged(
+                                    TunnelState.Connected(
+                                        publicHost = host,
+                                        publicPort = port,
+                                        fullAddress = assignedAddress,
+                                        provider = TunnelProvider.PLAYIT
+                                    )
+                                )
+                                continue
+                            }
+
+                            // Check for IP:Port before arrow match
+                            val ipMatch = IP_PORT_ARROW_REGEX.find(line)
+                            if (ipMatch != null && assignedAddress == null) {
+                                val host = ipMatch.groupValues[1]
+                                val port = ipMatch.groupValues[2].toIntOrNull() ?: 25565
+                                assignedAddress = "$host:$port"
+                                hasClaimed = true
+                                Log.i(TAG, "Playit public tunnel connected via IP mapping: $assignedAddress")
+                                onStateChanged(
+                                    TunnelState.Connected(
+                                        publicHost = host,
+                                        publicPort = port,
+                                        fullAddress = assignedAddress,
+                                        provider = TunnelProvider.PLAYIT
+                                    )
+                                )
+                                continue
+                            }
+
+                            // Check for No Tunnels notice if claimed but 0 tunnels
+                            if (hasClaimed && assignedAddress == null && (
+                                line.contains("0 tunnels", ignoreCase = true) ||
+                                line.contains("No tunnels configured", ignoreCase = true)
+                            )) {
+                                onStateChanged(
+                                    TunnelState.Connecting(
+                                        message = "Playit online: No tunnel created on playit.gg",
+                                        claimUrl = null
+                                    )
+                                )
+                            }
+
+                            // Check for general errors
+                            if (line.contains("error", ignoreCase = true) &&
+                                !line.contains("loading secret", ignoreCase = true) &&
+                                !line.contains("no secret", ignoreCase = true) &&
+                                !line.contains("TooManyRequests", ignoreCase = true) &&
+                                assignedAddress == null
+                            ) {
+                                Log.w(TAG, "Playit error in output: $line")
+                            }
                         }
                     }
-
-                    // Check for Mapping Arrow (e.g. "abc.ply.gg:12345 => 127.0.0.1:25565")
-                    val arrowMatch = MAPPING_ARROW_REGEX.find(line)
-                    if (arrowMatch != null) {
-                        val fullHostPort = arrowMatch.groupValues[1]
-                        val host = if (fullHostPort.contains(':')) fullHostPort.substringBefore(':') else fullHostPort
-                        val port = if (fullHostPort.contains(':')) {
-                            fullHostPort.substringAfter(':').toIntOrNull() ?: 25565
-                        } else 25565
-
-                        assignedAddress = "$host:$port"
-                        hasClaimed = true
-                        Log.i(TAG, "Playit public tunnel connected via arrow mapping: $assignedAddress")
-                        onStateChanged(
-                            TunnelState.Connected(
-                                publicHost = host,
-                                publicPort = port,
-                                fullAddress = assignedAddress,
-                                provider = TunnelProvider.PLAYIT
-                            )
-                        )
-                        continue
-                    }
-
-                    // Check for Domain Match (e.g. "subdomain.ply.gg:12345" or "foo.joinmc.link")
-                    val domainMatch = DOMAIN_ADDR_REGEX.find(line)
-                    if (domainMatch != null && assignedAddress == null) {
-                        val host = domainMatch.groupValues[1]
-                        val portStr = domainMatch.groupValues.getOrNull(2)
-                        val port = if (!portStr.isNullOrBlank()) portStr.toIntOrNull() ?: 25565 else 25565
-                        assignedAddress = "$host:$port"
-                        hasClaimed = true
-                        Log.i(TAG, "Playit public tunnel connected via domain match: $assignedAddress")
-                        onStateChanged(
-                            TunnelState.Connected(
-                                publicHost = host,
-                                publicPort = port,
-                                fullAddress = assignedAddress,
-                                provider = TunnelProvider.PLAYIT
-                            )
-                        )
-                        continue
-                    }
-
-                    // Check for IP:Port before arrow match
-                    val ipMatch = IP_PORT_ARROW_REGEX.find(line)
-                    if (ipMatch != null && assignedAddress == null) {
-                        val host = ipMatch.groupValues[1]
-                        val port = ipMatch.groupValues[2].toIntOrNull() ?: 25565
-                        assignedAddress = "$host:$port"
-                        hasClaimed = true
-                        Log.i(TAG, "Playit public tunnel connected via IP mapping: $assignedAddress")
-                        onStateChanged(
-                            TunnelState.Connected(
-                                publicHost = host,
-                                publicPort = port,
-                                fullAddress = assignedAddress,
-                                provider = TunnelProvider.PLAYIT
-                            )
-                        )
-                        continue
-                    }
-
-                    // Check for No Tunnels notice if claimed but 0 tunnels
-                    if (hasClaimed && assignedAddress == null && (
-                        line.contains("0 tunnels", ignoreCase = true) ||
-                        line.contains("No tunnels configured", ignoreCase = true)
-                    )) {
-                        onStateChanged(
-                            TunnelState.Connecting(
-                                message = "Playit online: No tunnel created on playit.gg",
-                                claimUrl = null
-                            )
-                        )
-                    }
-
-                    // Check for general errors
-                    if (line.contains("error", ignoreCase = true) &&
-                        !line.contains("loading secret", ignoreCase = true) &&
-                        !line.contains("no secret", ignoreCase = true) &&
-                        !line.contains("TooManyRequests", ignoreCase = true) &&
-                        assignedAddress == null
-                    ) {
-                        Log.w(TAG, "Playit error in output: $line")
-                    }
+                } finally {
+                    apiPollJob?.cancel()
                 }
-
-                apiPollJob.cancel()
 
                 val exitCode = proc.waitFor()
                 Log.i(TAG, "Playit process exited with code $exitCode")

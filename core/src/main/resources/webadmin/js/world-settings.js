@@ -464,7 +464,7 @@ async function openShareModal() {
     state.shareData = data;
     state.shareTab = data.public && data.public.available ? "public" : "lan";
     renderShareModal();
-    $("share-server-modal")?.showModal();
+    openDialog("share-server-modal");
   } catch (err) {
     showToast(err.message || "Failed to load share info", "error");
   }
@@ -478,7 +478,9 @@ function renderShareModal() {
 
   $("share-server-subtitle").textContent = `${data.serverName || "Server"} - ${data.serverType || ""} ${data.version || ""}`.trim();
   $("share-tab-public").classList.toggle("active", isPublic);
+  $("share-tab-public").setAttribute("aria-selected", isPublic ? "true" : "false");
   $("share-tab-lan").classList.toggle("active", !isPublic);
+  $("share-tab-lan").setAttribute("aria-selected", !isPublic ? "true" : "false");
 
   const endpoint = isPublic ? (data.public || {}) : (data.lan || {});
   const activeBox = $("share-active-content");

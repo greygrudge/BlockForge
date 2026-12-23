@@ -14,6 +14,8 @@ const state = {
   cmdHistory: [],
   cmdHistoryIdx: -1,
   pollTimer: null,
+  upgradePollTimer: null,
+  modpackPollTimer: null,
   softwareTypes: [],
   perfHistory: {},
   systemInfo: null,
@@ -86,7 +88,9 @@ function setActiveTab(tab, subTab = null) {
     state.subTabs[tab] = subTab;
   }
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.tab === tab);
+    const active = btn.dataset.tab === tab;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
   });
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${tab}`);
@@ -94,7 +98,9 @@ function setActiveTab(tab, subTab = null) {
   if (tab === "content" || tab === "worldmap" || tab === "management") {
     const activeSub = state.subTabs[tab];
     document.querySelectorAll(`.m3-segmented-btn[data-parent-tab="${tab}"]`).forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.subtab === activeSub);
+      const active = btn.dataset.subtab === activeSub;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
     });
     const parentEl = $(`tab-${tab}`);
     if (parentEl) {
@@ -170,11 +176,13 @@ function showConfirmDialog({ title = "Confirm Action", message = "", confirmText
       $("m3-confirm-cancel-btn")?.removeEventListener("click", onCancel);
       $("m3-confirm-close-btn")?.removeEventListener("click", onClose);
       dlg.removeEventListener("cancel", onClose);
+      dlg.removeEventListener("close", onClose);
     };
     okBtn.addEventListener("click", onOk);
     $("m3-confirm-cancel-btn")?.addEventListener("click", onCancel);
     $("m3-confirm-close-btn")?.addEventListener("click", onClose);
     dlg.addEventListener("cancel", onClose);
+    dlg.addEventListener("close", onClose);
     openDialog("m3-confirm-dialog");
   });
 }
@@ -210,11 +218,13 @@ function showPromptDialog({ title = "Enter Value", message = "", placeholder = "
       $("m3-prompt-cancel-btn")?.removeEventListener("click", onCancel);
       $("m3-prompt-close-btn")?.removeEventListener("click", onCancel);
       dlg.removeEventListener("cancel", onCancel);
+      dlg.removeEventListener("close", onCancel);
     };
     form.addEventListener("submit", onSubmit);
     $("m3-prompt-cancel-btn")?.addEventListener("click", onCancel);
     $("m3-prompt-close-btn")?.addEventListener("click", onCancel);
     dlg.addEventListener("cancel", onCancel);
+    dlg.addEventListener("close", onCancel);
     openDialog("m3-prompt-dialog");
     setTimeout(() => input.focus(), 40);
   });
@@ -346,6 +356,14 @@ function showLogin() {
     clearInterval(state.pollTimer);
     state.pollTimer = null;
   }
+  if (state.upgradePollTimer) {
+    clearInterval(state.upgradePollTimer);
+    state.upgradePollTimer = null;
+  }
+  if (state.modpackPollTimer) {
+    clearTimeout(state.modpackPollTimer);
+    state.modpackPollTimer = null;
+  }
   state.wasAuthenticated = false;
   state.whatsNewChecked = false;
   state.updateAutoChecked = false;
@@ -402,7 +420,6 @@ function applyUserPermissionsUi() {
   const canConsoleWrite = hasPerm("SERVER_CONSOLE_WRITE");
   const canPlayers = hasPerm("SERVER_PLAYERS");
   const canBackups = hasPerm("SERVER_BACKUPS_CREATE");
-  const canBackupsManage = hasPerm("SERVER_BACKUPS_MANAGE");
   const canFiles = hasPerm("SERVER_FILES_WRITE");
   const canSettings = hasPerm("SERVER_SETTINGS_WRITE");
 
@@ -454,13 +471,13 @@ function applyUserPermissionsUi() {
     btn.classList.toggle("hidden", !tabPerms[tab]);
   });
 
-  if (state.activeTab === "content" && !subTabPerms[state.subTabs.content]) {
+  if (!subTabPerms[state.subTabs.content]) {
     state.subTabs.content = subTabPerms.plugins ? "plugins" : "files";
   }
-  if (state.activeTab === "worldmap" && !subTabPerms[state.subTabs.worldmap]) {
+  if (!subTabPerms[state.subTabs.worldmap]) {
     state.subTabs.worldmap = subTabPerms.world ? "world" : "livemap";
   }
-  if (state.activeTab === "management" && !subTabPerms[state.subTabs.management]) {
+  if (!subTabPerms[state.subTabs.management]) {
     state.subTabs.management = subTabPerms.settings ? "settings" : (subTabPerms.backups ? "backups" : "automation");
   }
   if (!tabPerms[state.activeTab]) {
@@ -592,15 +609,18 @@ function renderServerList() {
     container.innerHTML = `<div class="player-sub" style="padding: 8px;">No servers yet.</div>`;
     return;
   }
-  container.innerHTML = state.servers.map((s) => `
-    <div class="server-item ${s.id === state.selectedServerId ? "active" : ""}" data-id="${escapeHtml(s.id)}">
+  container.innerHTML = state.servers.map((s) => {
+    const isActive = s.id === state.selectedServerId;
+    return `
+    <button type="button" class="server-item ${isActive ? "active" : ""}" data-id="${escapeHtml(s.id)}"${isActive ? ' aria-current="true"' : ""}>
       <span class="dot ${escapeHtml(s.status)}"></span>
       <div class="server-item-text">
         <div class="server-item-name">${escapeHtml(s.name)}</div>
         <div class="server-item-sub">${escapeHtml(s.type)} ${escapeHtml(s.version)} :${s.port}</div>
       </div>
-    </div>
-  `).join("");
+    </button>
+  `;
+  }).join("");
 
   container.querySelectorAll(".server-item").forEach((el) => {
     el.addEventListener("click", () => {
@@ -621,10 +641,11 @@ function refreshSelectedServerHeader() {
   badge.textContent = server.status;
   badge.className = `status-badge ${server.status}`;
 
-  const running = server.status === "RUNNING" || server.status === "STARTING";
-  $("btn-start").disabled = running;
-  $("btn-stop").disabled = server.status === "STOPPED";
-  $("btn-restart").disabled = server.status === "STOPPED";
+  const cannotStart = server.status === "RUNNING" || server.status === "STARTING" || server.status === "STOPPING";
+  const cannotStop = server.status === "STOPPED" || server.status === "ERROR";
+  $("btn-start").disabled = cannotStart;
+  $("btn-stop").disabled = cannotStop;
+  $("btn-restart").disabled = cannotStop;
   renderConnectionStrip(server.network || {});
 }
 
@@ -734,9 +755,19 @@ function renderConnectionStrip(net) {
 }
 
 function selectServer(serverId) {
+  if (state.upgradePollTimer) {
+    clearInterval(state.upgradePollTimer);
+    state.upgradePollTimer = null;
+  }
+  if (state.modpackPollTimer) {
+    clearTimeout(state.modpackPollTimer);
+    state.modpackPollTimer = null;
+  }
   state.selectedServerId = serverId;
   state.currentPath = "";
   closeFileEditor();
+  const consoleOut = $("console-output");
+  if (consoleOut) consoleOut.textContent = "";
   const crashBanner = $("crash-diagnosis-banner");
   if (crashBanner) {
     crashBanner.classList.add("hidden");

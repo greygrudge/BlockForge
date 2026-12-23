@@ -69,6 +69,7 @@ object DiagnosticManager {
     private val jwtRegex = Regex("""\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b""")
     private val webhookRegex = Regex("""https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/[^\s"'<>]+""")
     private val secretKvRegex = Regex("""(?i)((?:playitSecret|webDavPassword|clientToken|X-Relay-Secret|Authorization|password|secret)\s*[:=]\s*)([^\s,;}"']+)""")
+    private val secretCliRegex = Regex("""(?i)(--secret\s+)([^\s,;}"']+)""")
     private val ipv4Regex = Regex("""\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b""")
 
     fun redactSensitiveInfo(input: String): String {
@@ -77,6 +78,7 @@ object DiagnosticManager {
         out = jwtRegex.replace(out, "[REDACTED_JWT]")
         out = webhookRegex.replace(out, "https://discord.com/api/webhooks/[REDACTED]")
         out = secretKvRegex.replace(out) { "${it.groupValues[1]}[REDACTED]" }
+        out = secretCliRegex.replace(out) { "${it.groupValues[1]}[REDACTED]" }
         out = ipv4Regex.replace(out) { m ->
             val a = m.groupValues[1].toIntOrNull() ?: return@replace m.value
             val b = m.groupValues[2].toIntOrNull() ?: return@replace m.value

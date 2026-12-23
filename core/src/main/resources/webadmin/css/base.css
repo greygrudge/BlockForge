@@ -21,6 +21,16 @@ body {
   display: none !important;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
 .mono {
   font-family: var(--md-sys-typescale-font-mono);
   font-variant-numeric: tabular-nums;

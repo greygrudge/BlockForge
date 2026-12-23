@@ -258,7 +258,6 @@ dialog.m3-dialog-native:not([open]) {
   overflow: hidden;
 }
 
-#perf-chart-canvas,
 #perf-chart-cpu-canvas,
 #perf-chart-mem-canvas {
   width: 100%;

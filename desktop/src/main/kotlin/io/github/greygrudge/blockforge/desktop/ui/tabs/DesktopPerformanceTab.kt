@@ -61,14 +61,12 @@ import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.ServerMetrics
 import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.util.FileStorageUtils
+import io.github.greygrudge.blockforge.util.JvmArgsValidator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.util.Locale
-
-private const val DESKTOP_AIKAR_FLAGS =
-    "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1"
 
 
 @Composable
@@ -241,7 +239,7 @@ fun DesktopPerformanceTab(
             MetricTelemetryTile(
                 title = "TPS / MSPT",
                 value = if (isOnline) String.format(Locale.US, "%.1f TPS", tps) else "-- TPS",
-                progress = if (isOnline) (tps / 20.0).toFloat() else 0f,
+                progress = if (isOnline) ((20.0 - tps).coerceIn(0.0, 20.0) / 20.0).toFloat() else 0f,
                 supportingText = if (isOnline) String.format(Locale.US, "%.1f ms/tick", mspt) else "Offline",
                 icon = Icons.Rounded.Timer,
                 modifier = Modifier.weight(1f)
@@ -332,7 +330,7 @@ fun DesktopPerformanceTab(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "JVM & Host Runtime",
+                    text = if (server.type.isBedrockNative) "Host Runtime" else "JVM & Host Runtime",
                     style = MaterialTheme.typography.labelLarge,
                     color = colorScheme.primary,
                     modifier = Modifier.padding(horizontal = 4.dp)
@@ -347,79 +345,85 @@ fun DesktopPerformanceTab(
                     )
                     RuntimeMetadataRow("Lag Warnings", lagWarnings.toString(), monoFont)
                     RuntimeMetadataRow(
-                        "Engine & Java",
-                        "${server.type.displayName} ${server.version} (Java ${server.javaVersion})",
+                        if (server.type.isBedrockNative) "Engine" else "Engine & Java",
+                        if (server.type.isBedrockNative) {
+                            "${server.type.displayName} ${server.version}"
+                        } else {
+                            "${server.type.displayName} ${server.version} (Java ${server.javaVersion})"
+                        },
                         monoFont,
                         showDivider = false
                     )
                 }
             }
 
-            BlockForgeSettingsGroup(
-                title = "JVM Flags & Garbage Collection",
-                modifier = Modifier.weight(1f)
-            ) {
-                val isAikarActive = server.jvmArgs.contains("-XX:+UseG1GC") &&
-                    server.jvmArgs.contains("-XX:G1NewSizePercent=30")
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+            if (!server.type.isBedrockNative) {
+                BlockForgeSettingsGroup(
+                    title = "JVM Flags & Garbage Collection",
+                    modifier = Modifier.weight(1f)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    val isAikarActive = server.jvmArgs.contains("-XX:+UseG1GC") &&
+                        server.jvmArgs.contains("-XX:G1NewSizePercent=30")
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Tune,
-                            contentDescription = null,
-                            tint = colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Text(
-                            text = "Active JVM Arguments",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = colorScheme.onSurface
-                        )
-                    }
-                    Surface(
-                        shape = ShapeDefaults.Small,
-                        color = extended.terminalSurface,
-                        contentColor = extended.terminalOnSurface,
-                        border = null,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = server.jvmArgs.ifBlank { "(Default JVM flags)" },
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
-                            maxLines = 4,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(12.dp)
-                        )
-                    }
-                    FilledTonalButton(
-                        onClick = {
-                            viewModel.serverRepository.updateServer(server.copy(jvmArgs = DESKTOP_AIKAR_FLAGS))
-                            viewModel.showToast("Applied Aikar's G1GC Flags! Restart server to apply.")
-                        },
-                        enabled = !isAikarActive,
-                        shape = ShapeDefaults.Medium,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = if (isAikarActive) colorScheme.primaryContainer else colorScheme.secondaryContainer,
-                            contentColor = if (isAikarActive) colorScheme.onPrimaryContainer else colorScheme.onSecondaryContainer
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(
-                            imageVector = if (isAikarActive) Icons.Rounded.Check else Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = if (isAikarActive) "Aikar's G1GC Flags Active" else "Apply Aikar's G1GC Preset",
-                            fontWeight = FontWeight.SemiBold
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Tune,
+                                contentDescription = null,
+                                tint = colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "Active JVM Arguments",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colorScheme.onSurface
+                            )
+                        }
+                        Surface(
+                            shape = ShapeDefaults.Small,
+                            color = extended.terminalSurface,
+                            contentColor = extended.terminalOnSurface,
+                            border = null,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = server.jvmArgs.ifBlank { "(Default JVM flags)" },
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = monoFont),
+                                maxLines = 4,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(12.dp)
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                viewModel.serverRepository.updateServer(server.copy(jvmArgs = JvmArgsValidator.AIKAR_FLAGS))
+                                viewModel.showToast("Applied Aikar's G1GC Flags! Restart server to apply.")
+                            },
+                            enabled = !isAikarActive,
+                            shape = ShapeDefaults.Medium,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = if (isAikarActive) colorScheme.primaryContainer else colorScheme.secondaryContainer,
+                                contentColor = if (isAikarActive) colorScheme.onPrimaryContainer else colorScheme.onSecondaryContainer
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = if (isAikarActive) Icons.Rounded.Check else Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = if (isAikarActive) "Aikar's G1GC Flags Active" else "Apply Aikar's G1GC Preset",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 }
             }

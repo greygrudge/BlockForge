@@ -56,8 +56,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Compile Android Debug Kotlin & Run Unit Tests
-        run: ./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --no-daemon
+      - name: Compile Android Debug Kotlin, Unit Tests & Lint
+        run: ./gradlew :app:compileDebugKotlin :app:testDebugUnitTest :app:lintDebug --no-daemon
 
   docker-smoke:
     name: Docker Build & Smoke Test

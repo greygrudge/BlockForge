@@ -21,12 +21,15 @@ object BoreProtocolSupport {
         output.flush()
     }
 
-    fun readNullTerminatedMessage(input: InputStream): String? {
+    fun readNullTerminatedMessage(input: InputStream, maxBytes: Int = 65536): String? {
         val baos = ByteArrayOutputStream()
         while (true) {
             val b = input.read()
             if (b == -1) return if (baos.size() > 0) String(baos.toByteArray(), Charsets.UTF_8) else null
             if (b == 0) return String(baos.toByteArray(), Charsets.UTF_8)
+            if (baos.size() >= maxBytes) {
+                throw java.io.IOException("Bore protocol message exceeds maximum length ($maxBytes bytes)")
+            }
             baos.write(b)
         }
     }

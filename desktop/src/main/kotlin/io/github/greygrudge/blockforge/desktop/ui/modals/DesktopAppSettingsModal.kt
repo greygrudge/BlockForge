@@ -41,6 +41,7 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -71,7 +72,9 @@ import io.github.greygrudge.blockforge.desktop.ui.DesktopModal
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.BlockForgeWhatsNewCatalog
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -91,10 +94,13 @@ internal fun DesktopAppSettingsModal(viewModel: DesktopViewModel) {
     var javaRefreshTick by remember { mutableIntStateOf(0) }
 
     var logFilterMode by remember { mutableStateOf("BLOCKFORGE_TAGS") }
-    var capturedLogs by remember {
-        mutableStateOf(
-            DesktopDiagnosticsManager.captureLogs("BLOCKFORGE_TAGS", viewModel.serverRepository, viewModel.processManager)
-        )
+    var capturedLogs by remember { mutableStateOf("") }
+    LaunchedEffect(activeSection, logFilterMode) {
+        if (activeSection == 2) {
+            capturedLogs = withContext(Dispatchers.IO) {
+                DesktopDiagnosticsManager.captureLogs(logFilterMode, viewModel.serverRepository, viewModel.processManager)
+            }
+        }
     }
     var selfTestResults by remember { mutableStateOf<List<DesktopSelfTestItem>>(emptyList()) }
     var selfTestBusy by remember { mutableStateOf(false) }

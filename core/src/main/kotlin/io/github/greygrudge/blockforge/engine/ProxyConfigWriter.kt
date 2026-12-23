@@ -71,7 +71,11 @@ object ProxyConfigWriter {
         } else {
             tryList.joinToString(", ", prefix = "[", postfix = "]") { "\"$it\"" }
         }
-        val escapedMotd = proxyServer.motd.replace("\"", "\\\"")
+        val escapedMotd = proxyServer.motd
+            .replace("\\", "\\\\")
+            .replace("\"", "\\\"")
+            .replace("\r", "")
+            .replace("\n", " ")
         val toml = """
             config-version = "2.7"
             bind = "0.0.0.0:${proxyServer.port}"
@@ -115,7 +119,10 @@ object ProxyConfigWriter {
         resolvedRoutes: List<ProxyRoute>,
         tryList: List<String>
     ) {
-        val escapedMotd = proxyServer.motd.replace("'", "''")
+        val escapedMotd = proxyServer.motd
+            .replace("\r", "")
+            .replace("\n", " ")
+            .replace("'", "''")
         val serversYaml = if (resolvedRoutes.isEmpty()) {
             """
             |  lobby:

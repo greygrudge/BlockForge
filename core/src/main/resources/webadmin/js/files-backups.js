@@ -37,11 +37,11 @@ async function loadFiles(path = "") {
         </button>
         <div class="file-meta">
           <span>${f.isDirectory ? "Folder" : formatSize(f.sizeBytes)}</span>
-          ${!f.isDirectory ? `<a class="btn-icon" href="/api/servers/${encodeURIComponent(state.selectedServerId)}/files/download?path=${encodeURIComponent(f.relativePath)}" download title="Download">${iconDownload}</a>` : ""}
-          ${isZip ? `<button type="button" class="btn-icon file-unzip-btn" data-path="${escapeHtml(f.relativePath)}" title="Unzip Archive">${iconExtract}</button>` : ""}
-          ${!f.isDirectory ? `<button type="button" class="btn-icon file-dup-btn" data-path="${escapeHtml(f.relativePath)}" title="Duplicate">${iconCopy}</button>` : ""}
-          <button type="button" class="btn-icon file-rename-btn" data-path="${escapeHtml(f.relativePath)}" data-name="${escapeHtml(f.name)}" title="Rename">${iconEdit}</button>
-          <button type="button" class="btn-icon file-del-btn" data-path="${escapeHtml(f.relativePath)}" title="Delete">${iconDelete}</button>
+          ${!f.isDirectory ? `<a class="btn-icon" href="/api/servers/${encodeURIComponent(state.selectedServerId)}/files/download?path=${encodeURIComponent(f.relativePath)}" download title="Download" aria-label="Download ${escapeHtml(f.name)}">${iconDownload}</a>` : ""}
+          ${isZip ? `<button type="button" class="btn-icon file-unzip-btn" data-path="${escapeHtml(f.relativePath)}" title="Unzip Archive" aria-label="Unzip ${escapeHtml(f.name)}">${iconExtract}</button>` : ""}
+          ${!f.isDirectory ? `<button type="button" class="btn-icon file-dup-btn" data-path="${escapeHtml(f.relativePath)}" title="Duplicate" aria-label="Duplicate ${escapeHtml(f.name)}">${iconCopy}</button>` : ""}
+          <button type="button" class="btn-icon file-rename-btn" data-path="${escapeHtml(f.relativePath)}" data-name="${escapeHtml(f.name)}" title="Rename" aria-label="Rename ${escapeHtml(f.name)}">${iconEdit}</button>
+          <button type="button" class="btn-icon file-del-btn" data-path="${escapeHtml(f.relativePath)}" title="Delete" aria-label="Delete ${escapeHtml(f.name)}">${iconDelete}</button>
         </div>
       </div>
     `;
@@ -195,7 +195,7 @@ async function loadBackups() {
           <div class="player-sub mono">${b.isWorldOnly ? "World Only" : "Full Server"} | ${formatSize(b.sizeBytes)} | ${new Date(b.timestamp).toLocaleString()}</div>
         </div>
         <div class="player-actions">
-          <a class="btn btn-secondary btn-sm" href="/api/servers/${state.selectedServerId}/backups/download?file=${encodeURIComponent(b.fileName)}" download>Download</a>
+          <a class="btn btn-secondary btn-sm" href="/api/servers/${encodeURIComponent(state.selectedServerId)}/backups/download?file=${encodeURIComponent(b.fileName)}" download>Download</a>
           ${canManageBackups ? `
             <button class="btn btn-ghost btn-sm backup-restore-btn" data-file="${escapeHtml(b.fileName)}">Restore</button>
             <button class="btn btn-danger btn-sm backup-del-btn" data-file="${escapeHtml(b.fileName)}">Delete</button>
@@ -439,7 +439,7 @@ async function openModrinthDetailsModal(result) {
 
   $("md-loading").classList.remove("hidden");
   $("md-content").classList.add("hidden");
-  $("modrinth-details-modal")?.showModal();
+  openDialog("modrinth-details-modal");
 
   try {
     const details = await apiFetch(

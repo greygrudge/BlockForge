@@ -32,7 +32,7 @@ Welcome to the complete **BlockForge User Guide**. This guide covers installatio
 
 | Platform | Status | Execution Engine | Default Data Directory | Bedrock BDS | System Tray / Service | Firewall Check |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Android** (`arm64-v8a`, `x86_64`) | Stable | Rootless PRoot + Ubuntu 24.04 + PTY | App internal storage | Yes (native `x86_64`, QEMU on `arm64`) | Foreground Service + Tile + Widget | Android OS |
+| **Android** (`arm64-v8a`, `armeabi-v7a`, `x86_64`) | Stable | Rootless PRoot + Ubuntu 24.04 + PTY | App internal storage | Yes (native `x86_64`, QEMU on `arm64`) | Foreground Service + Tile + Widget | Android OS |
 | **Linux** (`x86_64`, `aarch64`) | Stable | Native `ProcessBuilder` | `~/.local/share/blockforge` | Yes (`bedrock_server`) | KDE/Wayland D-Bus SNI + `systemd` | `ufw`, `firewalld`, `nftables`, `iptables` |
 | **macOS** (`arm64`, `x64`) | Stable | Native `ProcessBuilder` | `~/Library/Application Support/BlockForge` | Use Paper + GeyserMC | Native AWT Menu Bar + `launchd` `.plist` | `socketfilterfw` |
 | **Windows** (`x64`) | Stable | Native `ProcessBuilder` | `%APPDATA%\BlockForge` | Yes (`bedrock_server.exe`) | System Tray + Startup `.bat` | Windows Defender (`netsh advfirewall`) |
@@ -203,7 +203,7 @@ Desktop and Web Remote Admin share an identical 6-tab server workspace (Android 
 
 ### Performance
 - Live telemetry cards for **CPU**, **Memory**, **TPS / MSPT**, and **Players** (plus uptime and server storage size).
-- Rolling area charts (Emerald & Diamond fills) for CPU %, RAM %, and TPS.
+- Rolling area charts (Molten Amber & Emerald fills) for CPU %, RAM %, and TPS.
 - **1-Click Aikar's G1GC Flags** preset for reduced garbage collection pauses.
 
 ### Players
@@ -240,7 +240,7 @@ Desktop and Web Remote Admin share an identical 6-tab server workspace (Android 
 
 BlockForge includes a zero-dependency embedded HTTP Web Remote Admin server on port `8080` (available on Android, Desktop GUI, and `--headless` mode).
 
-- **Offline-Ready M3 WebUI:** Serves self-hosted `.woff2` fonts (`Plus Jakarta Sans`, `JetBrains Mono`, `Material Symbols Rounded`), Light/Dark themes, and native `<dialog>` modals with zero internet dependency on LAN.
+- **Offline-Ready M3 WebUI:** Serves self-hosted `.woff2` fonts (`Plus Jakarta Sans`, `JetBrains Mono`) and inline SVG icons, Light/Dark themes, and native `<dialog>` modals with zero internet dependency on LAN.
 - **Multi-User RBAC:**
   - **Owner:** Full host, user, session, server, and configuration control.
   - **Admin:** Full server management and file/backup/plugin access (optional per-server scoping).

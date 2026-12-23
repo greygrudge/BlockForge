@@ -65,14 +65,16 @@ class WebDavClient {
                 val segments = remoteFolder.split("/")
                 for (segment in segments) {
                     if (segment.isBlank() || segment == "." || segment == "..") continue
-                    accumulatedPath = if (accumulatedPath.endsWith("/")) "$accumulatedPath$segment/" else "$accumulatedPath/$segment/"
+                    val encoded = java.net.URLEncoder.encode(segment, "UTF-8").replace("+", "%20")
+                    accumulatedPath = if (accumulatedPath.endsWith("/")) "$accumulatedPath$encoded/" else "$accumulatedPath/$encoded/"
                     ensureDirectoryExists(accumulatedPath, credential)
                 }
             } else {
                 if (!accumulatedPath.endsWith("/")) accumulatedPath += "/"
             }
 
-            val targetFileUrl = if (accumulatedPath.endsWith("/")) "$accumulatedPath${backupFile.name}" else "$accumulatedPath/${backupFile.name}"
+            val encodedName = java.net.URLEncoder.encode(backupFile.name, "UTF-8").replace("+", "%20")
+            val targetFileUrl = if (accumulatedPath.endsWith("/")) "$accumulatedPath$encodedName" else "$accumulatedPath/$encodedName"
             Log.i(TAG, "Uploading backup ${backupFile.name} to $targetFileUrl")
 
             val totalBytes = backupFile.length()

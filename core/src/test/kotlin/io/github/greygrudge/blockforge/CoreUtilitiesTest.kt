@@ -131,4 +131,103 @@ class CoreUtilitiesTest {
             root.deleteRecursively()
         }
     }
+
+    @Test
+    fun fileStorageUtilsValidatesWorldNamesAndRejectsDotOrCrlf() {
+        val root = Files.createTempDirectory("blockforge_world_safe").toFile()
+        try {
+            assertNull(FileStorageUtils.resolveSafeChild(root, "."))
+            assertNull(FileStorageUtils.resolveSafeChild(root, ".."))
+            assertNull(FileStorageUtils.resolveSafeChild(root, "bad\r\nname.txt"))
+            assertTrue(FileStorageUtils.isValidWorldName("world"))
+            assertTrue(FileStorageUtils.isValidWorldName("my_smp-2026"))
+            assertFalse(FileStorageUtils.isValidWorldName(""))
+            assertFalse(FileStorageUtils.isValidWorldName("."))
+            assertFalse(FileStorageUtils.isValidWorldName(".."))
+            assertFalse(FileStorageUtils.isValidWorldName("../evil"))
+            assertFalse(FileStorageUtils.isValidWorldName("world/sub"))
+            assertFalse(FileStorageUtils.isValidWorldName("world\\sub"))
+            assertFalse(FileStorageUtils.isValidWorldName("world\nname"))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun extractZipSafeBlocksZipSlipAndEnforcesEntryAndByteLimits() {
+        val root = Files.createTempDirectory("blockforge_zip_cap").toFile()
+        val zipFile = File(root, "test.zip")
+        val outDir = File(root, "out").apply { mkdirs() }
+        try {
+            java.util.zip.ZipOutputStream(zipFile.outputStream()).use { zos ->
+                zos.putNextEntry(java.util.zip.ZipEntry("safe.txt"))
+                zos.write("hello world".toByteArray())
+                zos.closeEntry()
+                zos.putNextEntry(java.util.zip.ZipEntry("../../escape.txt"))
+                zos.write("evil".toByteArray())
+                zos.closeEntry()
+            }
+            val slipResult = FileStorageUtils.extractZipSafe(zipFile, outDir)
+            assertTrue("Expected Zip-Slip entry to be rejected", slipResult.isFailure)
+
+            val manyZip = File(root, "many.zip")
+            java.util.zip.ZipOutputStream(manyZip.outputStream()).use { zos ->
+                for (i in 1..5) {
+                    zos.putNextEntry(java.util.zip.ZipEntry("f$i.txt"))
+                    zos.write("12345".toByteArray())
+                    zos.closeEntry()
+                }
+            }
+            assertTrue(FileStorageUtils.extractZipSafe(manyZip, File(root, "out2"), maxEntries = 3).isFailure)
+            assertTrue(FileStorageUtils.extractZipSafe(manyZip, File(root, "out3"), maxTotalBytes = 10).isFailure)
+            val okCount = FileStorageUtils.extractZipSafe(manyZip, File(root, "out4"), maxEntries = 10, maxTotalBytes = 1024).getOrThrow()
+            assertEquals(5, okCount)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun webHttpUtilsEnforcesLineCapHeaderSanitizationCsrfAndProxyTrust() {
+        val longBytes = ("A".repeat(100) + "\r\n").toByteArray(Charsets.ISO_8859_1)
+        val failed = runCatching { WebHttpUtils.readAsciiLine(longBytes.inputStream(), maxLength = 32) }
+        assertTrue("Expected oversized HTTP line to throw", failed.isFailure)
+        assertEquals("hello", WebHttpUtils.readAsciiLine("hello\r\n".byteInputStream(Charsets.ISO_8859_1)))
+
+        val cleanName = WebHttpUtils.sanitizeContentDispositionFilename("evil\r\n\";/\\name.zip")
+        assertFalse(cleanName.contains('\r') || cleanName.contains('\n') || cleanName.contains('"') || cleanName.contains(';'))
+
+        assertEquals("10.0.0.5", WebHttpUtils.resolveEffectiveIp("10.0.0.5", "1.2.3.4", trustProxy = true))
+        assertEquals("127.0.0.1", WebHttpUtils.resolveEffectiveIp("127.0.0.1", "1.2.3.4", trustProxy = false))
+        assertEquals("1.2.3.4", WebHttpUtils.resolveEffectiveIp("127.0.0.1", "9.9.9.9, 1.2.3.4", trustProxy = true))
+
+        assertTrue(WebHttpUtils.isCsrfOriginAllowed("POST", mapOf("origin" to "https://evil.example", "host" to "127.0.0.1:8080"), usedCookieAuth = false))
+        assertTrue(WebHttpUtils.isCsrfOriginAllowed("GET", mapOf("sec-fetch-site" to "cross-site"), usedCookieAuth = true))
+        assertFalse(WebHttpUtils.isCsrfOriginAllowed("POST", mapOf("sec-fetch-site" to "cross-site"), usedCookieAuth = true))
+        assertFalse(WebHttpUtils.isCsrfOriginAllowed("POST", mapOf("origin" to "https://evil.example", "host" to "127.0.0.1:8080"), usedCookieAuth = true))
+        assertTrue(WebHttpUtils.isCsrfOriginAllowed("POST", mapOf("origin" to "http://127.0.0.1:8080", "host" to "127.0.0.1:8080", "sec-fetch-site" to "same-origin"), usedCookieAuth = true))
+    }
+
+    @Test
+    fun auditLogCsvExporterNeutralizesFormulaInjection() {
+        val entries = listOf(
+            io.github.greygrudge.blockforge.auth.AuditLogEntry(
+                id = "a1",
+                timestamp = 1_700_000_000_000L,
+                username = "=cmd|'/C calc'!A0",
+                role = "+OWNER",
+                action = "-DELETE",
+                target = "@sheet",
+                details = "\t=SUM(A1:A2)",
+                clientIp = "\r127.0.0.1"
+            )
+        )
+        val csv = io.github.greygrudge.blockforge.auth.AuditLogCsvExporter.toCsv(entries)
+        assertTrue(csv.contains("\"'=cmd|'/C calc'!A0\""))
+        assertTrue(csv.contains("\"'+OWNER\""))
+        assertTrue(csv.contains("\"'-DELETE\""))
+        assertTrue(csv.contains("\"'@sheet\""))
+        assertTrue(csv.contains("\"'\t=SUM(A1:A2)\""))
+        assertTrue(csv.contains("\"'\r127.0.0.1\""))
+    }
 }

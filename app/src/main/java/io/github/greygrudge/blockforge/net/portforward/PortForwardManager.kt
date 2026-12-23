@@ -6,7 +6,6 @@ import android.util.Log
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,21 +21,32 @@ class PortForwardManager private constructor(
     companion object {
         private const val TAG = "PortForwardManager"
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: PortForwardManager? = null
 
         fun getInstance(context: Context): PortForwardManager {
             return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: PortForwardManager(context.applicationContext ?: context).also { INSTANCE = it }
+                INSTANCE ?: PortForwardManager(context.applicationContext).also { INSTANCE = it }
             }
         }
     }
 
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private data class NatPmpMapping(
+        val gatewayIp: InetAddress,
+        val port: Int,
+        val protocol: PortForwardProtocol
+    )
+
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine error in PortForwardManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val upnpClient = UpnpClient()
     private val natPmpClient = NatPmpClient()
 
     private val activeUpnpGateways = ConcurrentHashMap<String, UpnpGateway>()
+    private val activeNatPmpMappings = ConcurrentHashMap<String, NatPmpMapping>()
     private val activeMappedServers = ConcurrentHashMap<String, MinecraftServer>()
     private val activeCustomMappings = ConcurrentHashMap<String, Pair<Int, PortForwardProtocol>>()
 
@@ -169,6 +179,7 @@ class PortForwardManager private constructor(
 
                 if (mappedExternalPort != null) {
                     activeCustomMappings[mappingId] = Pair(port, protocolConfig)
+                    activeNatPmpMappings[mappingId] = NatPmpMapping(gatewayIp, mappedExternalPort, protocolConfig)
                     return PortForwardState.Mapped(
                         externalIp = externalIp,
                         externalPort = mappedExternalPort,
@@ -188,12 +199,14 @@ class PortForwardManager private constructor(
         val server = activeMappedServers.remove(serverId)
         val custom = activeCustomMappings.remove(serverId)
         val gateway = activeUpnpGateways.remove(serverId)
+        val natPmp = activeNatPmpMappings.remove(serverId)
 
-        if (gateway != null) {
+        if (gateway != null || natPmp != null) {
             scope.launch {
                 val (port, protocol) = when {
                     server != null -> Pair(server.port, server.portForwardConfig.protocol)
                     custom != null -> custom
+                    natPmp != null -> Pair(natPmp.port, natPmp.protocol)
                     else -> Pair(-1, PortForwardProtocol.TCP)
                 }
                 if (port > 0) {
@@ -202,8 +215,21 @@ class PortForwardManager private constructor(
                         PortForwardProtocol.UDP -> listOf("UDP")
                         PortForwardProtocol.BOTH -> listOf("TCP", "UDP")
                     }
-                    for (proto in protocols) {
-                        upnpClient.deletePortMapping(gateway, port, proto)
+                    if (gateway != null) {
+                        for (proto in protocols) {
+                            upnpClient.deletePortMapping(gateway, port, proto)
+                        }
+                    }
+                    if (natPmp != null) {
+                        for (proto in protocols) {
+                            natPmpClient.mapPort(
+                                gatewayIp = natPmp.gatewayIp,
+                                internalPort = natPmp.port,
+                                externalPort = natPmp.port,
+                                isUdp = proto == "UDP",
+                                lifetimeSeconds = 0
+                            )
+                        }
                     }
                 }
             }

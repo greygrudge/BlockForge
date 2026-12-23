@@ -50,7 +50,7 @@ rm -rf "$BUILD_STAGE"
 mkdir -p "$RELEASE_DIR" "$BUILD_STAGE"
 
 echo "[1/5] Running unit tests and compiling Linux Desktop & Headless distributions..."
-./gradlew :core:test :desktop:test :desktop:installDist :desktop:createDistributable -PexcludeAndroid=true --no-daemon
+./gradlew :core:test :designsystem:desktopTest :desktop:test :desktop:installDist :desktop:createDistributable -PexcludeAndroid=true --no-daemon
 
 ICON_SRC="$PROJECT_ROOT/app/src/main/res/drawable/ic_launcher_logo.png"
 DESKTOP_ENTRY_SRC="$PROJECT_ROOT/packaging/linux/blockforge.desktop"
@@ -114,11 +114,6 @@ if [ "$VERSION_NAME" != "$ARCH_PKGVER" ]; then
 fi
 cp "$PROJECT_ROOT/packaging/linux/install.sh" "$RELEASE_DIR/install.sh"
 chmod +x "$PROJECT_ROOT/packaging/linux/install.sh" "$RELEASE_DIR/install.sh"
-if [ -d "$PROJECT_ROOT/../BlockForge-Web" ]; then
-    cp "$PROJECT_ROOT/packaging/linux/install.sh" "$PROJECT_ROOT/../BlockForge-Web/install.sh" 2>/dev/null || true
-elif [ -d "$PROJECT_ROOT/../BlockForge-web" ]; then
-    cp "$PROJECT_ROOT/packaging/linux/install.sh" "$PROJECT_ROOT/../BlockForge-web/install.sh" 2>/dev/null || true
-fi
 
 # 3. Package Self-Contained Native Linux .tar.gz (With Embedded JRE from createDistributable)
 echo "[3/5] Building self-contained Linux bundle with embedded JRE (BlockForge-${VERSION_NAME}-linux-${ARCH_LABEL}.tar.gz)..."

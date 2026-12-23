@@ -11,7 +11,6 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +21,7 @@ class TunnelManager private constructor(
     companion object {
         private const val TAG = "TunnelManager"
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: TunnelManager? = null
 
@@ -40,7 +40,10 @@ class TunnelManager private constructor(
         val playitSecret: String
     )
 
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine error in TunnelManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val activeBoreClients = ConcurrentHashMap<String, BoreTunnelClient>()
     private val activePlayitClients = ConcurrentHashMap<String, PlayitTunnelClient>()
     private val activeTunnelSpecs = ConcurrentHashMap<String, TunnelSpec>()

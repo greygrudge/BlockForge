@@ -278,7 +278,7 @@ fun ConsoleTerminalPane(
     val monoFont = LocalBlockForgeMonoFontFamily.current
     val listState = rememberLazyListState()
 
-    LaunchedEffect(lines.size, autoScroll) {
+    LaunchedEffect(lines.size, lines.lastOrNull(), autoScroll) {
         if (autoScroll && lines.isNotEmpty()) {
             listState.scrollToItem(lines.lastIndex)
         }
@@ -305,7 +305,7 @@ fun ConsoleTerminalPane(
                         fontSize = 12.sp,
                         lineHeight = 18.sp
                     ),
-                    color = colorScheme.onSurfaceVariant,
+                    color = extended.terminalOnSurface.copy(alpha = 0.65f),
                     modifier = Modifier.padding(14.dp)
                 )
             } else {

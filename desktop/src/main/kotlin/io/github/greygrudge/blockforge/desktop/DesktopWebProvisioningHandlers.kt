@@ -152,6 +152,8 @@ internal class DesktopWebProvisioningHandlers(
         DesktopWebJsonUtils.sendJson(out, 202, "Accepted", JSONObject().put("jobId", jobId))
     }
 
+    fun getJobServerId(jobId: String): String? = jobs[jobId]?.serverId
+
     fun handleGetJob(out: OutputStream, jobId: String) {
         val job = jobs[jobId]
         if (job == null) {
@@ -316,7 +318,8 @@ internal class DesktopWebProvisioningHandlers(
                     while (entry != null) {
                         val name = entry.name.replace('\\', '/')
                         if (name == "modrinth.index.json") {
-                            indexJsonStr = zis.bufferedReader(Charsets.UTF_8).readText()
+                            val rawBytes = zis.readNBytes(4 * 1024 * 1024)
+                            indexJsonStr = rawBytes.toString(Charsets.UTF_8)
                         } else if ((name.startsWith("overrides/") || name.startsWith("server-overrides/")) && !entry.isDirectory) {
                             val rel = if (name.startsWith("server-overrides/")) {
                                 name.removePrefix("server-overrides/")
@@ -324,7 +327,7 @@ internal class DesktopWebProvisioningHandlers(
                                 name.removePrefix("overrides/")
                             }
                             val target = File(serverDir, rel)
-                            if (FileStorageUtils.isPathInside(target, serverDir)) {
+                            if (FileStorageUtils.isPathInside(target, serverDir) && target.name != "server_config.json") {
                                 target.parentFile?.mkdirs()
                                 FileOutputStream(target).use { zis.copyTo(it) }
                             }
@@ -340,7 +343,7 @@ internal class DesktopWebProvisioningHandlers(
                 val versionId = indexObj.optString("versionId", "")
                 val filesArr = indexObj.optJSONArray("files") ?: JSONArray()
 
-                data class ModFileSpec(val path: String, val downloads: List<String>)
+                data class ModFileSpec(val path: String, val downloads: List<String>, val sha512: String?, val sha1: String?)
                 val toDownload = mutableListOf<ModFileSpec>()
                 for (i in 0 until filesArr.length()) {
                     val fObj = filesArr.optJSONObject(i) ?: continue
@@ -349,15 +352,22 @@ internal class DesktopWebProvisioningHandlers(
                     if (serverEnv.equals("unsupported", ignoreCase = true)) continue
                     val fPath = fObj.optString("path", "").trim()
                     val dls = DesktopWebJsonUtils.parseStringArray(fObj.optJSONArray("downloads"))
+                    val hashes = fObj.optJSONObject("hashes")
+                    val sha512 = hashes?.optString("sha512", "")?.takeIf { it.isNotBlank() }
+                    val sha1 = hashes?.optString("sha1", "")?.takeIf { it.isNotBlank() }
                     if (fPath.isNotBlank() && dls.isNotEmpty()) {
-                        toDownload.add(ModFileSpec(fPath, dls))
+                        toDownload.add(ModFileSpec(fPath, dls, sha512, sha1))
                     }
                 }
 
                 val total = toDownload.size.coerceAtLeast(1)
                 for ((idx, spec) in toDownload.withIndex()) {
                     val dest = File(serverDir, spec.path)
-                    if (!FileStorageUtils.isPathInside(dest, serverDir)) continue
+                    if (!FileStorageUtils.isPathInside(dest, serverDir) || dest.name == "server_config.json") continue
+                    if (spec.sha512.isNullOrBlank() && spec.sha1.isNullOrBlank()) {
+                        CoreLog.w(TAG, "[Modpack] Skipping ${dest.name}: missing SHA-512/SHA-1 hash in modrinth.index.json")
+                        continue
+                    }
                     dest.parentFile?.mkdirs()
                     val fname = dest.name
                     job.message = "Downloading Mods (${idx + 1}/${toDownload.size})"
@@ -366,12 +376,21 @@ internal class DesktopWebProvisioningHandlers(
 
                     var ok = false
                     for (url in spec.downloads) {
-                        if (runCatching { softwareManager.downloadFile(url, dest) }.getOrDefault(false)) {
+                        val validUrl = io.github.greygrudge.blockforge.util.ModpackSecurityUtils.validateDownloadUrl(url)
+                        if (validUrl.isFailure) {
+                            CoreLog.w(TAG, "[Modpack] Blocked URL for $fname: ${validUrl.exceptionOrNull()?.message}")
+                            continue
+                        }
+                        val downloaded = runCatching { softwareManager.downloadFile(url, dest) }.getOrDefault(false)
+                        if (downloaded && io.github.greygrudge.blockforge.util.ModpackSecurityUtils.verifyFileHash(dest, spec.sha512, spec.sha1)) {
                             ok = true
                             break
+                        } else if (downloaded) {
+                            CoreLog.w(TAG, "[Modpack] Hash verification failed for $fname from $url")
+                            dest.delete()
                         }
                     }
-                    if (!ok) CoreLog.w(TAG, "[Modpack] Failed downloading $fname from all mirrors")
+                    if (!ok) CoreLog.w(TAG, "[Modpack] Failed downloading verified $fname from all mirrors")
                 }
 
                 val disabledClientMods = ServerModFilter.disableClientOnlyMods(serverDir)

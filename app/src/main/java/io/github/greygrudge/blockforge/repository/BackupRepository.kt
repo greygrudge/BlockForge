@@ -15,7 +15,6 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 class BackupRepository(private val context: Context) {
@@ -55,10 +54,16 @@ class BackupRepository(private val context: Context) {
             val backupsDir = File(serverDir, "backups").apply { if (!exists()) mkdirs() }
             val timeStamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
             val prefix = if (isWorldOnly) "world_backup" else "full_server_backup"
-            val fileName = customName?.let { "$it.zip" } ?: "${prefix}_$timeStamp.zip"
-            val destZip = File(backupsDir, fileName)
+            val fileName = customName?.let { "${File(it).name.trim()}.zip" } ?: "${prefix}_$timeStamp.zip"
+            val destZip = io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafeChild(backupsDir, fileName)
+                ?: return@withContext null
 
-            val sourceDir = if (isWorldOnly) File(serverDir, "world") else serverDir
+            val sourceDir = if (isWorldOnly) {
+                io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafeWorldDir(serverDir, "world")
+                    ?: return@withContext null
+            } else {
+                serverDir
+            }
             if (!sourceDir.exists()) return@withContext null
 
             ZipOutputStream(FileOutputStream(destZip)).use { zipOut ->
@@ -82,37 +87,45 @@ class BackupRepository(private val context: Context) {
 
     suspend fun restoreBackup(serverDir: File, backupFile: File): Boolean = withContext(Dispatchers.IO) {
         try {
-            if (!backupFile.exists()) return@withContext false
+            if (!backupFile.exists() || !backupFile.isFile) return@withContext false
             val isWorld = backupFile.name.contains("world_backup") || backupFile.name.startsWith("auto_world")
-            val targetDir = if (isWorld) File(serverDir, "world") else serverDir
-            if (isWorld && targetDir.exists()) {
-                targetDir.deleteRecursively()
+            val targetDir = if (isWorld) {
+                io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafeWorldDir(serverDir, "world")
+                    ?: return@withContext false
+            } else {
+                serverDir
             }
-            targetDir.mkdirs()
-
-            ZipInputStream(FileInputStream(backupFile)).use { zipIn ->
-                var entry = zipIn.nextEntry
-                while (entry != null) {
-                    val rawName = entry.name.replace('\\', '/')
-                    val entryName = if (isWorld) {
-                        rawName.removePrefix("world/").removePrefix("/")
-                    } else {
-                        rawName.removePrefix("/")
-                    }
-                    if (entryName.isNotEmpty()) {
-                        val newFile = File(targetDir, entryName)
-                        if (entry.isDirectory) {
-                            newFile.mkdirs()
-                        } else {
-                            newFile.parentFile?.mkdirs()
-                            FileOutputStream(newFile).use { out ->
-                                zipIn.copyTo(out)
-                            }
-                        }
-                    }
-                    zipIn.closeEntry()
-                    entry = zipIn.nextEntry
+            val tempDir = File(context.cacheDir, "bf_restore_${System.nanoTime()}").apply { mkdirs() }
+            try {
+                val extractRes = io.github.greygrudge.blockforge.util.FileStorageUtils.extractZipSafe(backupFile, tempDir)
+                if (extractRes.isFailure) {
+                    Log.e(TAG, "Safe backup extraction failed", extractRes.exceptionOrNull())
+                    return@withContext false
                 }
+                val sourceRoot = if (isWorld) {
+                    File(tempDir, "world").takeIf { it.exists() && it.isDirectory } ?: tempDir
+                } else {
+                    File(tempDir, serverDir.name).takeIf { it.exists() && it.isDirectory } ?: tempDir
+                }
+                if (isWorld && targetDir.exists()) {
+                    targetDir.deleteRecursively()
+                }
+                targetDir.mkdirs()
+                sourceRoot.walkTopDown().forEach { entry ->
+                    if (entry == sourceRoot) return@forEach
+                    val rel = entry.relativeTo(sourceRoot).path
+                    if (rel == "server_config.json" || rel == "server_config.json.tmp") return@forEach
+                    val dest = io.github.greygrudge.blockforge.util.FileStorageUtils.resolveSafePath(targetDir, rel, allowRoot = false)
+                        ?: return@forEach
+                    if (entry.isDirectory) {
+                        dest.mkdirs()
+                    } else {
+                        dest.parentFile?.mkdirs()
+                        entry.copyTo(dest, overwrite = true)
+                    }
+                }
+            } finally {
+                tempDir.deleteRecursively()
             }
             true
         } catch (e: Exception) {
@@ -231,6 +244,7 @@ class BackupRepository(private val context: Context) {
         excludeBackups: Boolean = false
     ) {
         if (excludeBackups && fileToZip.name == "backups") return
+        if (fileToZip.isFile && (fileToZip.name == "server_config.json" || fileToZip.name == "server_config.json.tmp")) return
         if (fileToZip.isDirectory) {
             val children = fileToZip.listFiles() ?: return
             for (child in children) {

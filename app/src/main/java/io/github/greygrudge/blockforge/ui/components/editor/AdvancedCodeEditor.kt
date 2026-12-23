@@ -64,11 +64,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.OffsetMapping
@@ -83,16 +80,6 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.compose.BackHandler
 import io.github.greygrudge.blockforge.model.FileEntry
-import io.github.greygrudge.blockforge.ui.theme.EmeraldDark
-import io.github.greygrudge.blockforge.ui.theme.EmeraldLight
-import io.github.greygrudge.blockforge.ui.theme.EmeraldPrimary
-import io.github.greygrudge.blockforge.ui.theme.GoldYellow
-import io.github.greygrudge.blockforge.ui.theme.RedstoneLight
-import io.github.greygrudge.blockforge.ui.theme.RedstoneRed
-import io.github.greygrudge.blockforge.ui.theme.Slate400
-import io.github.greygrudge.blockforge.ui.theme.Slate700
-import io.github.greygrudge.blockforge.ui.theme.Slate800
-import io.github.greygrudge.blockforge.ui.theme.Slate950
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -272,20 +259,14 @@ fun AdvancedCodeEditor(
     }
 
     // Custom Visual Transformation for Syntax Highlighting & Search Highlighting
-    val syntaxTransformation = remember(file.extension, searchQuery, searchMatches) {
+    val syntaxTransformation = remember(file.extension, searchQuery, currentMatchIndex) {
         VisualTransformation { original ->
-            val highlighted = CodeSyntaxHighlighter.highlight(original.text, file.extension)
-            val finalAnnotated = if (searchQuery.isNotBlank() && searchMatches.isNotEmpty()) {
-                buildAnnotatedString {
-                    append(highlighted)
-                    searchMatches.forEachIndexed { i, range ->
-                        val bg = if (i == currentMatchIndex) Color(0xFFF59E0B) else Color(0x66F59E0B)
-                        addStyle(SpanStyle(background = bg, color = Color.Black), range.first, range.last + 1)
-                    }
-                }
-            } else {
-                highlighted
-            }
+            val finalAnnotated = CodeSyntaxHighlighter.highlightWithSearch(
+                text = original.text,
+                extension = file.extension,
+                searchQuery = searchQuery,
+                currentMatchIndex = currentMatchIndex
+            )
             TransformedText(finalAnnotated, OffsetMapping.Identity)
         }
     }
@@ -300,11 +281,11 @@ fun AdvancedCodeEditor(
     if (showUnsavedDialog) {
         AppAlertDialog(
             onDismissRequest = { showUnsavedDialog = false },
-            title = { Text("Unsaved Changes", fontWeight = FontWeight.Bold, color = Color.White) },
+            title = { Text("Unsaved Changes", fontWeight = FontWeight.Bold, color = colorScheme.onSurface) },
             text = {
                 Text(
                     "You have unsaved changes in ${file.name}. Do you want to discard them?",
-                    color = Slate400
+                    color = colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -313,15 +294,15 @@ fun AdvancedCodeEditor(
                         showUnsavedDialog = false
                         onClose()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = RedstoneRed),
+                    colors = ButtonDefaults.buttonColors(containerColor = colorScheme.error),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Discard", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Discard", color = colorScheme.onError, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showUnsavedDialog = false }) {
-                    Text("Cancel", color = Slate400)
+                    Text("Cancel", color = colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -337,21 +318,21 @@ fun AdvancedCodeEditor(
                                 text = file.name,
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = colorScheme.onSurface
                             )
                             if (hasUnsavedChanges) {
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Box(
                                     modifier = Modifier
                                         .size(8.dp)
-                                        .background(GoldYellow, CircleShape)
+                                        .background(extended.warning, CircleShape)
                                 )
                             }
                         }
                         Text(
                             text = file.relativePath,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Slate400,
+                            color = colorScheme.onSurfaceVariant,
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp
                         )
@@ -362,7 +343,7 @@ fun AdvancedCodeEditor(
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color.White
+                            tint = colorScheme.onSurface
                         )
                     }
                 },
@@ -372,7 +353,7 @@ fun AdvancedCodeEditor(
                         Icon(
                             if (isSearchOpen) Icons.Default.Close else Icons.Default.Search,
                             contentDescription = "Search",
-                            tint = if (isSearchOpen) EmeraldPrimary else Color.White
+                            tint = if (isSearchOpen) colorScheme.primary else colorScheme.onSurface
                         )
                     }
 
@@ -393,20 +374,20 @@ fun AdvancedCodeEditor(
                                 saveStatusMessage = null
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primary),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.padding(end = 8.dp)
                     ) {
                         if (isSaving) {
-                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = Color.Black)
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), color = colorScheme.onPrimary)
                         } else {
-                            Icon(Icons.Default.Save, contentDescription = null, tint = Color.Black, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.Save, contentDescription = null, tint = colorScheme.onPrimary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Save", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("Save", color = colorScheme.onPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Slate950)
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colorScheme.surface)
             )
         },
         bottomBar = {
@@ -431,19 +412,19 @@ fun AdvancedCodeEditor(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = EmeraldLight
+                            color = colorScheme.primary
                         )
                         Text(
                             text = "Lines: $lineCount",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
-                            color = Slate400
+                            color = colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "Chars: ${textFieldValue.text.length}",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 11.sp,
-                            color = Slate400
+                            color = colorScheme.onSurfaceVariant
                         )
                     }
 
@@ -456,7 +437,7 @@ fun AdvancedCodeEditor(
                                 text = saveStatusMessage ?: "",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (saveStatusMessage?.contains("Failed") == true) RedstoneLight else EmeraldLight
+                                color = if (saveStatusMessage?.contains("Failed") == true) colorScheme.error else colorScheme.primary
                             )
                         } else {
                             Text(
@@ -464,20 +445,20 @@ fun AdvancedCodeEditor(
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldLight
+                                color = colorScheme.primary
                             )
                             Text(
                                 text = "UTF-8",
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
-                                color = Slate400
+                                color = colorScheme.onSurfaceVariant
                             )
                         }
                     }
                 }
             }
         },
-        containerColor = Slate950,
+        containerColor = colorScheme.surface,
         modifier = modifier.imePadding()
     ) { innerPadding ->
         Column(
@@ -511,9 +492,9 @@ fun AdvancedCodeEditor(
                                     searchQuery = it
                                     currentMatchIndex = 0
                                 },
-                                placeholder = { Text("Find in file...", fontSize = 13.sp, color = Slate400) },
+                                placeholder = { Text("Find in file...", fontSize = 13.sp, color = colorScheme.onSurfaceVariant) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.Search, contentDescription = null, tint = Slate400, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.Search, contentDescription = null, tint = colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                 },
                                 trailingIcon = {
                                     if (searchQuery.isNotEmpty()) {
@@ -521,15 +502,15 @@ fun AdvancedCodeEditor(
                                             text = if (searchMatches.isEmpty()) "0 of 0" else "${currentMatchIndex + 1} of ${searchMatches.size}",
                                             fontSize = 11.sp,
                                             fontFamily = FontFamily.Monospace,
-                                            color = if (searchMatches.isEmpty()) RedstoneLight else GoldYellow,
+                                            color = if (searchMatches.isEmpty()) colorScheme.error else extended.warning,
                                             modifier = Modifier.padding(end = 8.dp)
                                         )
                                     }
                                 },
-                                textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = Color.White),
+                                textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = colorScheme.onSurface),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = EmeraldPrimary,
-                                    unfocusedBorderColor = Slate700
+                                    focusedBorderColor = colorScheme.primary,
+                                    unfocusedBorderColor = colorScheme.outlineVariant
                                 ),
                                 modifier = Modifier.weight(1f)
                             )
@@ -542,7 +523,7 @@ fun AdvancedCodeEditor(
                                 },
                                 enabled = searchMatches.isNotEmpty()
                             ) {
-                                Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Previous Match", tint = Color.White)
+                                Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Previous Match", tint = colorScheme.onSurface)
                             }
 
                             IconButton(
@@ -553,7 +534,7 @@ fun AdvancedCodeEditor(
                                 },
                                 enabled = searchMatches.isNotEmpty()
                             ) {
-                                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Next Match", tint = Color.White)
+                                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Next Match", tint = colorScheme.onSurface)
                             }
                         }
 
@@ -566,14 +547,14 @@ fun AdvancedCodeEditor(
                             OutlinedTextField(
                                 value = replaceQuery,
                                 onValueChange = { replaceQuery = it },
-                                placeholder = { Text("Replace with...", fontSize = 13.sp, color = Slate400) },
+                                placeholder = { Text("Replace with...", fontSize = 13.sp, color = colorScheme.onSurfaceVariant) },
                                 leadingIcon = {
-                                    Icon(Icons.Default.FindReplace, contentDescription = null, tint = Slate400, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.FindReplace, contentDescription = null, tint = colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                                 },
-                                textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = Color.White),
+                                textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = colorScheme.onSurface),
                                 colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = EmeraldPrimary,
-                                    unfocusedBorderColor = Slate700
+                                    focusedBorderColor = colorScheme.primary,
+                                    unfocusedBorderColor = colorScheme.outlineVariant
                                 ),
                                 modifier = Modifier.weight(1f)
                             )
@@ -588,10 +569,10 @@ fun AdvancedCodeEditor(
                                     }
                                 },
                                 enabled = searchMatches.isNotEmpty(),
-                                colors = ButtonDefaults.buttonColors(containerColor = Slate800),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorScheme.secondaryContainer),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text("Replace", fontSize = 12.sp, color = Color.White)
+                                Text("Replace", fontSize = 12.sp, color = colorScheme.onSecondaryContainer)
                             }
 
                             Button(
@@ -603,10 +584,10 @@ fun AdvancedCodeEditor(
                                     }
                                 },
                                 enabled = searchMatches.isNotEmpty(),
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldDark),
+                                colors = ButtonDefaults.buttonColors(containerColor = colorScheme.primaryContainer),
                                 shape = RoundedCornerShape(8.dp)
                             ) {
-                                Text("All", fontSize = 12.sp, color = EmeraldLight)
+                                Text("All", fontSize = 12.sp, color = colorScheme.onPrimaryContainer)
                             }
                         }
                     }

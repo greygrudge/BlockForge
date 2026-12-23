@@ -24,6 +24,7 @@ class ServerSchedulerManager private constructor(
     companion object {
         private const val TAG = "ServerSchedulerManager"
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: ServerSchedulerManager? = null
 
@@ -42,8 +43,10 @@ class ServerSchedulerManager private constructor(
         }
     }
 
-    private val job = Job()
-    private val scope = CoroutineScope(Dispatchers.IO + job)
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine error in ServerSchedulerManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private var schedulerJob: Job? = null
 
     var processManagerProvider: (() -> ServerProcessManager)? = null
@@ -56,6 +59,8 @@ class ServerSchedulerManager private constructor(
             while (isActive) {
                 try {
                     evaluateTasks()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "Error evaluating scheduled tasks", e)
                 }
@@ -164,26 +169,31 @@ class ServerSchedulerManager private constructor(
         val prefix = if (isWorldOnly) "world_backup_auto" else "full_server_backup_auto"
         val label = if (isWorldOnly) "World Backup" else "Full Server Backup"
         val kind = if (isWorldOnly) "world" else "full"
-        val result = backupRepository.createBackup(
-            serverDir = serverDir,
-            isWorldOnly = isWorldOnly,
-            customName = "${prefix}_${System.currentTimeMillis()}"
-        )
-        if (result != null) {
-            DiscordWebhookClient.notifyBackupCompleted(server, label, result.fileName)
-        }
-        val prunedCount = if (result != null && task.backupRetentionCount > 0) {
-            backupRepository.pruneBackups(
+        var result: io.github.greygrudge.blockforge.model.BackupEntry? = null
+        var prunedCount = 0
+        try {
+            result = backupRepository.createBackup(
                 serverDir = serverDir,
                 isWorldOnly = isWorldOnly,
-                maxToKeep = task.backupRetentionCount
+                customName = "${prefix}_${System.currentTimeMillis()}"
             )
-        } else 0
-        if (isRunning) {
-            processManager.sendCommand(server.id, "save-on")
-            val pruneNotice = if (prunedCount > 0) " (pruned $prunedCount older backup${if (prunedCount > 1) "s" else ""})" else ""
-            val notice = "\r\n\u001B[32m[BlockForge Scheduler] Automated $kind backup completed: ${result?.fileName ?: "done"}$pruneNotice\u001B[0m\r\n"
-            processManager.getEmulator(server.id).appendBytes(notice.toByteArray(Charsets.UTF_8), notice.length)
+            if (result != null) {
+                DiscordWebhookClient.notifyBackupCompleted(server, label, result.fileName)
+            }
+            prunedCount = if (result != null && task.backupRetentionCount > 0) {
+                backupRepository.pruneBackups(
+                    serverDir = serverDir,
+                    isWorldOnly = isWorldOnly,
+                    maxToKeep = task.backupRetentionCount
+                )
+            } else 0
+        } finally {
+            if (isRunning) {
+                processManager.sendCommand(server.id, "save-on")
+                val pruneNotice = if (prunedCount > 0) " (pruned $prunedCount older backup${if (prunedCount > 1) "s" else ""})" else ""
+                val notice = "\r\n\u001B[32m[BlockForge Scheduler] Automated $kind backup completed: ${result?.fileName ?: "failed"}$pruneNotice\u001B[0m\r\n"
+                processManager.getEmulator(server.id).appendBytes(notice.toByteArray(Charsets.UTF_8), notice.length)
+            }
         }
     }
 }

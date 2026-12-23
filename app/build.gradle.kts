@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.greygrudge.blockforge"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
@@ -33,7 +33,7 @@ android {
             val keyPropertiesFile = rootProject.file("key.properties")
             if (keyPropertiesFile.exists()) {
                 val properties = Properties()
-                properties.load(keyPropertiesFile.inputStream())
+                keyPropertiesFile.inputStream().use { properties.load(it) }
                 val storePath = properties.getProperty("storeFile", "release.keystore")
                 val keystoreFile = file(storePath)
                 if (keystoreFile.exists()) {
@@ -134,9 +134,4 @@ dependencies {
   // Local tests
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
-
-  // Navigation
-  implementation(libs.androidx.navigation3.ui)
-  implementation(libs.androidx.navigation3.runtime)
-  implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 }

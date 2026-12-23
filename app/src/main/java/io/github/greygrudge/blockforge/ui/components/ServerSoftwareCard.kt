@@ -92,6 +92,8 @@ fun ServerSoftwareCard(
 
     var showJavaVersionDialog by remember { mutableStateOf(false) }
     val isRunning = status == ServerStatus.RUNNING || status == ServerStatus.STARTING
+    val updateErrorMsg = stringResource(R.string.software_update_error)
+    val upgradeErrorMsg = stringResource(R.string.software_upgrade_error)
 
     BlockForgeCard(
         modifier = modifier.fillMaxWidth(),
@@ -297,7 +299,7 @@ fun ServerSoftwareCard(
                         if (success) {
                             showUpdateModal = false
                         } else {
-                            updateErrorText = context.getString(R.string.software_update_error)
+                            updateErrorText = updateErrorMsg
                         }
                     }
                 )
@@ -335,7 +337,7 @@ fun ServerSoftwareCard(
                         if (success) {
                             showUpgradeModal = false
                         } else {
-                            upgradeErrorText = context.getString(R.string.software_upgrade_error)
+                            upgradeErrorText = upgradeErrorMsg
                         }
                     }
                 )

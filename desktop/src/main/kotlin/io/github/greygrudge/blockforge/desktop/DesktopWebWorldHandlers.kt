@@ -92,6 +92,10 @@ internal class DesktopWebWorldHandlers(
                     DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Stop the server before resetting a dimension."))
                     return
                 }
+                if (FileStorageUtils.resolveSafeWorldDir(serverDir, levelName) == null) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid world level-name."))
+                    return
+                }
                 val j = DesktopWebJsonUtils.parseJson(body)
                 val dim = runCatching { DimensionType.valueOf(j.optString("dimension", "")) }.getOrNull()
                 if (dim == null) {
@@ -109,6 +113,10 @@ internal class DesktopWebWorldHandlers(
             sub == "optimize" && method == "POST" -> {
                 if (processManager.isServerRunning(server.id)) {
                     DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Stop the server before pruning chunks."))
+                    return
+                }
+                if (FileStorageUtils.resolveSafeWorldDir(serverDir, levelName) == null) {
+                    DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Invalid world level-name."))
                     return
                 }
                 val j = DesktopWebJsonUtils.parseJson(body)
@@ -143,17 +151,21 @@ internal class DesktopWebWorldHandlers(
                     DesktopWebJsonUtils.sendJson(out, 400, "Bad Request", JSONObject().put("error", "Stop the server before exporting the world."))
                     return
                 }
-                val worldDir = File(serverDir, levelName)
-                if (!worldDir.exists()) {
-                    DesktopWebJsonUtils.sendJson(out, 404, "Not Found", JSONObject().put("error", "World directory not found."))
+                val worldDir = FileStorageUtils.resolveSafeWorldDir(serverDir, levelName)
+                if (worldDir == null || !worldDir.exists()) {
+                    DesktopWebJsonUtils.sendJson(out, if (worldDir == null) 400 else 404, if (worldDir == null) "Bad Request" else "Not Found", JSONObject().put("error", if (worldDir == null) "Invalid world level-name." else "World directory not found."))
                     return
                 }
                 val tmpZip = File(paths.tmpDir, "world_export_${server.id}_${System.currentTimeMillis()}.zip")
                 try {
                     ZipOutputStream(BufferedOutputStream(FileOutputStream(tmpZip))).use { zos ->
-                        FileStorageUtils.zipDirectoryToStream(worldDir, zos)
+                        FileStorageUtils.zipDirectoryToStream(
+                            worldDir,
+                            zos,
+                            excludeFilter = { f -> f.isFile && (f.name == "server_config.json" || f.name == "server_config.json.tmp") }
+                        )
                     }
-                    val safeWorldName = server.name.replace(Regex("""[\\"\r\n ]"""), "_")
+                    val safeWorldName = WebHttpUtils.sanitizeContentDispositionFilename(server.name.replace(" ", "_"))
                     WebHttpUtils.sendFileStreamResponse(out, "application/zip", tmpZip, mapOf("Content-Disposition" to "attachment; filename=\"${safeWorldName}_world.zip\""))
                 } finally {
                     tmpZip.delete()

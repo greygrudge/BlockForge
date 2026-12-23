@@ -66,11 +66,16 @@ object WorldArchiveImporter {
                 )
             }
 
+            if (!FileStorageUtils.isValidWorldName(levelName)) {
+                return Result.failure(IllegalArgumentException("Invalid world level-name: $levelName"))
+            }
             val rootPrefix = resolveRootPrefix(scan)
 
             onProgress("Clearing existing world data...", 40)
             val targetWorldDir = if (isBedrockServer) {
-                File(serverDir, "worlds/$levelName")
+                val worldsRoot = File(serverDir, "worlds")
+                FileStorageUtils.resolveSafeWorldDir(worldsRoot, levelName)
+                    ?: return Result.failure(IllegalArgumentException("Invalid Bedrock world path: $levelName"))
             } else {
                 DimensionType.OVERWORLD.getDimensionDir(serverDir, levelName)
             }

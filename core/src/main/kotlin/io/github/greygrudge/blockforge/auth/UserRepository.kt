@@ -102,19 +102,32 @@ class UserRepository(
         }
     }
 
-    fun authenticate(username: String, password: String): PanelUser? = synchronized(lock) {
-        reloadUsersIfChangedLocked()
-        val user = usersCache.firstOrNull { it.username.equals(username.trim(), ignoreCase = true) }
-            ?: return null
-        if (!user.enabled) return null
-        if (!PasswordHasher.verify(password, user.passwordHash)) return null
-        val updated = user.copy(lastLoginAt = System.currentTimeMillis())
-        val idx = usersCache.indexOfFirst { it.id == user.id }
-        if (idx >= 0) {
-            usersCache[idx] = updated
-            saveUsersLocked()
+    private val dummyPasswordHash by lazy {
+        PasswordHasher.hash("blockforge-dummy-timing-guard")
+    }
+
+    fun authenticate(username: String, password: String): PanelUser? {
+        val candidate = synchronized(lock) {
+            reloadUsersIfChangedLocked()
+            usersCache.firstOrNull { it.username.equals(username.trim(), ignoreCase = true) }
         }
-        updated
+        if (candidate == null || !candidate.enabled) {
+            PasswordHasher.verify(password, dummyPasswordHash)
+            return null
+        }
+        if (!PasswordHasher.verify(password, candidate.passwordHash)) return null
+        return synchronized(lock) {
+            reloadUsersIfChangedLocked()
+            val idx = usersCache.indexOfFirst { it.id == candidate.id }
+            if (idx < 0 || !usersCache[idx].enabled) {
+                null
+            } else {
+                val updated = usersCache[idx].copy(lastLoginAt = System.currentTimeMillis())
+                usersCache[idx] = updated
+                saveUsersLocked()
+                updated
+            }
+        }
     }
 
     fun listUsers(): List<PanelUser> = synchronized(lock) {

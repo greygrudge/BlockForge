@@ -167,7 +167,11 @@ fun DesktopServerHeader(
                     }
 
                     Text(
-                        text = "${server.type.displayName} ${server.version} / Java ${server.javaVersion} / ${server.allocatedRamMb} MB",
+                        text = if (server.type.isBedrockNative) {
+                            "${server.type.displayName} ${server.version} / ${server.allocatedRamMb} MB"
+                        } else {
+                            "${server.type.displayName} ${server.version} / Java ${server.javaVersion} / ${server.allocatedRamMb} MB"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = colorScheme.onSurfaceVariant,
                         maxLines = 1,

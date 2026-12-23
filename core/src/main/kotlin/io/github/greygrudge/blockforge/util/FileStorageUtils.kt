@@ -63,18 +63,36 @@ object FileStorageUtils {
         return if (inside) target else null
     }
 
+    private val SAFE_WORLD_NAME_REGEX = Regex("^[A-Za-z0-9 _-]{1,64}$")
+
+    fun isValidWorldName(name: String): Boolean {
+        if (name.isBlank() || name == "." || name == "..") return false
+        if (name.any { it.code < 0x20 || it.code == 0x7F }) return false
+        return SAFE_WORLD_NAME_REGEX.matches(name)
+    }
+
+    fun resolveSafeWorldDir(serverDir: File, levelName: String): File? {
+        if (!isValidWorldName(levelName)) return null
+        return resolveSafePath(serverDir, levelName, allowRoot = false)
+    }
+
     fun resolveSafeChild(parentDir: File, fileName: String): File? {
-        if (fileName.isBlank() || fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
+        if (fileName.isBlank() || fileName == "." || fileName.contains("..") || fileName.contains("/") || fileName.contains("\\")) {
+            return null
+        }
+        if (fileName.any { it.code < 0x20 || it.code == 0x7F }) {
             return null
         }
         val child = File(parentDir, fileName)
-        return if (isPathInside(child, parentDir)) child else null
+        return if (isPathInside(child, parentDir) && child.canonicalPath != parentDir.canonicalPath) child else null
     }
 
     fun extractZipSafe(
         zipFile: File,
         targetDir: File,
-        deleteZipAfter: Boolean = false
+        deleteZipAfter: Boolean = false,
+        maxEntries: Int = 100_000,
+        maxTotalBytes: Long = 4L * 1024L * 1024L * 1024L
     ): Result<Int> {
         if (!zipFile.exists() || !zipFile.isFile) {
             return Result.failure(FileNotFoundException("Archive file does not exist: ${zipFile.absolutePath}"))
@@ -87,6 +105,8 @@ object FileStorageUtils {
         val targetCanonicalPath = targetDir.canonicalPath
         val targetPrefix = targetCanonicalPath + File.separator
         var extractedCount = 0
+        var entryCount = 0
+        var totalBytes = 0L
 
         return try {
             ZipInputStream(BufferedInputStream(FileInputStream(zipFile), 65536)).use { zipIn ->
@@ -94,6 +114,10 @@ object FileStorageUtils {
                 val buffer = ByteArray(65536)
 
                 while (entry != null) {
+                    entryCount++
+                    if (entryCount > maxEntries) {
+                        throw SecurityException("Archive exceeds maximum entry limit ($maxEntries).")
+                    }
                     val entrySegments = entry.name.replace('\\', '/').split('/')
                     if (entrySegments.any { it == "__MACOSX" || it == ".DS_Store" || it.startsWith("._") }) {
                         zipIn.closeEntry()
@@ -116,6 +140,10 @@ object FileStorageUtils {
                         FileOutputStream(outputFile).use { outStream ->
                             var read: Int
                             while (zipIn.read(buffer).also { read = it } != -1) {
+                                totalBytes += read
+                                if (totalBytes > maxTotalBytes) {
+                                    throw SecurityException("Archive exceeds maximum uncompressed size limit.")
+                                }
                                 outStream.write(buffer, 0, read)
                             }
                         }

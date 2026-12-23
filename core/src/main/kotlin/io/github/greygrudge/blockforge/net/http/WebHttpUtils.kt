@@ -29,12 +29,62 @@ object WebHttpUtils {
         return null
     }
 
-    fun resolveEffectiveIp(socketIp: String, xForwardedFor: String?): String {
-        return if (socketIp == "127.0.0.1" || socketIp == "::1") {
-            xForwardedFor?.substringBefore(",")?.trim()?.takeIf { it.isNotBlank() } ?: socketIp
-        } else {
-            socketIp
+    fun resolveEffectiveIp(
+        socketIp: String,
+        xForwardedFor: String?,
+        trustProxy: Boolean = false
+    ): String {
+        if (trustProxy && (socketIp == "127.0.0.1" || socketIp == "::1")) {
+            val rightmost = xForwardedFor
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.lastOrNull { it.isNotEmpty() }
+            if (!rightmost.isNullOrBlank()) return rightmost
         }
+        return socketIp
+    }
+
+    fun sanitizeHeaderValue(value: String): String {
+        return value.replace("\r", "").replace("\n", "")
+    }
+
+    fun sanitizeContentDispositionFilename(rawName: String): String {
+        val cleaned = rawName
+            .replace(Regex("""[\\/"\r\n;\u0000-\u001F\u007F]"""), "_")
+            .trim()
+        return cleaned.ifBlank { "download" }
+    }
+
+    fun isCsrfOriginAllowed(
+        method: String,
+        headers: Map<String, String>,
+        usedCookieAuth: Boolean
+    ): Boolean {
+        if (!usedCookieAuth) return true
+        val upper = method.uppercase()
+        if (upper == "GET" || upper == "HEAD" || upper == "OPTIONS") return true
+
+        val fetchSite = headers["sec-fetch-site"]?.lowercase()?.trim()
+        if (!fetchSite.isNullOrBlank() && fetchSite != "same-origin" && fetchSite != "none") {
+            return false
+        }
+
+        val origin = headers["origin"]?.trim()
+        if (!origin.isNullOrBlank()) {
+            val hostHeader = headers["host"]?.trim()?.lowercase() ?: return false
+            val originUri = runCatching { java.net.URI(origin) }.getOrNull() ?: return false
+            val originHost = originUri.host?.lowercase() ?: return false
+            val originAuthority = if (originUri.port != -1) "$originHost:${originUri.port}" else originHost
+            val hostOnly = if (hostHeader.startsWith("[")) {
+                hostHeader
+            } else {
+                hostHeader.substringBefore(":")
+            }
+            val expectedMatches = originAuthority == hostHeader ||
+                (originUri.port == -1 && originHost == hostOnly)
+            if (!expectedMatches) return false
+        }
+        return true
     }
 
     fun parseQueryParams(query: String): Map<String, String> {
@@ -51,7 +101,7 @@ object WebHttpUtils {
         return map
     }
 
-    fun readAsciiLine(input: InputStream): String? {
+    fun readAsciiLine(input: InputStream, maxLength: Int = 8192): String? {
         val baos = ByteArrayOutputStream()
         var prev = -1
         while (true) {
@@ -61,6 +111,9 @@ object WebHttpUtils {
                 val bytes = baos.toByteArray()
                 val len = if (prev == '\r'.code && bytes.isNotEmpty()) bytes.size - 1 else bytes.size
                 return String(bytes, 0, len, Charsets.ISO_8859_1)
+            }
+            if (baos.size() >= maxLength) {
+                throw java.io.IOException("HTTP line exceeds maximum allowed length ($maxLength bytes)")
             }
             baos.write(b)
             prev = b
@@ -102,11 +155,13 @@ object WebHttpUtils {
         extraHeaders: Map<String, String> = emptyMap()
     ) {
         val sb = StringBuilder()
-        sb.append("HTTP/1.1 ").append(statusCode).append(" ").append(statusText).append("\r\n")
-        sb.append("Content-Type: ").append(contentType).append("\r\n")
+        sb.append("HTTP/1.1 ").append(statusCode).append(" ").append(sanitizeHeaderValue(statusText)).append("\r\n")
+        sb.append("Content-Type: ").append(sanitizeHeaderValue(contentType)).append("\r\n")
         sb.append("Content-Length: ").append(body.size).append("\r\n")
         sb.append("Connection: close\r\n")
-        extraHeaders.forEach { (k, v) -> sb.append(k).append(": ").append(v).append("\r\n") }
+        extraHeaders.forEach { (k, v) ->
+            sb.append(sanitizeHeaderValue(k)).append(": ").append(sanitizeHeaderValue(v)).append("\r\n")
+        }
         sb.append("\r\n")
         out.write(sb.toString().toByteArray(Charsets.ISO_8859_1))
         out.write(body)
@@ -121,10 +176,12 @@ object WebHttpUtils {
     ) {
         val sb = StringBuilder()
         sb.append("HTTP/1.1 200 OK\r\n")
-        sb.append("Content-Type: ").append(contentType).append("\r\n")
+        sb.append("Content-Type: ").append(sanitizeHeaderValue(contentType)).append("\r\n")
         sb.append("Content-Length: ").append(file.length()).append("\r\n")
         sb.append("Connection: close\r\n")
-        extraHeaders.forEach { (k, v) -> sb.append(k).append(": ").append(v).append("\r\n") }
+        extraHeaders.forEach { (k, v) ->
+            sb.append(sanitizeHeaderValue(k)).append(": ").append(sanitizeHeaderValue(v)).append("\r\n")
+        }
         sb.append("\r\n")
         out.write(sb.toString().toByteArray(Charsets.ISO_8859_1))
         FileInputStream(file).use { fis ->

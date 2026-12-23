@@ -598,57 +598,64 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                         emitLog("Connecting to Ubuntu mirror: $downloadUrl...")
                     }
 
-                    val reqBuilder = BlockForgeHttpClient.newRequestBuilder(downloadUrl)
-                    if (existingBytes > 0L) {
-                        reqBuilder.header("Range", "bytes=$existingBytes-")
-                    }
-
-                    downloadClient.newCall(reqBuilder.build()).execute().use { response ->
-                        if (response.code == 416 && existingBytes > 0L) {
-                            if (archiveFile.exists()) archiveFile.delete()
-                            partFile.renameTo(archiveFile)
-                            downloaded = true
-                            emitLog("Resumed archive already complete (${archiveFile.length() / (1024 * 1024)} MB)")
-                        } else if (response.isSuccessful) {
-                            val isPartial = response.code == 206 && existingBytes > 0L
-                            val body = response.body
-                            val remainingLength = body.contentLength()
-                            val startOffset = if (isPartial) existingBytes else 0L
-                            val totalLength = if (remainingLength > 0) startOffset + remainingLength else -1L
-
-                            body.byteStream().use { inputStream ->
-                                FileOutputStream(partFile, isPartial).use { outputStream ->
-                                    val buffer = ByteArray(65536)
-                                    var totalRead = startOffset
-                                    var read: Int
-                                    var lastProgressUpdate = 0L
-
-                                    while (inputStream.read(buffer).also { read = it } != -1) {
-                                        totalRead += read
-                                        outputStream.write(buffer, 0, read)
-
-                                        val now = System.currentTimeMillis()
-                                        if (now - lastProgressUpdate > 150) {
-                                            lastProgressUpdate = now
-                                            val dlPercent = if (totalLength > 0) ((totalRead * 100) / totalLength).toInt().coerceIn(0, 100) else 0
-                                            val overallPercent = (dlPercent * 0.10f).toInt().coerceIn(0, 10)
-                                            send(RootfsSetupState.Downloading(totalRead, totalLength.coerceAtLeast(1L), overallPercent, dlPercent))
-                                        }
-                                    }
-                                    outputStream.flush()
-                                }
-                            }
-                            if (archiveFile.exists()) archiveFile.delete()
-                            if (!partFile.renameTo(archiveFile)) {
-                                partFile.copyTo(archiveFile, overwrite = true)
-                                partFile.delete()
-                            }
-                            prefs.edit().remove(KEY_PART_URL).apply()
-                            downloaded = true
-                            emitLog("Downloaded Ubuntu rootfs (${archiveFile.length() / (1024 * 1024)} MB)")
-                        } else {
-                            emitLog("Mirror returned HTTP ${response.code}, trying next mirror...")
+                    var retriedAfter416 = false
+                    while (true) {
+                        val currentExisting = if (partFile.exists()) partFile.length() else 0L
+                        val reqBuilder = BlockForgeHttpClient.newRequestBuilder(downloadUrl)
+                        if (currentExisting > 0L && !retriedAfter416) {
+                            reqBuilder.header("Range", "bytes=$currentExisting-")
                         }
+
+                        var shouldRetryFresh = false
+                        downloadClient.newCall(reqBuilder.build()).execute().use { response ->
+                            if (response.code == 416 && currentExisting > 0L && !retriedAfter416) {
+                                emitLog("Stale partial download rejected (HTTP 416); resetting and retrying from byte 0...")
+                                partFile.delete()
+                                prefs.edit().remove(KEY_PART_URL).apply()
+                                retriedAfter416 = true
+                                shouldRetryFresh = true
+                            } else if (response.isSuccessful) {
+                                val isPartial = response.code == 206 && currentExisting > 0L && !retriedAfter416
+                                val body = response.body
+                                val remainingLength = body.contentLength()
+                                val startOffset = if (isPartial) currentExisting else 0L
+                                val totalLength = if (remainingLength > 0) startOffset + remainingLength else -1L
+
+                                body.byteStream().use { inputStream ->
+                                    FileOutputStream(partFile, isPartial).use { outputStream ->
+                                        val buffer = ByteArray(65536)
+                                        var totalRead = startOffset
+                                        var read: Int
+                                        var lastProgressUpdate = 0L
+
+                                        while (inputStream.read(buffer).also { read = it } != -1) {
+                                            totalRead += read
+                                            outputStream.write(buffer, 0, read)
+
+                                            val now = System.currentTimeMillis()
+                                            if (now - lastProgressUpdate > 150) {
+                                                lastProgressUpdate = now
+                                                val dlPercent = if (totalLength > 0) ((totalRead * 100) / totalLength).toInt().coerceIn(0, 100) else 0
+                                                val overallPercent = (dlPercent * 0.10f).toInt().coerceIn(0, 10)
+                                                send(RootfsSetupState.Downloading(totalRead, totalLength.coerceAtLeast(1L), overallPercent, dlPercent))
+                                            }
+                                        }
+                                        outputStream.flush()
+                                    }
+                                }
+                                if (archiveFile.exists()) archiveFile.delete()
+                                if (!partFile.renameTo(archiveFile)) {
+                                    partFile.copyTo(archiveFile, overwrite = true)
+                                    partFile.delete()
+                                }
+                                prefs.edit().remove(KEY_PART_URL).apply()
+                                downloaded = true
+                                emitLog("Downloaded Ubuntu rootfs (${archiveFile.length() / (1024 * 1024)} MB)")
+                            } else {
+                                emitLog("Mirror returned HTTP ${response.code}, trying next mirror...")
+                            }
+                        }
+                        if (!shouldRetryFresh) break
                     }
                     if (downloaded) break
                 } catch (e: Exception) {
@@ -966,6 +973,9 @@ class RootfsManager(private val context: Context, private val pRootEngine: PRoot
                 }
 
                 if (typeFlag == 'L') {
+                    if (size < 0L || size > 4096L) {
+                        throw SecurityException("Tar GNU longname entry exceeds maximum allowed size (4096 bytes): $size")
+                    }
                     val nameBytes = ByteArray(size.toInt())
                     readFully(gzipIn, nameBytes)
                     longName = String(nameBytes, Charsets.UTF_8).trimEnd('\u0000', ' ', '\n', '\r')

@@ -18,10 +18,23 @@ class ServerFileRepository(
 ) {
     companion object {
         private const val TAG = "ServerFileRepository"
+        const val MAX_READ_BYTES = 2L * 1024L * 1024L
         private val EDITABLE_EXTS = setOf("properties", "txt", "json", "yml", "yaml", "toml", "cfg", "conf", "sh", "bat", "log", "mcmeta", "lang", "csv", "xml", "ini", "sk")
         private val LOG_EXTS = setOf("log", "txt")
         private val ARCHIVE_EXTS = setOf("zip", "tar", "gz", "tgz", "jar", "7z")
         private val WORLD_EXTS = setOf("mca", "mcr", "dat", "dat_old")
+    }
+
+    private fun isProtectedFile(serverDir: File, target: File): Boolean {
+        val protectedNames = setOf("server_config.json", "server_config.json.tmp")
+        val targetCanon = target.canonicalPath
+        val serverCanon = serverDir.canonicalPath
+        return protectedNames.any { targetCanon == File(serverCanon, it).canonicalPath }
+    }
+
+    private fun isInsideBackupsDir(serverDir: File, target: File): Boolean {
+        val backupsDir = File(serverDir, "backups")
+        return FileStorageUtils.isPathInside(target, backupsDir)
     }
 
     private fun toFileEntry(file: File, relativePath: String): FileEntry {
@@ -54,14 +67,17 @@ class ServerFileRepository(
     }
 
     suspend fun listDirectory(serverId: String, relativePath: String = ""): List<FileEntry> = withContext(Dispatchers.IO) {
+        val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext emptyList()
         val targetDir = resolveSafePath(serverId, relativePath, allowRoot = true) ?: return@withContext emptyList()
         if (!targetDir.exists() || !targetDir.isDirectory) return@withContext emptyList()
 
         val files = targetDir.listFiles() ?: return@withContext emptyList()
-        val entries = files.map { file ->
-            val relPath = if (relativePath.isBlank()) file.name else "$relativePath/${file.name}"
-            toFileEntry(file, relPath)
-        }
+        val entries = files
+            .filterNot { isProtectedFile(serverDir, it) }
+            .map { file ->
+                val relPath = if (relativePath.isBlank()) file.name else "$relativePath/${file.name}"
+                toFileEntry(file, relPath)
+            }
 
         // Sort: Directories first, then files alphabetically
         entries.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() }))
@@ -73,9 +89,11 @@ class ServerFileRepository(
             if (cleanName.isBlank() || cleanName == "." || cleanName == ".." || cleanName.contains('/') || cleanName.contains('\\')) {
                 return@withContext false
             }
+            val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
             val parentDir = resolveSafePath(serverId, relativePath, allowRoot = true) ?: return@withContext false
             val targetRel = if (relativePath.isBlank()) cleanName else "$relativePath/$cleanName"
             val newFile = resolveSafePath(serverId, targetRel, allowRoot = false) ?: return@withContext false
+            if (isProtectedFile(serverDir, newFile) || isInsideBackupsDir(serverDir, newFile)) return@withContext false
             if (!parentDir.exists()) parentDir.mkdirs()
             if (newFile.exists()) return@withContext false
             newFile.writeText(content)
@@ -92,8 +110,10 @@ class ServerFileRepository(
             if (cleanName.isBlank() || cleanName == "." || cleanName == ".." || cleanName.contains('/') || cleanName.contains('\\')) {
                 return@withContext false
             }
+            val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
             val targetRel = if (relativePath.isBlank()) cleanName else "$relativePath/$cleanName"
             val newDir = resolveSafePath(serverId, targetRel, allowRoot = false) ?: return@withContext false
+            if (isProtectedFile(serverDir, newDir) || isInsideBackupsDir(serverDir, newDir)) return@withContext false
             newDir.mkdirs()
         } catch (e: Exception) {
             Log.e(TAG, "Failed creating directory $dirName in $serverId/$relativePath", e)
@@ -103,7 +123,9 @@ class ServerFileRepository(
 
     suspend fun deleteFileOrDirectory(serverId: String, relativePath: String): Boolean = withContext(Dispatchers.IO) {
         try {
+            val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
             val target = resolveSafePath(serverId, relativePath, allowRoot = false) ?: return@withContext false
+            if (isProtectedFile(serverDir, target) || isInsideBackupsDir(serverDir, target)) return@withContext false
             if (!target.exists()) return@withContext false
             if (target.isDirectory) {
                 target.deleteRecursively()
@@ -124,9 +146,11 @@ class ServerFileRepository(
             }
             val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
             val target = resolveSafePath(serverId, relativePath, allowRoot = false) ?: return@withContext false
+            if (isProtectedFile(serverDir, target) || isInsideBackupsDir(serverDir, target)) return@withContext false
             if (!target.exists()) return@withContext false
             val destination = File(target.parentFile, cleanName)
             if (!destination.canonicalPath.startsWith(serverDir.canonicalPath + File.separator)) return@withContext false
+            if (isProtectedFile(serverDir, destination) || isInsideBackupsDir(serverDir, destination)) return@withContext false
             target.renameTo(destination)
         } catch (e: Exception) {
             Log.e(TAG, "Failed renaming $relativePath to $newName in $serverId", e)
@@ -138,6 +162,7 @@ class ServerFileRepository(
         try {
             val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
             val source = resolveSafePath(serverId, relativePath, allowRoot = false) ?: return@withContext false
+            if (isProtectedFile(serverDir, source) || isInsideBackupsDir(serverDir, source)) return@withContext false
             FileStorageUtils.duplicateFileSafe(serverDir, source) != null
         } catch (e: Exception) {
             Log.e(TAG, "Failed duplicating $relativePath in $serverId", e)
@@ -147,8 +172,16 @@ class ServerFileRepository(
 
     suspend fun readFile(serverId: String, relativePath: String): String = withContext(Dispatchers.IO) {
         try {
+            val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext ""
             val target = resolveSafePath(serverId, relativePath, allowRoot = false) ?: return@withContext ""
-            if (target.exists() && target.isFile) target.readText() else ""
+            if (isProtectedFile(serverDir, target)) return@withContext ""
+            if (!target.exists() || !target.isFile) return@withContext ""
+            if (target.length() > MAX_READ_BYTES) {
+                throw IllegalArgumentException("File exceeds 2 MB editor limit")
+            }
+            target.readText()
+        } catch (e: IllegalArgumentException) {
+            throw e
         } catch (e: Exception) {
             Log.e(TAG, "Failed reading $relativePath in $serverId", e)
             ""
@@ -157,7 +190,9 @@ class ServerFileRepository(
 
     suspend fun writeFile(serverId: String, relativePath: String, content: String): Boolean = withContext(Dispatchers.IO) {
         try {
+            val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
             val target = resolveSafePath(serverId, relativePath, allowRoot = false) ?: return@withContext false
+            if (isProtectedFile(serverDir, target) || isInsideBackupsDir(serverDir, target)) return@withContext false
             target.parentFile?.mkdirs()
             target.writeText(content)
             true
@@ -169,7 +204,9 @@ class ServerFileRepository(
 
     suspend fun importFile(serverId: String, relativePath: String, sourceUri: Uri): Boolean = withContext(Dispatchers.IO) {
         try {
+            val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
             val targetDir = resolveSafePath(serverId, relativePath, allowRoot = true) ?: return@withContext false
+            if (isInsideBackupsDir(serverDir, targetDir)) return@withContext false
             if (!targetDir.exists()) targetDir.mkdirs()
 
             var fileName = "imported_file"
@@ -183,7 +220,8 @@ class ServerFileRepository(
                 }
             }
 
-            val destFile = File(targetDir, fileName)
+            val destFile = FileStorageUtils.resolveSafeChild(targetDir, fileName) ?: return@withContext false
+            if (isProtectedFile(serverDir, destFile) || isInsideBackupsDir(serverDir, destFile)) return@withContext false
             context.contentResolver.openInputStream(sourceUri)?.use { input ->
                 FileOutputStream(destFile).use { output ->
                     input.copyTo(output)
@@ -197,7 +235,9 @@ class ServerFileRepository(
     }
 
     suspend fun exportFileToDownloads(serverId: String, relativePath: String): Boolean = withContext(Dispatchers.IO) {
+        val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext false
         val sourceFile = resolveSafePath(serverId, relativePath, allowRoot = false) ?: return@withContext false
+        if (isProtectedFile(serverDir, sourceFile)) return@withContext false
         FileStorageUtils.exportFileToDownloads(context, sourceFile)
     }
 
@@ -211,6 +251,9 @@ class ServerFileRepository(
             ?: return@withContext Result.failure(SecurityException("Invalid server identifier"))
         val zipFile = resolveSafePath(serverId, relativePath, allowRoot = false)
             ?: return@withContext Result.failure(SecurityException("Archive path is outside server root"))
+        if (isProtectedFile(serverDir, zipFile)) {
+            return@withContext Result.failure(SecurityException("Protected file cannot be unzipped"))
+        }
         val targetDir = if (destinationRelativePath.isBlank()) {
             zipFile.parentFile ?: serverDir
         } else {
@@ -224,13 +267,16 @@ class ServerFileRepository(
         if (targetCanonicalPath != serverCanonicalPath && !targetCanonicalPath.startsWith(serverPrefix)) {
             return@withContext Result.failure(SecurityException("Destination directory is outside server root"))
         }
+        if (isInsideBackupsDir(serverDir, targetDir)) {
+            return@withContext Result.failure(SecurityException("Cannot extract archive into backups directory"))
+        }
 
         FileStorageUtils.extractZipSafe(zipFile, targetDir, deleteZipAfter)
     }
 
     suspend fun searchFiles(serverId: String, query: String): List<FileEntry> = withContext(Dispatchers.IO) {
         if (query.isBlank() || !isValidServerId(serverId)) return@withContext emptyList()
-        val serverDir = File(serversDir, serverId)
+        val serverDir = FileStorageUtils.resolveSafeChild(serversDir, serverId) ?: return@withContext emptyList()
         if (!serverDir.exists()) return@withContext emptyList()
 
         val q = query.lowercase()
@@ -239,6 +285,7 @@ class ServerFileRepository(
         fun searchDir(dir: File, currentRelPath: String) {
             val files = dir.listFiles() ?: return
             for (f in files) {
+                if (isProtectedFile(serverDir, f)) continue
                 val rel = if (currentRelPath.isBlank()) f.name else "$currentRelPath/${f.name}"
                 if (f.name.lowercase().contains(q)) {
                     results.add(toFileEntry(f, rel))
@@ -254,7 +301,7 @@ class ServerFileRepository(
     }
 
     suspend fun getServerStorageBytes(serverId: String): Long = withContext(Dispatchers.IO) {
-        val serverDir = File(serversDir, serverId)
+        val serverDir = resolveSafePath(serverId, "", allowRoot = true) ?: return@withContext 0L
         FileStorageUtils.calculateDirectorySize(serverDir)
     }
 }

@@ -43,13 +43,17 @@ class StandbyPingListener(
     private val isRunning = AtomicBoolean(false)
     private val isTcpBound = AtomicBoolean(false)
     private val isUdpBound = AtomicBoolean(false)
+    @Volatile
     private var tcpServerSocket: ServerSocket? = null
+    @Volatile
     private var udpSocket: DatagramSocket? = null
-    private val job = Job()
+    private val job = kotlinx.coroutines.SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
 
     fun isRunning(): Boolean = isRunning.get()
     fun isListening(): Boolean = isRunning.get() && (isTcpBound.get() || isUdpBound.get())
+    fun isTcpListening(): Boolean = isRunning.get() && isTcpBound.get()
+    fun isUdpListening(): Boolean = isRunning.get() && isUdpBound.get()
 
     fun start() {
         if (!isRunning.compareAndSet(false, true)) return

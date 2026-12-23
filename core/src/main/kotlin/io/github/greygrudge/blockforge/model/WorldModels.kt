@@ -1,5 +1,6 @@
 package io.github.greygrudge.blockforge.model
 
+import io.github.greygrudge.blockforge.util.FileStorageUtils
 import java.io.File
 
 /**
@@ -15,7 +16,10 @@ enum class DimensionType(
     THE_END("The End", "world_the_end", "DIM1");
 
     fun getDimensionDir(serverDir: File, levelName: String = "world"): File {
-        return when (this) {
+        require(FileStorageUtils.isValidWorldName(levelName)) {
+            "Invalid world level-name: $levelName"
+        }
+        val resolved = when (this) {
             OVERWORLD -> {
                 val custom = File(serverDir, levelName)
                 if (custom.exists()) custom else File(serverDir, "world")
@@ -23,34 +27,42 @@ enum class DimensionType(
             NETHER -> {
                 // Check Paper/Purpur legacy layout first
                 val paperNether = File(serverDir, "${levelName}_nether")
-                if (paperNether.exists()) return paperNether
-                val defaultPaperNether = File(serverDir, "world_nether")
-                if (defaultPaperNether.exists()) return defaultPaperNether
-
-                // Check Minecraft 26.x+ unified dimensions layout
-                val overworld = OVERWORLD.getDimensionDir(serverDir, levelName)
-                val modernNether = File(overworld, "dimensions/minecraft/the_nether")
-                if (modernNether.exists()) return modernNether
-
-                // Vanilla/Fabric layout inside Overworld/DIM-1
-                File(overworld, "DIM-1")
+                if (paperNether.exists()) {
+                    paperNether
+                } else {
+                    val defaultPaperNether = File(serverDir, "world_nether")
+                    if (defaultPaperNether.exists()) {
+                        defaultPaperNether
+                    } else {
+                        // Check Minecraft 26.x+ unified dimensions layout
+                        val overworld = OVERWORLD.getDimensionDir(serverDir, levelName)
+                        val modernNether = File(overworld, "dimensions/minecraft/the_nether")
+                        if (modernNether.exists()) modernNether else File(overworld, "DIM-1")
+                    }
+                }
             }
             THE_END -> {
                 // Check Paper/Purpur legacy layout first
                 val paperEnd = File(serverDir, "${levelName}_the_end")
-                if (paperEnd.exists()) return paperEnd
-                val defaultPaperEnd = File(serverDir, "world_the_end")
-                if (defaultPaperEnd.exists()) return defaultPaperEnd
-
-                // Check Minecraft 26.x+ unified dimensions layout
-                val overworld = OVERWORLD.getDimensionDir(serverDir, levelName)
-                val modernEnd = File(overworld, "dimensions/minecraft/the_end")
-                if (modernEnd.exists()) return modernEnd
-
-                // Vanilla/Fabric layout inside Overworld/DIM1
-                File(overworld, "DIM1")
+                if (paperEnd.exists()) {
+                    paperEnd
+                } else {
+                    val defaultPaperEnd = File(serverDir, "world_the_end")
+                    if (defaultPaperEnd.exists()) {
+                        defaultPaperEnd
+                    } else {
+                        // Check Minecraft 26.x+ unified dimensions layout
+                        val overworld = OVERWORLD.getDimensionDir(serverDir, levelName)
+                        val modernEnd = File(overworld, "dimensions/minecraft/the_end")
+                        if (modernEnd.exists()) modernEnd else File(overworld, "DIM1")
+                    }
+                }
             }
         }
+        require(FileStorageUtils.isPathInside(resolved, serverDir) && resolved.canonicalPath != serverDir.canonicalPath) {
+            "Resolved world directory escapes server root: $levelName"
+        }
+        return resolved
     }
 }
 

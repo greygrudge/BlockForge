@@ -28,10 +28,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 class StandbyPingListenerTest {
 
     private fun findFreePort(): Int {
-        val ss = ServerSocket(0)
-        val port = ss.localPort
-        ss.close()
-        return port
+        repeat(20) {
+            val port = ServerSocket(0).use { it.localPort }
+            val udpFree = runCatching { DatagramSocket(port).use { } }.isSuccess
+            if (udpFree) return port
+        }
+        return ServerSocket(0).use { it.localPort }
     }
 
     private fun createTestServer(port: Int, type: ServerType = ServerType.PAPER): MinecraftServer {
@@ -68,64 +70,66 @@ class StandbyPingListenerTest {
         )
 
         listener.start()
-
-        // Wait for listener to bind
-        var bound = false
-        for (i in 0 until 20) {
-            if (listener.isListening()) {
-                bound = true
-                break
+        try {
+            // Wait for TCP listener to bind
+            var bound = false
+            for (i in 0 until 30) {
+                if (listener.isTcpListening()) {
+                    bound = true
+                    break
+                }
+                delay(100)
             }
-            delay(100)
+            assertTrue("Listener should successfully bind to port $port", bound)
+            assertTrue(listener.isRunning())
+
+            // Connect a mock Minecraft Java client
+            Socket("127.0.0.1", port).use { client ->
+                client.soTimeout = 5000
+                val out = client.getOutputStream()
+                val inp = client.getInputStream()
+
+                // Send Handshake packet (ID 0x00, protocolVersion 765, address "127.0.0.1", port, nextState 1 [status])
+                val handshakePayload = ByteArrayOutputStream()
+                writeVarInt(handshakePayload, 0x00) // Packet ID 0
+                writeVarInt(handshakePayload, 765) // Protocol version
+                writeString(handshakePayload, "127.0.0.1")
+                handshakePayload.write((port shr 8) and 0xFF)
+                handshakePayload.write(port and 0xFF)
+                writeVarInt(handshakePayload, 1) // nextState = 1 (status)
+
+                val handshakeBytes = handshakePayload.toByteArray()
+                writeVarInt(out, handshakeBytes.size)
+                out.write(handshakeBytes)
+                out.flush()
+
+                // Send Status Request packet (ID 0x00, empty payload)
+                val statusRequestPayload = ByteArrayOutputStream()
+                writeVarInt(statusRequestPayload, 0x00)
+                val statusReqBytes = statusRequestPayload.toByteArray()
+                writeVarInt(out, statusReqBytes.size)
+                out.write(statusReqBytes)
+                out.flush()
+
+                // Read Status Response packet
+                val respLen = readVarInt(inp)
+                assertTrue("Response length should be > 0", respLen > 0)
+                val packetId = readVarInt(inp)
+                assertEquals(0x00, packetId)
+
+                val jsonStr = readString(inp)
+                assertTrue("MOTD should contain server name", jsonStr.contains("Test Survival Server"))
+                assertTrue("MOTD should contain Standby indicator", jsonStr.contains("BlockForge Standby"))
+            }
+
+            // Verify that wake was triggered
+            val woken = wakeLatch.await(5, TimeUnit.SECONDS)
+            assertTrue("Wake should be requested when client ping completes", woken)
+            assertEquals("test-standby-server", wokeServerRef.get()?.id)
+            assertFalse("Listener should stop running after wake", listener.isRunning())
+        } finally {
+            listener.stop()
         }
-        assertTrue("Listener should successfully bind to port $port", bound)
-        assertTrue(listener.isRunning())
-
-        // Connect a mock Minecraft Java client
-        val client = Socket("127.0.0.1", port)
-        client.soTimeout = 5000
-        val out = client.getOutputStream()
-        val inp = client.getInputStream()
-
-        // Send Handshake packet (ID 0x00, protocolVersion 765, address "127.0.0.1", port, nextState 1 [status])
-        val handshakePayload = ByteArrayOutputStream()
-        writeVarInt(handshakePayload, 0x00) // Packet ID 0
-        writeVarInt(handshakePayload, 765) // Protocol version
-        writeString(handshakePayload, "127.0.0.1")
-        handshakePayload.write((port shr 8) and 0xFF)
-        handshakePayload.write(port and 0xFF)
-        writeVarInt(handshakePayload, 1) // nextState = 1 (status)
-
-        val handshakeBytes = handshakePayload.toByteArray()
-        writeVarInt(out, handshakeBytes.size)
-        out.write(handshakeBytes)
-        out.flush()
-
-        // Send Status Request packet (ID 0x00, empty payload)
-        val statusRequestPayload = ByteArrayOutputStream()
-        writeVarInt(statusRequestPayload, 0x00)
-        val statusReqBytes = statusRequestPayload.toByteArray()
-        writeVarInt(out, statusReqBytes.size)
-        out.write(statusReqBytes)
-        out.flush()
-
-        // Read Status Response packet
-        val respLen = readVarInt(inp)
-        assertTrue("Response length should be > 0", respLen > 0)
-        val packetId = readVarInt(inp)
-        assertEquals(0x00, packetId)
-
-        val jsonStr = readString(inp)
-        assertTrue("MOTD should contain server name", jsonStr.contains("Test Survival Server"))
-        assertTrue("MOTD should contain Standby indicator", jsonStr.contains("BlockForge Standby"))
-
-        client.close()
-
-        // Verify that wake was triggered
-        val woken = wakeLatch.await(5, TimeUnit.SECONDS)
-        assertTrue("Wake should be requested when client ping completes", woken)
-        assertEquals("test-standby-server", wokeServerRef.get()?.id)
-        assertFalse("Listener should stop running after wake", listener.isRunning())
     }
 
     @Test
@@ -144,55 +148,57 @@ class StandbyPingListenerTest {
         )
 
         listener.start()
-
-        // Wait for listener to bind
-        var bound = false
-        for (i in 0 until 20) {
-            if (listener.isListening()) {
-                bound = true
-                break
+        try {
+            // Wait specifically for UDP listener to bind (BEDROCK_GEYSER also binds TCP)
+            var bound = false
+            for (i in 0 until 30) {
+                if (listener.isUdpListening()) {
+                    bound = true
+                    break
+                }
+                delay(100)
             }
-            delay(100)
+            assertTrue("Listener should successfully bind UDP to port $port", bound)
+
+            // Send a RakNet Unconnected Ping packet (0x01)
+            val raknetMagic = byteArrayOf(
+                0x00.toByte(), 0xff.toByte(), 0xff.toByte(), 0x00.toByte(),
+                0xfe.toByte(), 0xfe.toByte(), 0xfe.toByte(), 0xfe.toByte(),
+                0xfd.toByte(), 0xfd.toByte(), 0xfd.toByte(), 0xfd.toByte(),
+                0x12.toByte(), 0x34.toByte(), 0x56.toByte(), 0x78.toByte()
+            )
+
+            val pingBuffer = ByteBuffer.allocate(1 + 8 + 16 + 8)
+            pingBuffer.put(0x01.toByte()) // ID_UNCONNECTED_PING
+            val testTime = 1234567890L
+            pingBuffer.putLong(testTime)
+            pingBuffer.put(raknetMagic)
+            pingBuffer.putLong(9876543210L) // Client GUID
+
+            val pingBytes = pingBuffer.array()
+            DatagramSocket().use { clientSocket ->
+                clientSocket.soTimeout = 5000
+                val targetAddr = InetAddress.getByName("127.0.0.1")
+                val sendPacket = DatagramPacket(pingBytes, pingBytes.size, targetAddr, port)
+                clientSocket.send(sendPacket)
+
+                // Read RakNet Unconnected Pong packet
+                val recvBuf = ByteArray(1500)
+                val recvPacket = DatagramPacket(recvBuf, recvBuf.size)
+                clientSocket.receive(recvPacket)
+
+                assertEquals(0x1c.toByte(), recvPacket.data[0]) // ID_UNCONNECTED_PONG
+                val returnedTime = ByteBuffer.wrap(recvPacket.data, 1, 8).long
+                assertEquals(testTime, returnedTime)
+            }
+
+            val woken = wakeLatch.await(5, TimeUnit.SECONDS)
+            assertTrue("Bedrock ping should trigger wake", woken)
+            assertEquals("test-standby-server", wokeServerRef.get()?.id)
+            assertFalse(listener.isRunning())
+        } finally {
+            listener.stop()
         }
-        assertTrue("Listener should successfully bind UDP to port $port", bound)
-
-        // Send a RakNet Unconnected Ping packet (0x01)
-        val raknetMagic = byteArrayOf(
-            0x00.toByte(), 0xff.toByte(), 0xff.toByte(), 0x00.toByte(),
-            0xfe.toByte(), 0xfe.toByte(), 0xfe.toByte(), 0xfe.toByte(),
-            0xfd.toByte(), 0xfd.toByte(), 0xfd.toByte(), 0xfd.toByte(),
-            0x12.toByte(), 0x34.toByte(), 0x56.toByte(), 0x78.toByte()
-        )
-
-        val pingBuffer = ByteBuffer.allocate(1 + 8 + 16 + 8)
-        pingBuffer.put(0x01.toByte()) // ID_UNCONNECTED_PING
-        val testTime = 1234567890L
-        pingBuffer.putLong(testTime)
-        pingBuffer.put(raknetMagic)
-        pingBuffer.putLong(9876543210L) // Client GUID
-
-        val pingBytes = pingBuffer.array()
-        val clientSocket = DatagramSocket()
-        clientSocket.soTimeout = 5000
-        val targetAddr = InetAddress.getByName("127.0.0.1")
-        val sendPacket = DatagramPacket(pingBytes, pingBytes.size, targetAddr, port)
-        clientSocket.send(sendPacket)
-
-        // Read RakNet Unconnected Pong packet
-        val recvBuf = ByteArray(1500)
-        val recvPacket = DatagramPacket(recvBuf, recvBuf.size)
-        clientSocket.receive(recvPacket)
-
-        assertEquals(0x1c.toByte(), recvPacket.data[0]) // ID_UNCONNECTED_PONG
-        val returnedTime = ByteBuffer.wrap(recvPacket.data, 1, 8).long
-        assertEquals(testTime, returnedTime)
-
-        clientSocket.close()
-
-        val woken = wakeLatch.await(5, TimeUnit.SECONDS)
-        assertTrue("Bedrock ping should trigger wake", woken)
-        assertEquals("test-standby-server", wokeServerRef.get()?.id)
-        assertFalse(listener.isRunning())
     }
 
     @Test
@@ -220,37 +226,40 @@ class StandbyPingListenerTest {
 
         // Temporarily occupy the port
         val blockingSocket = ServerSocket(port)
-        assertTrue(blockingSocket.isBound)
-
         val server = createTestServer(port)
         val wakeLatch = CountDownLatch(1)
         val listener = StandbyPingListener(
             server = server,
             onWakeRequested = { wakeLatch.countDown() }
         )
+        try {
+            assertTrue(blockingSocket.isBound)
 
-        // Start listener while port is busy
-        listener.start()
+            // Start listener while port is busy
+            listener.start()
 
-        // Initially, the listener should not be listening yet because port is held
-        delay(200)
-        assertFalse("Listener should not be listening while port is blocked", listener.isListening())
+            // Initially, the listener should not be listening yet because port is held
+            delay(200)
+            assertFalse("Listener should not be listening while port is blocked", listener.isListening())
 
-        // Now free the port
-        blockingSocket.close()
+            // Now free the port
+            blockingSocket.close()
 
-        // Within a couple retries (up to 2 seconds), listener should acquire the port
-        var bound = false
-        for (i in 0 until 30) {
-            if (listener.isListening()) {
-                bound = true
-                break
+            // Within a couple retries (up to 3 seconds), listener should acquire the port
+            var bound = false
+            for (i in 0 until 30) {
+                if (listener.isTcpListening()) {
+                    bound = true
+                    break
+                }
+                delay(100)
             }
-            delay(100)
-        }
 
-        assertTrue("Listener should have retried and bound to port $port once freed", bound)
-        listener.stop()
+            assertTrue("Listener should have retried and bound to port $port once freed", bound)
+        } finally {
+            runCatching { blockingSocket.close() }
+            listener.stop()
+        }
     }
 
     // Helper VarInt and String methods for testing

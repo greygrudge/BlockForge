@@ -132,7 +132,9 @@ internal class WebAdminPluginHandlers(
         val server = serverRepository.getServer(serverId) ?: return webApiNotFound("Server not found")
         val json = parseWebJsonObject(body)
         val projectId = json.optString("projectId", "").trim()
-        if (projectId.isBlank()) return webApiBadRequest("projectId is required")
+        if (!projectId.matches(Regex("^[A-Za-z0-9_-]{1,128}$"))) {
+            return webApiBadRequest("Invalid projectId")
+        }
 
         val isMod = server.type.supportsMods && !server.type.supportsPlugins
         val loader = loaderForServer(server)
@@ -150,9 +152,10 @@ internal class WebAdminPluginHandlers(
 
         val serverDir = serverRepository.getServerDirectory(serverId)
         val targetDir = File(serverDir, if (isMod) "mods" else "plugins").apply { mkdirs() }
-        val destFile = File(targetDir, resolved.first)
+        val destFile = resolveSafeWebChild(targetDir, resolved.first)
+            ?: return webApiBadRequest("Invalid addon file name returned by Modrinth.")
         val okDownload = serverSoftwareManager.downloadFileWithProgress(resolved.second, destFile) { _, _ -> }
-        return webApiOk(JSONObject().put("success", okDownload).put("fileName", resolved.first))
+        return webApiOk(JSONObject().put("success", okDownload).put("fileName", destFile.name))
     }
 
     fun handleUploadPluginJar(serverId: String, rawFileName: String, uploadedFile: File, force: Boolean = false): WebApiResult {

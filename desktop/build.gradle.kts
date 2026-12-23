@@ -12,12 +12,12 @@ kotlin {
 }
 
 val appVersionName = Regex("""versionName\s*=\s*"([^"]+)"""")
-    .find(rootProject.file("app/build.gradle.kts").readText())
+    .find(providers.fileContents(rootProject.layout.projectDirectory.file("app/build.gradle.kts")).asText.get())
     ?.groupValues
     ?.getOrNull(1)
     ?: "1.0.0"
 
-val hostOsName = System.getProperty("os.name").lowercase()
+val hostOsName = providers.systemProperty("os.name").orElse("").get().lowercase()
 val isMacOs = hostOsName.contains("mac") || hostOsName.contains("darwin")
 val isWindows = hostOsName.contains("win")
 
@@ -110,14 +110,6 @@ tasks.register<InstallDesktopDistTask>("installDist") {
     mainJar.set(tasks.named<Jar>("jar").flatMap { it.archiveFile })
     runtimeClasspath.from(configurations.getByName("runtimeClasspath"))
     installDir.set(layout.buildDirectory.dir("install/desktop"))
-}
-
-// Bundle brand logo into webadmin/ for Web Admin /logo.png (HTML/CSS/JS live in :core resources)
-tasks.named<ProcessResources>("processResources") {
-    from(rootProject.file("designsystem/src/commonMain/composeResources/drawable/brand_icon_512.png")) {
-        into("webadmin")
-        rename { "logo.png" }
-    }
 }
 
 dependencies {

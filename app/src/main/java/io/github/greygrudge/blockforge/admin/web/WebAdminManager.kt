@@ -2,7 +2,6 @@ package io.github.greygrudge.blockforge.admin.web
 
 import android.content.Context
 import android.util.Log
-import io.github.greygrudge.blockforge.R
 import io.github.greygrudge.blockforge.auth.UserRepository
 import io.github.greygrudge.blockforge.engine.ServerProcessManager
 import io.github.greygrudge.blockforge.engine.ServerSoftwareManager
@@ -40,6 +39,7 @@ class WebAdminManager private constructor(
         private const val TAG = "WebAdminManager"
         private const val TUNNEL_ID = "web_admin"
 
+        @android.annotation.SuppressLint("StaticFieldLeak")
         @Volatile
         private var INSTANCE: WebAdminManager? = null
 
@@ -68,7 +68,10 @@ class WebAdminManager private constructor(
         }
     }
 
-    private val scope = CoroutineScope(Dispatchers.IO + Job())
+    private val exceptionHandler = kotlinx.coroutines.CoroutineExceptionHandler { _, throwable ->
+        Log.e(TAG, "Unhandled coroutine error in WebAdminManager", throwable)
+    }
+    private val scope = CoroutineScope(Dispatchers.IO + kotlinx.coroutines.SupervisorJob() + exceptionHandler)
     private val prefs = WebAdminPreferences(context)
     val security = WebAdminSecurity()
     val userRepository = UserRepository(context.filesDir)
@@ -134,11 +137,7 @@ class WebAdminManager private constructor(
             portForwardManager = portForwardManager,
             assetProvider = { assetName ->
                 try {
-                    if (assetName == "logo.png") {
-                        context.resources.openRawResource(R.drawable.ic_launcher_logo).use { it.readBytes() }
-                    } else {
-                        WebHttpUtils.loadWebAdminAsset(assetName)
-                    }
+                    WebHttpUtils.loadWebAdminAsset(assetName)
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to read webadmin asset: $assetName", e)
                     null
