@@ -41,8 +41,10 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,10 +68,8 @@ import io.github.greygrudge.blockforge.model.ServerMetrics
 import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.ui.theme.LayoutManager
 import io.github.greygrudge.blockforge.util.FileStorageUtils
+import io.github.greygrudge.blockforge.util.JvmArgsValidator
 import java.util.Locale
-
-const val AIKAR_FLAGS =
-    "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1"
 
 @Composable
 fun PerformanceTab(
@@ -95,6 +95,15 @@ fun PerformanceTab(
     val ramMaxMb = server.allocatedRamMb.toLong()
     val ramRatio = if (ramMaxMb > 0) (ramUsedMb.toFloat() / ramMaxMb.toFloat()).coerceIn(0f, 1f) else 0f
     val ramPercentage = (ramRatio * 100f).toInt()
+    val ramHistory = remember(server.id) { mutableStateListOf<Float>() }
+    LaunchedEffect(server.id, isOnline, ramUsedMb, ramMaxMb) {
+        if (isOnline && ramMaxMb > 0) {
+            ramHistory.add((ramRatio * 100f).coerceIn(0f, 100f))
+            if (ramHistory.size > 40) ramHistory.removeAt(0)
+        } else if (!isOnline) {
+            ramHistory.clear()
+        }
+    }
 
     val tps = if (isOnline) (metrics?.tps ?: 20.0) else 0.0
     val mspt = if (isOnline) (metrics?.mspt ?: 20.0) else 0.0
@@ -250,16 +259,13 @@ fun PerformanceTab(
         )
 
         // Memory Usage Chart (Diamond series)
-        val memorySampleSeries = remember(ramUsedMb, ramMaxMb, isOnline) {
-            val pct = if (isOnline && ramMaxMb > 0) (ramUsedMb.toFloat() / ramMaxMb.toFloat()) * 100f else 0f
-            listOf(
-                TelemetryChartSeries(
-                    label = "Memory (%)",
-                    values = if (isOnline) listOf(pct * 0.85f, pct * 0.92f, pct) else listOf(0f, 0f),
-                    color = TelemetrySeriesColor.Diamond
-                )
+        val memorySampleSeries = listOf(
+            TelemetryChartSeries(
+                label = "Memory (%)",
+                values = if (isOnline) ramHistory.toList() else listOf(0f, 0f),
+                color = TelemetrySeriesColor.Diamond
             )
-        }
+        )
         BlockForgeTelemetryChart(
             title = "Memory",
             series = memorySampleSeries,
@@ -365,7 +371,7 @@ fun PerformanceTab(
                     } else if (onUpdateServer != null) {
                         FilledTonalButton(
                             onClick = {
-                                onUpdateServer(server.copy(jvmArgs = AIKAR_FLAGS))
+                                onUpdateServer(server.copy(jvmArgs = JvmArgsValidator.AIKAR_FLAGS))
                                 Toast.makeText(context, "Aikar's JVM flags applied! Restart server to take effect.", Toast.LENGTH_SHORT).show()
                             },
                             shape = ShapeDefaults.Medium,

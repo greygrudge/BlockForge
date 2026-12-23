@@ -27,6 +27,8 @@ import io.github.greygrudge.blockforge.model.InhabitedTimeThreshold
 import io.github.greygrudge.blockforge.model.BlockForgeAboutData
 import io.github.greygrudge.blockforge.model.MinecraftServer
 import io.github.greygrudge.blockforge.model.PluginModEntry
+import io.github.greygrudge.blockforge.model.QuickFixAction
+import io.github.greygrudge.blockforge.model.QuickFixType
 import io.github.greygrudge.blockforge.model.ServerPlayerLists
 import io.github.greygrudge.blockforge.model.WebMapPluginType
 import io.github.greygrudge.blockforge.net.PortConflictCheckResult
@@ -569,6 +571,66 @@ class DesktopViewModel(
         _activeTab.value = DesktopTab.MANAGEMENT
         _managementSection.value = DesktopManagementSection.SETTINGS
         _selectedServerId.value?.let { refreshSelectedServerData(it) }
+    }
+
+    fun applyCrashQuickFix(server: MinecraftServer, fix: QuickFixAction) {
+        scope.launch(Dispatchers.IO) {
+            val serverDir = serverRepository.getServerDirectory(server.id)
+            when (fix.actionType) {
+                QuickFixType.ACCEPT_EULA -> {
+                    File(serverDir, "eula.txt").writeText("eula=true\n")
+                    serverRepository.updateServer(server.copy(eulaAccepted = true))
+                    showToast("Accepted EULA in eula.txt")
+                }
+                QuickFixType.CHANGE_JAVA_VERSION -> {
+                    val jVer = fix.payload.toIntOrNull() ?: 21
+                    serverRepository.updateServer(server.copy(javaVersion = jVer))
+                    showToast("Switched Java runtime to Java $jVer")
+                }
+                QuickFixType.INCREASE_RAM -> {
+                    val nextRam = fix.payload.toIntOrNull() ?: (server.allocatedRamMb + 1024)
+                    serverRepository.updateServer(server.copy(allocatedRamMb = nextRam))
+                    showToast("Updated RAM allocation to ${nextRam} MB")
+                }
+                QuickFixType.CHANGE_PORT -> {
+                    val parsed = fix.payload.toIntOrNull()
+                    val nextPort = if (parsed != null && parsed in 1..65535) {
+                        parsed
+                    } else {
+                        (server.port + 1).coerceIn(1, 65535)
+                    }
+                    serverRepository.updateServer(server.copy(port = nextPort))
+                    val props = serverRepository.loadServerProperties(server.id)
+                    serverRepository.saveServerProperties(server.id, props.copy(serverPort = nextPort))
+                    showToast("Updated server port to $nextPort")
+                }
+                QuickFixType.DELETE_FILE -> {
+                    val target = FileStorageUtils.resolveSafePath(serverDir, fix.payload, allowRoot = false)
+                    val blocked = target == null ||
+                        target.name == "server_config.json" ||
+                        target.name == "server_config.json.tmp"
+                    if (blocked) {
+                        showToast("Cannot delete protected or invalid path")
+                    } else {
+                        if (target.exists()) {
+                            if (target.isDirectory) target.deleteRecursively() else target.delete()
+                        }
+                        refreshSelectedServerData(server.id)
+                        showToast("Deleted ${fix.payload}")
+                    }
+                }
+                QuickFixType.OPEN_FILE_EDITOR -> {
+                    _activeTab.value = DesktopTab.CONTENT
+                    _contentSection.value = DesktopContentSection.FILES
+                    if (fix.payload.isNotBlank() &&
+                        FileStorageUtils.resolveSafePath(serverDir, fix.payload, allowRoot = false) != null
+                    ) {
+                        openFileForEditing(server.id, fix.payload)
+                    }
+                }
+            }
+            processManager.dismissCrashReport(server.id)
+        }
     }
 
     fun getSelectedServer(): MinecraftServer? {

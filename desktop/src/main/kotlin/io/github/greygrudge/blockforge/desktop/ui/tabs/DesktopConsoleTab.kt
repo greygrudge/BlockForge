@@ -46,7 +46,6 @@ import io.github.greygrudge.blockforge.designsystem.components.BlockForgeMacroUi
 import io.github.greygrudge.blockforge.desktop.ui.DesktopViewModel
 import io.github.greygrudge.blockforge.model.ConsoleMacro
 import io.github.greygrudge.blockforge.model.MinecraftServer
-import io.github.greygrudge.blockforge.model.QuickFixType
 import io.github.greygrudge.blockforge.model.ServerMetrics
 import io.github.greygrudge.blockforge.model.ServerStatus
 import io.github.greygrudge.blockforge.util.MinecraftCommandRegistry
@@ -168,28 +167,7 @@ fun DesktopConsoleTab(
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     crashReport.suggestedFixes.forEach { fix ->
                                         FilledTonalButton(
-                                            onClick = {
-                                                val dir = viewModel.serverRepository.getServerDirectory(server.id)
-                                                when (fix.actionType) {
-                                                    QuickFixType.ACCEPT_EULA -> {
-                                                        java.io.File(dir, "eula.txt").writeText("eula=true\n")
-                                                        viewModel.serverRepository.updateServer(server.copy(eulaAccepted = true))
-                                                        viewModel.showToast("Accepted EULA in eula.txt")
-                                                    }
-                                                    QuickFixType.CHANGE_JAVA_VERSION -> {
-                                                        val jVer = fix.payload.toIntOrNull() ?: 21
-                                                        viewModel.serverRepository.updateServer(server.copy(javaVersion = jVer))
-                                                        viewModel.showToast("Switched Java runtime to Java $jVer")
-                                                    }
-                                                    QuickFixType.INCREASE_RAM -> {
-                                                        val nextRam = fix.payload.toIntOrNull() ?: (server.allocatedRamMb + 1024)
-                                                        viewModel.serverRepository.updateServer(server.copy(allocatedRamMb = nextRam))
-                                                        viewModel.showToast("Updated RAM allocation to ${nextRam} MB")
-                                                    }
-                                                    else -> viewModel.openServerSettings()
-                                                }
-                                                viewModel.processManager.dismissCrashReport(server.id)
-                                            },
+                                            onClick = { viewModel.applyCrashQuickFix(server, fix) },
                                             shape = ShapeDefaults.Small
                                         ) {
                                             Text(fix.label)

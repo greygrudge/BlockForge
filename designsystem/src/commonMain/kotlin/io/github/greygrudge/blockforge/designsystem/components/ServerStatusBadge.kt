@@ -22,6 +22,7 @@ enum class ServerBadgeState(val defaultLabel: String) {
     Online("Online"),
     Starting("Starting"),
     Stopping("Stopping"),
+    Standby("Standby"),
     Crashed("Crashed"),
     Error("Error"),
     Offline("Offline")
@@ -47,7 +48,8 @@ fun ServerStatusBadge(
             extended.onlineEmerald
         )
         ServerBadgeState.Starting,
-        ServerBadgeState.Stopping -> Triple(
+        ServerBadgeState.Stopping,
+        ServerBadgeState.Standby -> Triple(
             extended.warningContainer,
             extended.onWarningContainer,
             extended.warning

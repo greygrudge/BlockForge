@@ -106,6 +106,8 @@ fun SettingsTab(
     var currentRamMb by remember(server.allocatedRamMb) { mutableIntStateOf(server.allocatedRamMb) }
 
     var ramSavedMessage by remember { mutableStateOf<String?>(null) }
+    val ramSavedText = stringResource(R.string.settings_ram_saved)
+    val visualSavedText = stringResource(R.string.settings_saved_visual)
 
     val chipColors = FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -169,7 +171,7 @@ fun SettingsTab(
                             onClick = {
                                 val updated = server.copy(allocatedRamMb = currentRamMb)
                                 onSaveServer(updated)
-                                ramSavedMessage = context.getString(R.string.settings_ram_saved)
+                                ramSavedMessage = ramSavedText
                                 scope.launch {
                                     delay(2000)
                                     ramSavedMessage = null
@@ -270,7 +272,7 @@ fun SettingsTab(
                     )
                     props = updated
                     onSaveProperties(updated)
-                    visualSavedMessage = context.getString(R.string.settings_saved_visual)
+                    visualSavedMessage = visualSavedText
                     scope.launch {
                         delay(2000)
                         visualSavedMessage = null

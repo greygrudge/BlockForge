@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -28,9 +28,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import io.github.greygrudge.blockforge.model.getPlayerAvatarFallbackUrl
 import io.github.greygrudge.blockforge.model.getPlayerAvatarUrl
-import io.github.greygrudge.blockforge.ui.theme.EmeraldPrimary
-import io.github.greygrudge.blockforge.ui.theme.Slate700
-import io.github.greygrudge.blockforge.ui.theme.Slate800
 
 @Composable
 fun PlayerAvatar(
@@ -41,6 +38,7 @@ fun PlayerAvatar(
     shape: RoundedCornerShape = RoundedCornerShape(8.dp)
 ) {
     val context = LocalContext.current
+    val colorScheme = MaterialTheme.colorScheme
     var useFallback by remember(username, uuid) { mutableStateOf(false) }
     val avatarUrl = remember(username, uuid, useFallback) {
         if (useFallback) getPlayerAvatarFallbackUrl(username, uuid) else getPlayerAvatarUrl(username, uuid)
@@ -50,7 +48,7 @@ fun PlayerAvatar(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(Slate800),
+            .background(colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center
     ) {
         SubcomposeAsyncImage(
@@ -74,13 +72,13 @@ fun PlayerAvatar(
                 Box(
                     modifier = Modifier
                         .size(size)
-                        .background(Slate800),
+                        .background(colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
                     val initial = username.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
                     Text(
                         text = initial,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = colorScheme.onSurface.copy(alpha = 0.7f),
                         fontSize = (size.value * 0.45f).sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -90,14 +88,14 @@ fun PlayerAvatar(
                 Box(
                     modifier = Modifier
                         .size(size)
-                        .background(Slate800),
+                        .background(colorScheme.surfaceContainerHigh),
                     contentAlignment = Alignment.Center
                 ) {
                     val initial = username.trim().firstOrNull()?.uppercaseChar()?.toString()
                     if (!initial.isNullOrBlank()) {
                         Text(
                             text = initial,
-                            color = EmeraldPrimary,
+                            color = colorScheme.primary,
                             fontSize = (size.value * 0.45f).sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -105,7 +103,7 @@ fun PlayerAvatar(
                         Icon(
                             imageVector = Icons.Default.Person,
                             contentDescription = null,
-                            tint = Slate700,
+                            tint = colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(size * 0.6f)
                         )
                     }

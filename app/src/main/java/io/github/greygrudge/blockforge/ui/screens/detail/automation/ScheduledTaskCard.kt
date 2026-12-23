@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.greygrudge.blockforge.designsystem.components.BlockForgeCard
@@ -32,7 +33,6 @@ import io.github.greygrudge.blockforge.model.ScheduledTask
 import io.github.greygrudge.blockforge.model.ScheduledTaskType
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ScheduledTaskCard(
@@ -108,7 +108,8 @@ fun ScheduledTaskCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (task.lastRunTimestamp > 0L) {
-                    val dateStr = SimpleDateFormat("MMM d, HH:mm", Locale.getDefault()).format(Date(task.lastRunTimestamp))
+                    val locale = LocalLocale.current.platformLocale
+                    val dateStr = SimpleDateFormat("MMM d, HH:mm", locale).format(Date(task.lastRunTimestamp))
                     BlockForgeTableMonoText(
                         text = "Last executed: $dateStr",
                         color = MaterialTheme.colorScheme.onSurfaceVariant

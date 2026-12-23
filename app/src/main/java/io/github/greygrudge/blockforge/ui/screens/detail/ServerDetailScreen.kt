@@ -201,15 +201,32 @@ fun ServerDetailScreen(
     val showLiveMap = !server.type.isProxy && !server.type.isBedrockNative &&
         server.type != ServerType.VANILLA && (server.type.supportsPlugins || server.type.supportsMods)
 
-    val settingsSubSections = remember(server.type, pluginModLabel, showPluginsOrMods, showWorld, showLiveMap) {
+    val tabFilesLabel = stringResource(R.string.tab_files)
+    val tabWorldLabel = stringResource(R.string.tab_world)
+    val tabLiveMapLabel = stringResource(R.string.tab_live_map)
+    val tabBackupsLabel = stringResource(R.string.tab_backups)
+    val tabAutomationLabel = stringResource(R.string.tab_automation)
+
+    val settingsSubSections = remember(
+        server.type,
+        pluginModLabel,
+        showPluginsOrMods,
+        showWorld,
+        showLiveMap,
+        tabFilesLabel,
+        tabWorldLabel,
+        tabLiveMapLabel,
+        tabBackupsLabel,
+        tabAutomationLabel
+    ) {
         buildList {
             add(SettingsSubSection.GENERAL to "General")
             if (showPluginsOrMods) add(SettingsSubSection.PLUGINS_MODS to pluginModLabel)
-            add(SettingsSubSection.FILES to context.getString(R.string.tab_files))
-            if (showWorld) add(SettingsSubSection.WORLD to context.getString(R.string.tab_world))
-            if (showLiveMap) add(SettingsSubSection.LIVE_MAP to context.getString(R.string.tab_live_map))
-            add(SettingsSubSection.BACKUPS to context.getString(R.string.tab_backups))
-            add(SettingsSubSection.AUTOMATION to context.getString(R.string.tab_automation))
+            add(SettingsSubSection.FILES to tabFilesLabel)
+            if (showWorld) add(SettingsSubSection.WORLD to tabWorldLabel)
+            if (showLiveMap) add(SettingsSubSection.LIVE_MAP to tabLiveMapLabel)
+            add(SettingsSubSection.BACKUPS to tabBackupsLabel)
+            add(SettingsSubSection.AUTOMATION to tabAutomationLabel)
         }
     }
 

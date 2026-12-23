@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.greygrudge.blockforge.designsystem.theme.BlockForgePalette
 
 /**
  * Pure Kotlin Multiplatform QR matrix renderer styled with Material 3 tonal surfaces.
@@ -26,8 +26,8 @@ fun BlockForgeQrCode(
     modules: BooleanArray,
     modifier: Modifier = Modifier,
     sizeDp: Dp = 184.dp,
-    qrColor: Color = MaterialTheme.colorScheme.primary,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest
+    qrColor: Color = BlockForgePalette.LightOnSurface,
+    containerColor: Color = BlockForgePalette.LightSurfaceContainerLowest
 ) {
     Surface(
         modifier = modifier.size(sizeDp),

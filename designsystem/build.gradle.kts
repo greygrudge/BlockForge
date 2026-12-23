@@ -23,7 +23,7 @@ kotlin {
         (this as ExtensionAware).extensions.configure(KotlinMultiplatformAndroidLibraryTarget::class.java) {
             namespace = "io.github.greygrudge.blockforge.designsystem"
             compileSdk = 36
-            minSdk = 23
+            minSdk = 24
             androidResources.enable = true
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_21)
