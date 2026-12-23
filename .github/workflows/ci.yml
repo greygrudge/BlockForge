@@ -7,6 +7,11 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   desktop-tests:
@@ -17,7 +22,9 @@ jobs:
       matrix:
         os:
           - ubuntu-24.04
-          - macos-15
+          # Use Intel macOS runner in CI to avoid GitHub Actions arm64 queue cancellations;
+          # release.yml still tests and packages both macos-15 (arm64) and macos-15-intel (x64).
+          - macos-15-intel
           - windows-2025
     steps:
       - name: Checkout repository
